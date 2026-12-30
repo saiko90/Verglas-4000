@@ -1,6 +1,6 @@
 # Verglas 4000
 
-Jeu d'alpinisme en VR. Ce dépôt contient une aventure en trois épreuves (un glacier de 70 mètres, une cascade de glace puis une falaise de 10 mètres), à parcourir dans le navigateur d'un casque Meta Quest ou à la souris.
+Jeu d'alpinisme en VR. Ce dépôt contient une aventure d'une traite (un glacier de 70 mètres, une cascade de glace, une tempête à passer dans une tente suspendue, puis une falaise de 10 mètres), à parcourir dans le navigateur d'un casque Meta Quest ou à la souris.
 
 ## Jouer
 - **Casque** : ouvrir la page dans le navigateur du casque, puis « Grimper en VR ». Avant de partir : A ou X choisit le parcours, B ou Y les gestes, le clic du joystick droit le niveau, le clic du joystick gauche la position assise ou debout. Le joystick droit tourne le corps par crans de 30°.
@@ -38,6 +38,16 @@ On baisse la tête : chaque joystick bouge son pied, on le lâche pour poser. À
 - `facteurPieds` règle la fatigue des bras : × 0,5 avec deux bons pieds, × 1 avec des pieds automatiques, × 2,2 dans le vide. Un appui sous 38 % finit par glisser.
 - **Facile** : pieds automatiques, rien ne lâche. **Normal** : pieds automatiques mais moyens. **Hardcore** : pieds à la main, une chute au sol remet tout à zéro.
 - Dans le casque, au sol, le clic du joystick droit change de niveau.
+
+## Survie, sac et tente (`js/survie.js`, `js/tente.js`)
+- **`Vie`** : chaleur, énergie et santé, de 0 à 1. Rien à l'écran : givre aux bords de la vue et mains qui tremblent (froid), souffle court et bras qui se vident plus vite (faim), plaie sur la main (blessure). `Vie.cout` et `Vie.repos` règlent l'effet sur les bras. À zéro de santé, on perd connaissance : retour au pied du mur, ou tout à zéro en hardcore.
+- **Montre** : altitude, température, pression, trois jauges. On la touche de l'autre main pour voir les bras, les pieds et les images par seconde.
+- **`Sac`** : une main derrière l'épaule, poignée serrée, puis ramenée devant soi. `Sac.main` passe avant les gestes habituels de chaque main et dit si elle est occupée. Vivres : quatre barres, trois gorgées de thermos, deux bandages, la tente.
+- **`Tente`** : rouleau plaqué contre le mur, deux pitons enfoncés au piolet (`frapper`), sangle tirée, elle se déplie. Ses pitons servent aussi de protection. Sur le glacier, elle se pose sur la neige avec deux pieux. Dedans : neige du rebord dans la casserole, réchaud, soupe, bandage, porte, duvet, mousqueton pour sortir. Main serrée sur un piton : on la replie.
+- À la souris : touche `B` ou bouton « Sac », puis clic sur les pitons.
+
+## Météo (`js/meteo.js`)
+`Meteo.lancer` annonce la tempête : la pression baisse, les nuages montent derrière le Cervin en une minute et demie, puis vent et neige. Elle dure trois minutes et demie, ou jusqu'au réveil si on dort. `te` est sa force, de 0 à 1 ; les matières lisent `uO`, `uK` et `uG` (ciel bouché, nuages, brouillard). `U.uMer` remplit la vallée d'une mer de nuages le lendemain matin.
 
 ## Le glacier (`js/glacier.js`)
 On avance avec les bâtons (ou le joystick gauche) et on sonde la neige. À chaque partie, quatre ou cinq crevasses sont tirées au sort parmi sept emplacements (`Glacier.tirage`), avec un seul pont solide chacune. La première est toujours entrouverte ; la plupart des autres sont invisibles sous une nappe de neige continue.

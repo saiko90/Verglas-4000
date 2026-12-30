@@ -35,7 +35,7 @@ function qualite(h,bx,by,fc=1){const f=FORMES[h.ty],dx=bx-h.x,dy=by-h.y,l=Math.h
 
 /* ----- Matière : aplats de couleur, traits d'encre dans les fissures et sur les arêtes, neige à bord net ----- */
 function matRoche(){return new T3.ShaderMaterial({defines:{},uniforms:{...U,uB:{value:.0011}},vertexColors:true,
-  vertexShader:GL+`attribute float aE,aM;uniform float uB;varying vec3 vW,vN,vC;varying vec4 vF;varying float vE,vM;void main(){vE=aE;vM=aM;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vC=color;vec3 d=w.xyz-cameraPosition;float l=length(d);d/=l;vF=vec4(brumeB(d),1.-exp(-l*uB));gl_Position=projectionMatrix*viewMatrix*w;}`,
+  vertexShader:GL+`attribute float aE,aM;uniform float uB;varying vec3 vW,vN,vC;varying vec4 vF;varying float vE,vM;void main(){vE=aE;vM=aM;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vC=color;vec3 d=w.xyz-cameraPosition;float l=length(d);d/=l;vF=vec4(brumeB(d),1.-exp(-l*uB-max(l-1.3,0.)*uG));gl_Position=projectionMatrix*viewMatrix*w;}`,
   fragmentShader:GL+`uniform float uM;varying vec3 vW,vN,vC;varying vec4 vF;varying float vE,vM;
   void main(){vec3 N=normalize(vN),Vd=cameraPosition-vW;float ds=length(Vd);Vd/=ds;
   vec2 p=vW.xy+vec2(vW.z*.55,vW.z*.35);

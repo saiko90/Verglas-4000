@@ -11,8 +11,8 @@ const Pos={mode:['assis','debout'].includes(reg.pos)?reg.pos:'auto',assis:false,
 
 /* ----- Fluidité : mesurée toute seule pendant qu'on joue, montrée au bilan ----- */
 const Flu={e:{},ep:'',t0:0,neuf(){this.e={};this.ep=''},
-  noter(ips){if(!Jeu.vr||Jeu.intro||!['marche','sol','grimpe','corde','crev','chute'].includes(Jeu.etat))return;const k=epreuve();if(k!==this.ep){this.ep=k;this.t0=now}if(now-this.t0<3)return;const e=this.e[k]??={n:0,s:0,m:999};e.n++;e.s+=ips;e.m=Math.min(e.m,ips)},
-  texte(){const L=Object.entries(this.e);if(!L.length)return'';const n=L.reduce((a,[,e])=>a+e.n,0),s=L.reduce((a,[,e])=>a+e.s,0),[k,b]=L.reduce((a,b)=>b[1].m<a[1].m?b:a);return`${Math.round(s/n)} i/s en moyenne, ${b.m} au plus bas (${{glacier:'glacier',glace:'cascade',roche:'falaise'}[k]})`}};
+  noter(ips){if(!Jeu.vr||Jeu.intro||!['marche','sol','grimpe','corde','crev','chute','tente'].includes(Jeu.etat))return;const k=epreuve();if(k!==this.ep){this.ep=k;this.t0=now}if(now-this.t0<3)return;const e=this.e[k]??={n:0,s:0,m:999};e.n++;e.s+=ips;e.m=Math.min(e.m,ips)},
+  texte(){const L=Object.entries(this.e);if(!L.length)return'';const n=L.reduce((a,[,e])=>a+e.n,0),s=L.reduce((a,[,e])=>a+e.s,0),[k,b]=L.reduce((a,b)=>b[1].m<a[1].m?b:a);return`${Math.round(s/n)} i/s en moyenne, ${b.m} au plus bas (${{glacier:'glacier',glace:'cascade',roche:'falaise',bivouac:'tempête'}[k]})`}};
 
 /* ----- L'aventure : glacier, cascade, falaise, d'une traite ----- */
 const Av={t:[],s:null,occupe:false,
@@ -20,14 +20,15 @@ const Av={t:[],s:null,occupe:false,
   noter(){const s=Jeu.st;this.t.push(now-s.t0);for(const k of['coups','ok','chutes','coins'])this.s[k]+=s[k]||0;this.s.prises+=s.prises||0;this.s.vol=Math.max(this.s.vol,s.vol||0);if(Jeu.glacier)this.s.sondes+=Glacier.sondes},
   libres(){for(const a of P){a.etat='main';a.tenu=false;a.tr=0;a.vise=null;a.br=null;a.h=null;a.coin=false;a.force=1;a.tl.length=0}},
   /* au pied de la cascade : on range les bâtons, le glacier reste derrière nous */
-  async cascade(){if(this.occupe)return;this.occupe=true;this.noter();S.clic();await fondu(1,.28);this.libres();Jeu.glacier=false;viderCoins();Traces.vide();Jeu.neuf();Jeu.el=null;resetPieds();const x=clamp(tete.p.x,-1.1,1.1);Jeu.etat='sol';placer(x,0,F(x,1.6)+(Jeu.vr?.62:.86),false);appliquerMur();for(const b of bottes)b.p.set(x+b.k*.14,0,1);poseConsigne();await fondu(0,.5);this.occupe=false;Tuto.lancer('glace')},
+  async cascade(){if(this.occupe)return;this.occupe=true;this.noter();S.clic();await fondu(1,.28);this.libres();Tente.annuler();Jeu.glacier=false;viderCoins();Traces.vide();Jeu.neuf();Jeu.el=null;resetPieds();const x=clamp(tete.p.x,-1.1,1.1);Jeu.etat='sol';placer(x,0,F(x,1.6)+(Jeu.vr?.62:.86),false);appliquerMur();for(const b of bottes)b.p.set(x+b.k*.14,0,1);poseConsigne();await fondu(0,.5);this.occupe=false;Tuto.lancer('glace')},
   /* en haut de la cascade : la vire contourne l'arête et débouche au-dessus du vide */
-  async falaise(){if(this.occupe)return;this.occupe=true;this.noter();Jeu.etat='sommet';S.neige(tete.p);await fondu(1,.5);this.libres();LIEU='roche';appliquerMur();depart(true);await fondu(0,.9);this.occupe=false;Tuto.lancer('roche')},
+  async falaise(){if(this.occupe)return;this.occupe=true;this.noter();Jeu.etat='sommet';S.neige(tete.p);await fondu(1,.5);this.libres();LIEU='roche';appliquerMur();depart(true);if(!Vie.dormi)bivouac();await fondu(0,.9);this.occupe=false;Tuto.lancer(epreuve())},
   bilan(g,w,h){const s=this.s,T=this.t.reduce((a,b)=>a+b,0),k='A'+Jeu.mode+Jeu.niv+'T',old=memo.lire()[k],neuf=!old||T<old;if(neuf)memo.ecrire({[k]:T});fond(g,w,h,'rgba(12,28,39,.92)',34);tx(g,'SOMMET !',60,96,116,CLAIR,900);tx(g,NIVEAUX[Jeu.niv].nom,w-60,104,58,AMBRE,800,'right');g.fillStyle=EAU;g.fillRect(60,168,w-120,4);
     [['Temps total',chrono(T)+(neuf&&old?'  (record)':'')],['Étapes',`glacier ${chrono(this.t[0]||0)}, glace ${chrono(this.t[1]||0)}, roche ${chrono(this.t[2]||0)}`],['Grimpe',`${s.ok} coups de piolet, ${s.prises} prises`],['Protections',`${s.coins} posées`],['Chutes',s.chutes?`${s.chutes}, la plus longue ${fr(s.vol)} m`:'aucune'],...(Flu.texte()?[['Fluidité',Flu.texte()]]:[])].forEach(([a,b],i)=>{tx(g,a,60,222+i*68,44,AMBRE,700);tx(g,b,360,222+i*68,i===1||i===5?40:48,CLAIR,700,'left',w-420)});tx(g,Jeu.vr?'Gâchette pour recommencer':'Clique pour recommencer',60,h-56,46,EAU,500)}};
 
 /* ----- Le tuto : une étape à la fois, validée quand le geste est fait ----- */
 const EV={},note=(k,n=1)=>{EV[k]=(EV[k]||0)+n};
+const tenu=n=>P.some(a=>a.oc?.k==='obj'&&a.oc.n===n),tenteEnMain=()=>tenu('tente');
 const poing=()=>!M().auto,plantes=()=>P.filter(a=>a.etat==='plante').length;
 /* t : titre, s : explication, b : bouton à allumer, k : avancement de 0 à 1, si : condition, su : à ne montrer qu'une fois, info : durée d'un simple message */
 const ETAPES={
@@ -73,12 +74,37 @@ const ETAPES={
     {t:'Visse une broche',s:'Touche C, ou le bouton Broche.',k:e=>e.prot},
     {t:'Place un pied',s:'Touche F ou « Tes pieds », attrape un pied, glisse-le, relâche.',si:()=>!facile(),k:e=>e.pied,su:'pied'},
     {t:'Jusqu\u2019en haut !',s:'Une broche tous les deux mètres : c\u2019est elle qui arrête ta chute.',info:5}],
+  /* la tempête : lire le ciel et la montre, s'abriter, tenir la nuit */
+  bivouac:()=>Jeu.vr?[
+    {t:'Regarde le ciel',s:'Retourne-toi vers le Cervin : une muraille de nuages noirs avance vers toi.',k:()=>tete.f.dot(U.uC.value)>.72?1:0,tenir:.9,saut:()=>Tente.phase!=='sac'},
+    {t:'Lis ta montre',s:'Lève ton poignet gauche. La pression chute : il te reste une minute environ.',k:()=>Vie.lit()?1:0,tenir:.7,saut:()=>Tente.phase!=='sac'},
+    {t:'Prends ton sac à dos',s:poing()?'Passe une main par-dessus l\u2019épaule, serre la poignée et ramène-la devant toi.':'Passe une main par-dessus l\u2019épaule, appuie sur la poignée et ramène-la devant toi.',b:'grip',k:e=>e.sac||(P.some(a=>a.oc?.k==='tire')?.5:0),saut:()=>Tente.phase!=='sac'||tenteEnMain()},
+    {t:'Attrape la tente',s:poing()?'Le gros rouleau orange à droite. Serre la poignée et garde-la serrée.':'Le gros rouleau orange à droite. Appuie dessus.',b:'grip',k:()=>tenteEnMain()?1:0,saut:()=>Tente.phase!=='sac'},
+    {t:'Plaque-la contre la paroi',s:poing()?'À hauteur de tes yeux, puis relâche. Elle tient n\u2019importe où sur le mur.':'À hauteur de tes yeux, puis appuie. Elle tient n\u2019importe où sur le mur.',b:'grip',k:()=>Tente.phase!=='sac'?1:0},
+    {t:'Plante les deux pitons',s:'Ton piolet est dans ta main. Un coup sec sur chaque piton orange.',k:()=>Tente.phase==='clous'?(Tente.k[0]+Tente.k[1])/2*.98:Tente.phase==='sac'?0:1},
+    {t:'Tire la poignée jaune',s:poing()?'Serre-la, puis tire vers toi. La tente se déplie.':'Appuie dessus, puis tire vers toi. La tente se déplie.',b:'grip',k:()=>Tente.phase==='ouverte'?1:Tente.ouv*.98},
+    {t:'À l\u2019abri !',s:'Ton camp de base, accroché à la falaise. Tu peux le poser aussi haut que tu veux sur le mur.',info:4.5},
+    {t:'Prends de la neige',s:'Sors la main par la porte, prends une poignée, lâche-la dans la casserole. Deux fois.',b:'grip',k:()=>Tente.eau/2,saut:()=>Tente.eau>=2||EV.soupe>0&&Vie.en>.8},
+    {t:'Allume le réchaud',s:'Touche le bouton rouge sous la casserole.',b:'grip',k:()=>Tente.feu?1:0,saut:()=>Tente.feu||Tente.chaud>=1},
+    {t:'Bois ta soupe',s:'Attends que ça fume, prends la casserole et porte-la à ta bouche.',b:'grip',k:e=>e.soupe||Math.min(.9,Tente.chaud*.5+(tenu('casserole')?.3:0))},
+    {t:'Soigne ta main',s:'Prends le bandage dans ton sac, avec la main valide, et tourne-le autour de l\u2019autre.',b:'grip',k:e=>e.soin||Math.max(0,...Vie.bandes.map((b,i)=>i===Vie.bl?b*.95:0)),saut:()=>Vie.bl<0},
+    {t:'Ferme la porte',s:'Attrape la fermeture jaune en bas de la porte et tire-la vers le haut.',b:'grip',k:()=>Tente.porte,saut:()=>Vie.dormi},
+    {t:'Dors',s:'Attrape le bord jaune du duvet et remonte-le jusqu\u2019au menton.',b:'grip',k:e=>e.dort||Tente.duv*.95,saut:()=>Vie.dormi},
+    {t:'Le jour se lève',s:'La tempête est passée. Prends le temps de regarder dehors.',info:7},
+    {t:'Repars',s:'Serre le mousqueton jaune, à gauche de la porte. Ta tente reste accrochée là.',b:'grip',k:e=>e.sort}]
+  :[{t:'La tempête approche',s:'Tourne-toi avec les flèches : des nuages noirs arrivent du Cervin. La pression chute.',info:5},
+    {t:'Sors la tente',s:'Touche B, ou le bouton Sac, puis choisis la tente.',k:()=>Tente.phase!=='sac'?1:0},
+    {t:'Plante les deux pitons',s:'Clique sur chaque piton orange, jusqu\u2019à ce qu\u2019il tienne.',k:()=>Tente.phase==='clous'?(Tente.k[0]+Tente.k[1])/2*.98:1},
+    {t:'Mange chaud',s:'Dans le sac (B), choisis la soupe.',k:e=>e.soupe||Tente.chaud*.9},
+    {t:'Soigne ta main',s:'Dans le sac (B), choisis le bandage.',k:e=>e.soin,saut:()=>Vie.bl<0},
+    {t:'Dors',s:'Dans le sac (B), choisis « Dormir ». La tempête passera.',k:e=>e.dort,saut:()=>Vie.dormi},
+    {t:'Le jour se lève',s:'Regarde dehors, puis choisis « Sortir » dans le sac.',k:e=>e.sort}],
   roche:()=>Jeu.vr?[
     {t:'La falaise',s:'Une vire étroite, deux cents mètres de vide. Tu grimpes à mains nues.',info:4},
     {t:'Attrape une prise',s:poing()?'Pose ta main sur un rebord : la manette vibre. Serre la poignée et garde-la serrée.':'Pose ta main sur un rebord : la manette vibre. Appuie sur la poignée.',b:'grip',k:()=>plantes()},
     {t:'Tire vers le bas',s:'Ta main descend, ton corps monte.',b:poing()?'grip':'',k:(e,b)=>(rig.position.y-b.y)/.25},
     {t:'Attrape plus haut',s:'Avec l\u2019autre main, sans lâcher la première.',b:'grip',k:()=>plantes()/2},
-    {t:'Repose un bras',s:'Lâche une main et secoue-la : sa force revient. Les barres sont à ton poignet gauche.',k:e=>e.secoue/.7},
+    {t:'Repose un bras',s:'Lâche une main et secoue-la : sa force revient. Touche ta montre pour voir la force de tes bras.',k:e=>e.secoue/.7},
     {t:'Prends un coinceur',s:poing()?'Ta main libre à ta taille, serre la poignée et garde-la serrée.':'Ta main libre à ta taille, appuie sur la poignée.',b:'grip',k:e=>e.prot||P.some(a=>a.coin)?1:0},
     {t:'Coince-le dans la fissure',s:poing()?'Approche-le de la fissure noire, pouce en haut, puis relâche.':'Approche-le de la fissure noire, pouce en haut, puis appuie.',b:'grip',k:e=>e.prot},
     {t:'Place un pied',s:'Baisse la tête vers tes pieds, pousse un joystick, puis lâche-le pour poser.',b:'stick2',si:()=>!facile(),k:e=>e.pied,su:'pied'},
@@ -114,7 +140,7 @@ const Tuto={on:reg.tuto!=='non',pile:[],su:new Set(),p:panneau(1000,380,.5,.19,s
   maj(dt){const c=this.cour,cache=['menu','chute','sommet'].includes(Jeu.etat)||c?.ep==='glacier'&&Jeu.etat!=='marche';if(!c||Jeu.intro||cache){this.p.m.visible=false;if(cache&&c)$('#aide').hidden=true;return}
     /* le tuto de la crevasse s'en va quand on est sorti */
     if(c.ep==='crevasse'&&Jeu.etat==='marche'){this.pile.pop();this.redessine=true;return}
-    const e=c.L[c.i];if(!c.deb)this.partir(c);c.deb.t+=dt;let k;
+    const e=c.L[c.i];if(!c.ok&&e.saut?.()){this.suivante(c);return}if(!c.deb)this.partir(c);c.deb.t+=dt;let k;
     if(e.info)k=c.deb.t/e.info;else{const d=new Proxy({},{get:(_,n)=>(EV[n]||0)-(c.deb.ev[n]||0)});k=clamp(+e.k(d,c.deb)||0);if(rig.position.y<c.deb.y)c.deb.y=rig.position.y;if(e.tenir){c.deb.h=k>=1?c.deb.h+dt:0;if(k>=1&&c.deb.h<e.tenir)k=.98}}
     if(!c.ok&&k>=1){if(e.su)this.su.add(e.su);if(e.info){this.suivante(c);return}c.ok=.85;S.bravo?.();for(const a of P)hap(a,.35,60);this.redessine=true}
     if(c.ok){c.ok-=dt;if(c.ok<=0){this.suivante(c);return}}c.a=c.ok?1:k;

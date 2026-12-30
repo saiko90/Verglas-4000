@@ -29,25 +29,28 @@ function glace(x,y){
   return{creux,blanc,fin,casse,base,nom}}
 
 /* ----- Lumière commune : le jour se lève pendant la montée ----- */
-const U={uS:{value:V(.62,.2,.76).normalize()},uJ:{value:0},uL:{value:9.5},uT:{value:0},uN:{value:null},uM:{value:.62}};
-const GL=`uniform vec3 uS;uniform float uJ,uL,uT;uniform sampler2D uN;
+const U={uS:{value:V(.62,.2,.76).normalize()},uJ:{value:0},uL:{value:9.5},uT:{value:0},uN:{value:null},uM:{value:.62},
+  /* météo : uO ciel bouché, uK nuages noirs qui montent, uG épaisseur du brouillard, uC direction du Cervin, uMer mer de nuages ; uP : lampe de la tente (position, force) */
+  uO:{value:0},uK:{value:0},uG:{value:0},uMer:{value:0},uC:{value:V(-.4,0,.92)},uP:{value:new T3.Vector4(0,-99,0,0)}};
+const GL=`uniform vec3 uS,uC;uniform float uJ,uL,uT,uO,uK,uG,uMer;uniform sampler2D uN;
+vec3 orage(vec3 d){return mix(vec3(.026,.038,.062),vec3(.40,.46,.54),uJ)*(.74+.38*smoothstep(-.3,.8,d.y));}
 vec3 cielB(vec3 d){float h=max(d.y,0.);
   vec3 z=mix(vec3(.022,.055,.15),vec3(.07,.22,.52),uJ),m=mix(vec3(.10,.17,.34),vec3(.36,.58,.82),uJ),b=mix(vec3(.50,.29,.36),vec3(1.0,.62,.36),uJ);
-  vec3 c=mix(m,z,smoothstep(.08,.7,h));c=mix(b,c,smoothstep(-.03,.24,h));float s=max(dot(d,uS),0.);return c+mix(vec3(.5,.18,.1),vec3(.95,.52,.2),uJ)*s*s*s*s*s*.4;}
-vec3 soleil(){return mix(vec3(2.1,.85,.5),vec3(2.4,1.7,1.02),uJ);}
+  vec3 c=mix(m,z,smoothstep(.08,.7,h));c=mix(b,c,smoothstep(-.03,.24,h));float s=max(dot(d,uS),0.);return mix(c+mix(vec3(.5,.18,.1),vec3(.95,.52,.2),uJ)*s*s*s*s*s*.4,orage(d),uO);}
+vec3 soleil(){return mix(vec3(2.1,.85,.5),vec3(2.4,1.7,1.02),uJ)*(1.-.95*uO);}
 vec3 fin(vec3 c){return 1.-exp(-c*1.3);}
-vec3 brumeB(vec3 d){vec3 c=cielB(normalize(vec3(d.x,max(d.y,.015),d.z)));return mix(c,mix(vec3(.10,.15,.31),vec3(.30,.44,.68),uJ),smoothstep(-.02,-.42,d.y)*.92);}`;
+vec3 brumeB(vec3 d){vec3 c=cielB(normalize(vec3(d.x,max(d.y,.015),d.z)));return mix(c,mix(vec3(.10,.15,.31),vec3(.30,.44,.68),uJ),smoothstep(-.02,-.42,d.y)*.92*(1.-uO));}`;
 /* décor et objets : couleurs aux sommets, deux bandes de lumière au bord irrégulier, comme une gouache */
-function matDecor({loin=false,brille=false,vallee=false,neige=false,brume=.0011}={}){
-  return new T3.ShaderMaterial({uniforms:{...U,uB:{value:brume}},vertexColors:true,defines:{...(loin?{LOIN:1}:{}),...(brille?{BRILLE:1}:{}),...(vallee?{VALLEE:1}:{}),...(neige?{NEIGE:1}:{})},
+function matDecor({loin=false,brille=false,vallee=false,neige=false,lampe=false,brume=.0011}={}){
+  return new T3.ShaderMaterial({uniforms:{...U,uB:{value:brume}},vertexColors:true,defines:{...(loin?{LOIN:1}:{}),...(brille?{BRILLE:1}:{}),...(vallee?{VALLEE:1}:{}),...(neige?{NEIGE:1}:{}),...(lampe?{LAMPE:1}:{})},
   vertexShader:GL+`uniform float uB;varying vec3 vW,vN,vC;varying vec4 vF;
   void main(){vec3 p=position;vec3 n=normal;
   #ifdef USE_INSTANCING
     p=(instanceMatrix*vec4(p,1.)).xyz;n=mat3(instanceMatrix)*n;
   #endif
   vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*n);vC=color;
-  vec3 d=w.xyz-cameraPosition;float l=length(d);d/=l;vF=vec4(brumeB(d),1.-exp(-l*uB));gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader:GL+`varying vec3 vW,vN,vC;varying vec4 vF;
+  vec3 d=w.xyz-cameraPosition;float l=length(d);d/=l;vF=vec4(brumeB(d),1.-exp(-l*uB-max(l-1.3,0.)*uG));gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:GL+`uniform vec4 uP;varying vec3 vW,vN,vC;varying vec4 vF;
   void main(){vec3 N=normalize(vN);
   #ifdef LOIN
     float n=texture2D(uN,vW.xz*.006+vW.y*.009).r;float o=smoothstep(-34.,34.,vW.y-mix(330.,-190.,uJ)+(n-.5)*60.);
@@ -65,6 +68,9 @@ function matDecor({loin=false,brille=false,vallee=false,neige=false,brume=.0011}
     vec3 c=k*(.9+.2*n)*(amb+soleil()*b*o);
   #else
   vec3 c=vC*(.86+.28*n)*(amb+soleil()*b*o);
+  #endif
+  #ifdef LAMPE
+    {vec3 k=uP.xyz-vW;float e=dot(k,k);c+=vC*vec3(1.25,.74,.36)*uP.w*(.35+.65*max(dot(N,k)/sqrt(e+.001),0.))/(1.+e*2.4);}
   #endif
   #ifdef BRILLE
     vec3 v=normalize(cameraPosition-vW),r=reflect(-v,N);c+=cielB(r)*(.10+.5*pow(1.-max(dot(v,N),0.),4.))+soleil()*o*pow(max(dot(r,uS),0.),26.)*.5;

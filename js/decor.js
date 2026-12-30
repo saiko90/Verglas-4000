@@ -29,9 +29,14 @@ Decor.faire=function(sc){
   /* ciel */
   {const m=new T3.Mesh(new T3.SphereGeometry(1700,28,18),new T3.ShaderMaterial({uniforms:U,side:T3.BackSide,depthWrite:false,
     vertexShader:`varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.);gl_Position=p.xyww;}`,
-    fragmentShader:GL+`varying vec3 vD;void main(){vec3 d=normalize(vD);vec3 c=cielB(d);float s=max(dot(d,uS),0.);c+=soleil()*(pow(s,900.)*3.+pow(s,60.)*.35)*mix(.35,1.,uJ);
-      float n=texture2D(uN,vec2(atan(d.x,d.z)*.5,d.y*1.7)+.1).r;c=mix(c,mix(vec3(.62,.32,.36),vec3(1.25,.86,.66),uJ),smoothstep(.55,.82,n)*smoothstep(.02,.1,d.y)*smoothstep(.42,.12,d.y)*.55);
-      vec3 e=d*95.,i=floor(e),j=fract(e)-.5;float h=fract(sin(dot(i,vec3(12.99,78.23,37.72)))*43758.5);c+=vec3(.8,.9,1.)*step(.985,h)*smoothstep(.22,.05,length(j))*(1.-uJ)*(1.-uJ)*smoothstep(.12,.5,d.y)*fract(h*913.)*1.2;
+    fragmentShader:GL+`varying vec3 vD;void main(){vec3 d=normalize(vD);vec3 c=cielB(d);float s=max(dot(d,uS),0.);c+=soleil()*(pow(s,900.)*3.+pow(s,60.)*.35)*mix(.35,1.,uJ)*(1.-uO);
+      float n=texture2D(uN,vec2(atan(d.x,d.z)*.5,d.y*1.7)+.1).r;c=mix(c,mix(vec3(.62,.32,.36),vec3(1.25,.86,.66),uJ),smoothstep(.55,.82,n)*smoothstep(.02,.1,d.y)*smoothstep(.42,.12,d.y)*.55*(1.-uO));
+      vec3 e=d*95.,i=floor(e),j=fract(e)-.5;float h=fract(sin(dot(i,vec3(12.99,78.23,37.72)))*43758.5);c+=vec3(.8,.9,1.)*step(.985,h)*smoothstep(.22,.05,length(j))*(1.-uJ)*(1.-uJ)*smoothstep(.12,.5,d.y)*fract(h*913.)*1.2*(1.-max(uO,uK));
+      /* le front : une muraille de nuages noirs qui monte derrière le Cervin, puis couvre tout */
+      if(uK>.001){float az=dot(normalize(d.xz+.0001),uC.xz),a=atan(d.x,d.z);float g=texture2D(uN,vec2(a*.33-uT*.0016,d.y*.75+uT*.0009)).r,h2=texture2D(uN,vec2(a*.95+uT*.0022,d.y*2.1)).r,h3=texture2D(uN,vec2(a*2.6,d.y*5.2-uT*.003)).r;
+        float q=g*.62+h2*.28+h3*.1,cime=mix(-.12,1.5,uK)*(.36+.64*smoothstep(-.9,.95,az))+(q-.5)*(.34+.3*uK);float e=cime-d.y,m=smoothstep(0.,.018,e);
+        vec3 k=mix(vec3(.030,.038,.062),vec3(.115,.135,.19),smoothstep(.40,.46,q)*.55+smoothstep(.56,.61,q)*.45);k=mix(k,vec3(.24,.26,.33),smoothstep(.10,.0,e)*smoothstep(.42,.6,h2)*.8);k+=mix(vec3(.30,.10,.06),vec3(.55,.32,.20),uJ)*smoothstep(.055,.0,e)*(.35+.65*s)*(1.-uK*.6);
+        k*=.5+.75*uJ;c=mix(c,mix(k,c,uO*.7),m*(1.-uO*.92));}
       gl_FragColor=vec4(fin(c),1.);
       #include <colorspace_fragment>
       }`}));m.renderOrder=5;m.frustumCulled=false;sc.add(m)}
