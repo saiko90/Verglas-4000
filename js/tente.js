@@ -16,25 +16,23 @@ const Tente={phase:'sac',rot:0,o:V(),c:V(),k:[0,0],pit:[],ouv:0,porte:0,feu:fals
   /* ----- 1. Présenter le rouleau contre le mur, ou au-dessus de la neige ----- */
   lieu(p){if(this.phase!=='sac'||this.occupe)return null;
     if(Jeu.etat==='marche'){if(p.y>tete.p.y-.5)return null;const c=cote(0,0,-1.02).add(tete.p);for(const dx of[-.9,0,.9])for(const dz of[-.6,0,.6])if(Glacier.dessous(c.x+dx,c.z+dz))return{creux:true};return{x:c.x,z:c.z,sol:true}}
-    if(Jeu.glacier)return null;const x=clamp(p.x,-2.4,2.4);if(p.y<tete.p.y-.24||p.y>HAUT-.2||p.z-F(x,p.y)>.21)return null;return{x:clamp(p.x,-1.15,1.15),y:p.y}},
-  presenter(a,o,dt,rel){const l=o.t>.35&&!Sac.ouvert?this.lieu(a.hp):null,bon=l&&!l.creux;if(bon&&!o.bon){hap(a,.5,40);if(!o.dit){o.dit=true;this.dit(a.hp,M().auto?'Appuie pour l\u2019accrocher':'Relâche pour l\u2019accrocher','',EAU,1.4)}}else if(l?.creux&&!o.cx){o.cx=true;this.dit(a.hp,'Pas ici','il y a une crevasse dessous',CORAIL)}o.bon=!!bon;
+    if(Jeu.glacier)return null;const bx=LIEU==='roche'?XR+.4:2.4,x=clamp(p.x,-bx,bx);if(p.y<tete.p.y-.24||p.y>HAUT-.2||p.z-F(x,p.y)>.21)return null;const l=LIEU==='roche'?XR-1.1:1.15,pl=LIEU==='roche'?platSous(tete.p.x,rig.position.y):null,X=clamp(p.x,-l,l),y=Math.max(p.y,(pl?.y||0)+1.53);
+    /* sous un toit, la toile ne passe pas */
+    if(LIEU==='roche'){const z0=F(X,y);let z=-9;for(let i=-2;i<=2;i++)for(let j=1;j<6;j++)z=Math.max(z,F(X+i*.45,y-1.32+j*.26));if(z-z0>.62)return{creux:true,toit:true}}return{x:X,y}},
+  presenter(a,o,dt,rel){const l=o.t>.35&&!Sac.ouvert?this.lieu(a.hp):null,bon=l&&!l.creux;if(bon&&!o.bon){hap(a,.5,40);if(!o.dit){o.dit=true;this.dit(a.hp,M().auto?'Appuie pour l\u2019accrocher':'Relâche pour l\u2019accrocher','',EAU,1.4)}}else if(l?.creux&&!o.cx){o.cx=true;this.dit(a.hp,'Pas ici',l.toit?'la paroi avance trop, trouve plus plat':'il y a une crevasse dessous',CORAIL)}o.bon=!!bon;
     if(rel){if(bon){a.oc=null;this.poser(l);hap(a,.8,80)}else Sac.rendre(a)}return true},
   poser(l){this.phase='clous';this.k=[0,0];this.dt=[0,0];this.ouv=0;this.mur=!l.sol;Sac.ouvert=false;note('accroche');
     if(l.sol){const y=Glacier.haut(l.x,l.z);this.rot=Math.PI;this.o.set(l.x,y+.05,l.z+.5);this.c.set(l.x,y+.5,l.z+.5);this.pit=[-.42,.42].map(d=>({p:V(l.x+d,Glacier.haut(l.x+d,l.z+.5)+.95,l.z+.5),d:V(0,-1,0),l:.42}));S.neige(this.c)}
-    else{const y=Math.max(1.53,l.y);this.rot=0;let z=-9;for(let i=-4;i<=4;i++)for(let j=0;j<=6;j++)z=Math.max(z,F(l.x+i*.235,Math.max(.02,y-1.5+j*.24)));this.o.set(l.x,y-1.5,z+.01);this.c.set(l.x,y-.1,F(l.x,y-.1)+.09);this.pit=[-.42,.42].map(d=>({p:V(l.x+d,y,F(l.x+d,y)+.115),d:V(0,0,-1),l:.09}));S.piton(this.c,0)}
+    else{const pl=platSous(tete.p.x,rig.position.y),y=Math.max((pl?.y||0)+1.53,l.y);this.rot=0;let z=-9;for(let i=-4;i<=4;i++)for(let j=LIEU==='roche'?1:0;j<=6;j++)z=Math.max(z,F(l.x+i*.235,Math.max(.02,y-1.5+j*.24)));this.o.set(l.x,y-1.5,z+.01);this.c.set(l.x,y-.1,F(l.x,y-.1)+.09);this.pit=[-.42,.42].map(d=>({p:V(l.x+d,y,F(l.x+d,y)+.115),d:V(0,0,-1),l:.09}));S.piton(this.c,0)}
     this.g.position.copy(this.o);this.g.rotation.y=this.rot},
 
   /* ----- 2. Deux pitons à enfoncer au piolet ----- */
   arme(a){return this.phase==='clous'&&(LIEU==='roche'||Jeu.etat==='marche')&&a.etat==='main'&&!a.oc&&a.hp.distanceTo(this.c)<1.6},
   tetePiton(i,o=V()){const q=this.pit[i];return o.copy(q.p).addScaledVector(q.d,q.l*Math.min(1,this.k[i]))},
-  /* la tête ou la pointe du piolet passe-t-elle sur un piton, et à quelle vitesse ? */
-  frapper(a,dt){const q=Jeu.vr?tmpQ.copy(rig.quaternion).multiply(a.grip.quaternion).multiply(mapQ):a.hq;const H=a.mh||(a.mh=[V(),V()]),n=[MARTEAU,POINTE].map(p=>p.clone().applyQuaternion(q).add(a.hp));a.mf=Math.max(0,(a.mf||0)-dt);let r=false;
-    if(a.mt&&now-a.mt<.1&&a.mf<=0&&dt>0)for(let j=0;j<2&&!r;j++){const s=n[j].clone().sub(H[j]),v=s.clone().divideScalar(dt),l2=s.lengthSq()||1e-9;(a.mv||(a.mv=[])).push(v);if(a.mv.length>6)a.mv.shift();
-      for(let i=0;i<2;i++){if(this.k[i]>=1)continue;const p=this.tetePiton(i),u=clamp(p.clone().sub(H[j]).dot(s)/l2),e=H[j].clone().addScaledVector(s,u).distanceTo(p),d=this.pit[i].d;if(e<.1){const w=Math.max(...a.mv.map(v=>v.dot(d)*.7+v.length()*.3));if(v.dot(d)>.25&&w>.45){this.coup(i,w,a);a.mf=.28;a.sans=now+.4;a.mv.length=0;r=true;break}}}}
-    H[0].copy(n[0]);H[1].copy(n[1]);a.mt=now;return r},
+  frapper(a,dt){return frapperVers(a,dt,[0,1].filter(i=>this.k[i]<1).map(i=>({p:this.tetePiton(i),d:this.pit[i].d,r:.1,f:v=>this.coup(i,v,a)})))},
   coup(i,v,a){const f=v/(Jeu.mode==='doux'?1.25:2.5),p=this.tetePiton(i),k0=this.k[i],g=clamp((f-.25)*(facile()?1.5:hard()?.72:1),.04,1);this.k[i]=Math.min(1,k0+g);this.dt[i]=0;S.piton(p,this.k[i]);if(a)hap(a,.5+.5*Math.min(1,f),70);Eclats.feu(p,V(0,0,1),6);if(this.mur)(LIEU==='roche'?Eclats.pierre:Eclats.glace).call(Eclats,p,V(0,0,1),4);
     if(this.k[i]>=1){note('piton');this.dit(p,this.k.every(k=>k>=1)?'Les deux tiennent':'Piton planté',this.k.every(k=>k>=1)?'tire la poignée jaune':'encore un');if(this.k.every(k=>k>=1))this.fixer()}else this.dit(p,f<.5?'Trop mou':'Encore un coup',`enfoncé à ${Math.round(this.k[i]*100)} %`,AMBRE,1.1)},
-  fixer(){this.phase='tirer';this.ouv=0;if(this.mur&&!Jeu.glacier){const y=this.pit[0].p.y,x=this.c.x,m=new T3.Group();sc.add(m);Va.coins.push({x,y,p:V(x,y-.06,F(x,y)+.12),q:1,m,nom:'Piton',fem:''})}},
+  fixer(){this.phase='tirer';this.ouv=0;if(this.mur&&!Jeu.glacier){const y=this.pit[0].p.y,x=this.c.x;Va.coins.push({x,y,p:V(x,y-.06,F(x,y)+.12),q:1,m:null,nom:'Piton',fem:''})}},
 
   /* ----- 3. Tirer la sangle : elle se déplie ----- */
   poignee(o=V()){return this.mur?o.set(this.c.x,this.c.y-.24,this.c.z+.07):o.set(this.c.x,this.c.y+.38,this.c.z)},
@@ -42,14 +40,15 @@ const Tente={phase:'sac',rot:0,o:V(),c:V(),k:[0,0],pit:[],ouv:0,porte:0,feu:fals
   async ouvrir(){if(this.occupe)return;this.occupe=true;this.phase='ouverte';this.porte=0;S.toile(1.3);for(const a of P)hap(a,.8,120);note('tente');const u=this.ouv;tween(.5,k=>{this.ouv=lerp(u,1,k)},sortie);await wait(.75);this.occupe=false;this.entrer()},
 
   /* ----- 4. Entrer et sortir ----- */
-  async entrer(){if(this.occupe||this.phase!=='ouverte'||Jeu.etat==='tente')return;this.occupe=true;const e=Jeu.etat;S.zip();await fondu(1,.32);if(Jeu.etat==='menu'){this.occupe=false;return}
-    this.av={y:rig.position.y,x:tete.p.x,z:tete.p.z,e:Jeu.etat==='marche'?'marche':rig.position.y<.1?'sol':'corde'};for(const a of P){a.etat='main';a.tenu=false;a.h=null;a.tr=0;a.br=null;a.coin=false;a.vise=null;a.oc=null;a.force=1;a.sec=0}Jeu.el=null;
+  async entrer(){if(this.occupe||this.phase!=='ouverte'||clos())return;this.occupe=true;const e=Jeu.etat;S.zip();await fondu(1,.32);if(Jeu.etat==='menu'){this.occupe=false;return}
+    this.av={y:rig.position.y,x:tete.p.x,z:tete.p.z,e:Jeu.etat==='marche'?'marche':rig.position.y<solSous(tete.p.x,rig.position.y)+.1?'sol':'corde'};for(const a of P){a.etat='main';a.tenu=false;a.h=null;a.tr=0;a.br=null;a.coin=false;a.vise=null;a.oc=null;a.force=1;a.sec=0}Jeu.el=null;
     Jeu.etat='tente';const p=this.pt(0,0,.38);placer(p.x,this.o.y+TETE-tete.l.y,p.z,this.mur);if(Glacier.b)for(const b of Glacier.b)b.m.visible=false;this.duv=0;S.toile(.6);note('entre');await fondu(0,.6);this.occupe=false},
   async sortir(a){if(this.occupe||Jeu.etat!=='tente')return;if(this.porte>.5){this.dit(this.pt(0,.8,.95),'Ouvre d\u2019abord la porte','descends la fermeture',AMBRE);return}this.occupe=true;S.clac(this.pt(.5,.9,.9));await fondu(1,.35);if(Jeu.etat!=='tente'){this.occupe=false;return}for(const a of P){if(a.oc)Sac.rendre(a);a.oc=null}this.dehors();note('sort');await fondu(0,.6);this.occupe=false;
-    if(Vie.dormi&&!this.suite&&LIEU==='roche'&&(Jeu.aventure||Jeu.tempete)){this.suite=true;Tuto.lancer('roche')}},
+    if(Vie.dormi&&!this.suite&&LIEU==='roche'&&(Jeu.aventure||Jeu.tempete)){this.suite=true;Tuto.lancer('haut')}},
   dehors(){const v=this.av||{y:0,e:'sol',x:0,z:1};if(this.feu){this.feu=false;S.rechaud(false)}Sac.ouvert=false;for(const a of P)for(const m of a.mains)m.visible=false;
     if(v.e==='marche'){Jeu.etat='marche';placer(v.x,v.y,v.z,false);for(const b of Glacier.b){b.pl=false;b.t=0}Glacier.voir();return}
-    const s=this.c.x>0?-1:1,x=clamp(this.c.x+s*1.36,-1.9,1.9);Jeu.etat=v.e;Jeu.el=null;resetPieds();placer(x,v.e==='sol'?0:v.y,F(x,v.y+1.6)+(Jeu.vr?.62:.86),false);for(const b of bottes)b.p.set(x+b.k*.14,rig.position.y,F(x,v.y+.1)+.3);for(const a of P)a.hp.copy(tete.p).add(V(a.k*.3,-.5,-.3))},
+    /* on ressort à côté de la tente, sur la vire s'il y a la place, sinon pendu à la corde */
+    const bx=bordX(),pl=v.e==='sol'&&LIEU==='roche'?platSous(v.x,v.y):null,a=pl?pl.x0+.12:-bx,b=pl?pl.x1-.12:bx,g=this.c.x-1.36,d=this.c.x+1.36,x=d<=b&&(g<a||Math.abs(d)<=Math.abs(g)||pl&&b-d>g-a)?d:g>=a?g:clamp(this.c.x>(a+b)/2?a:b,a,b);Jeu.etat=v.e;Jeu.el=null;resetPieds();placer(x,v.y,F(x,v.y+1.6)+(Jeu.vr?.62:.86),false);for(const b of bottes)b.p.set(x+b.k*.14,rig.position.y,F(x,v.y+.1)+.3);for(const a of P)a.hp.copy(tete.p).add(V(a.k*.3,-.5,-.3))},
   /* replier : on garde la main serrée sur un piton */
   plier(a,o,dt,rel){o.n=(o.n||0)-dt;if(o.n<0){o.n=.14;hap(a,.35,30);S.toile(.35)}this.ouv=1-.5*clamp(o.t/.9);if(o.t>.9){a.oc=null;this.phase='sac';this.ouv=0;Sac.st.tente=1;S.toile(1);this.dit(a.hp,'Tente repliée','elle est dans ton sac')}else if(rel){a.oc=null;this.ouv=1}return true},
 
@@ -58,9 +57,9 @@ const Tente={phase:'sac',rot:0,o:V(),c:V(),k:[0,0],pit:[],ouv:0,porte:0,feu:fals
     if(Jeu.etat==='tente')return this.dedans(a,dt,app,par);
     if(this.phase==='clous'&&this.arme(a)){a.mar=true;this.frapper(a,dt);
       /* sur la paroi, cette main doit pouvoir reprendre une prise */
-      return!(LIEU==='roche'&&rig.position.y>.05&&app&&(a.vs||0)<.5&&![0,1].some(i=>this.tetePiton(i,tv).distanceTo(a.hp)<.16))}
+      return!(LIEU==='roche'&&Jeu.etat!=='sol'&&app&&(a.vs||0)<.5&&![0,1].some(i=>this.tetePiton(i,tv).distanceTo(a.hp)<.16))}
     if(this.phase==='tirer'){const d=this.poignee(tv).distanceTo(a.hp),p=d<.17;if(p&&!a.pv)hap(a,.3,25);a.pv=p;if(p)this.montrer('Sangle',LIEU==='glace'&&Jeu.etat!=='marche'&&a.etat==='main'?'gâchette, et tire vers toi':'serre, et tire vers toi',this.poignee(V()));if(p&&app){a.oc={k:'sangle',par,t:0,p0:a.hp.clone()};hap(a,.6,50);S.prise(a.hp,.7);return true}return p}
-    if(this.phase==='ouverte'&&!this.occupe){for(let i=0;i<2;i++)if(this.tetePiton(i,tv).distanceTo(a.hp)<.17){this.montrer('Replier la tente','garde la poignée serrée',tv.clone());if(app){a.oc={k:'plier',par,t:0};return true}return false}
+    if(this.phase==='ouverte'&&!this.occupe){for(let i=0;i<4;i++)if((i<2?this.tetePiton(i,tv):this.pt(i>2?1.0:-1.0,1.0,.5,tv)).distanceTo(a.hp)<(i<2?.17:.2)){this.montrer('Replier la tente','garde la poignée serrée',tv.clone());if(app){a.oc={k:'plier',par,t:0};return true}return false}
       const l=this.loc(a.hp,tv);if(Math.abs(l.x)<.75&&l.y>-.05&&l.y<1.45&&l.z>.7&&l.z<1.4){this.montrer('Ta tente','serre pour entrer',a.hp.clone().add(V(0,.05,0)));if(app){this.entrer();return true}}}
     return false},
 
@@ -80,14 +79,14 @@ const Tente={phase:'sac',rot:0,o:V(),c:V(),k:[0,0],pit:[],ouv:0,porte:0,feu:fals
   zip(a,o,dt,rel){const l=this.loc(a.hp,tv),k=clamp((l.y-o.y)/1.02);if(Math.abs(k-this.porte)>.035){S.zip();hap(a,.25,18);if(k>.85&&this.porte<=.85)note('ferme')}this.porte=k>.93?1:k<.05?0:k;if(rel)a.oc=null;return true},
   duvet(a,o,dt,rel){const l=this.loc(a.hp,tv);this.duv=clamp((l.y-o.y)/DUV.h);if(this.duv>=1||l.y>.62){a.oc=null;if(this.porte<.7&&Meteo.te>.25){this.dit(a.hp,'Ferme d\u2019abord la porte','tu gèlerais pendant la nuit',AMBRE);this.duv=0}else this.dormir();return true}if(rel){a.oc=null}return true},
   async dormir(){if(this.dodo||this.occupe)return;this.dodo=true;S.toile(.5);await noir(1,1.3);Nuit.dire('La nuit passe','le vent secoue la toile');for(let i=0;i<4;i++){S.toile(.7);await wait(.65)}if(Jeu.etat!=='tente'){Nuit.dire('');noir(0,.3);this.dodo=false;return}
-    Meteo.matin();Object.assign(Vie,{ch:1,dormi:true});Vie.nourrir(.25);Vie.sa=Math.min(1,Vie.sa+.3);Jeu.biv=false;if(this.feu){this.feu=false;S.rechaud(false)}this.porte=0;this.duv=.0;Nuit.dire('5 h 50','la tempête est passée');await wait(2);Nuit.dire('');note('dort');this.dodo=false;await noir(0,2.4);S.cor()},
+    Meteo.matin();const biv=Jeu.biv||Meteo.active;Object.assign(Vie,{ch:1,dormi:Vie.dormi||biv});Vie.nourrir(.25);Vie.sa=Math.min(1,Vie.sa+.3);Jeu.biv=false;if(this.feu){this.feu=false;S.rechaud(false)}this.porte=0;this.duv=.0;Nuit.dire('5 h 50','la tempête est passée');await wait(2);Nuit.dire('');note('dort');this.dodo=false;await noir(0,2.4);S.cor()},
   /* petite étiquette de ce que la main touche */
   montrer(t,s,p){const m=this.lab.m;this.vu={t:.12};const k=t+s;if(k!==this.lk){this.lk=k;this.lab.d((g,w,h)=>{fond(g,w,h);tx(g,t,w/2,s?54:h/2,60,AMBRE,800,'center',w-40);if(s)tx(g,s,w/2,112,42,CLAIR,500,'center',w-40)})}m.position.copy(p);m.position.y+=.13;m.up.set(0,1,0);m.lookAt(tete.p)},
 
   /* ----- Dedans : corps, mains et matériel ----- */
   vie(dt){for(const a of P){if(Jeu.vr){a.hp.copy(a.hl).applyQuaternion(rig.quaternion).add(rig.position);a.hq.copy(rig.quaternion).multiply(a.grip.quaternion).multiply(a.mapM);Sac.main(a,dt)}else{const w=a.pl;pb.set(a.k*.27,-.42,-.5).applyQuaternion(tete.w).add(tete.p);const k=1-Math.exp(-9*dt);a.hp.lerp(pb,k);a.hq.slerp(qb.copy(tete.w).multiply(rq[a.i]),k)}
       a.p.copy(a.hp);a.q.copy(a.hq);imageMain(a,dt,Jeu.vr&&(a.oc||a.b.serre||a.b.gach)?1:0)}},
-  maj(dt){const ph=this.phase,E=Jeu.etat,vis=E!=='menu'&&ph!=='sac',ouv=this.ouv;if(this.vu&&(this.vu.t-=dt)<=0)this.vu=null;this.lab.m.visible=!!this.vu&&vis;
+  maj(dt){const ph=this.phase,E=Jeu.etat,vis=E!=='menu'&&ph!=='sac',ouv=this.ouv;if(this.vu&&(this.vu.t-=dt)<=0)this.vu=null;this.lab.m.visible=!!this.vu&&E!=='menu';
     /* pitons, rouleau, sangle */
     this.pits.forEach((m,i)=>{m.visible=vis&&!!this.pit[i];if(m.visible){this.tetePiton(i,m.position);m.quaternion.setFromUnitVectors(V(0,0,-1),this.pit[i].d);m.scale.set(1,1,this.mur?1:4.2);const at=ph==='clous'&&this.k[i]<1;m.material.uniforms.uC2.value=at?.5+.5*Math.sin(now*6+i):0}});
     const ro=vis&&(ph==='clous'||ph==='tirer');this.roul.visible=ro&&ouv<.5;if(ro){this.roul.position.copy(this.c);if(!this.mur)this.roul.position.y=this.o.y+.05;this.roul.rotation.set(0,0,Math.PI/2+.05*Math.sin(now*2.3)*(.2+Meteo.raf));this.roul.scale.setScalar(this.mur?.85:1.2)}
@@ -103,12 +102,17 @@ const Tente={phase:'sac',rot:0,o:V(),c:V(),k:[0,0],pit:[],ouv:0,porte:0,feu:fals
     if(this.feu&&this.eau>=2&&!this.pris){const c0=this.chaud;this.chaud=Math.min(1,this.chaud+dt/(facile()?6:9));if(c0<1&&this.chaud>=1){note('chaud');S.bip(this.pt(-.5,.2,.5));this.dit(this.pt(-.5,.3,.52),'C\u2019est chaud','prends la casserole')}if(this.chaud>.4&&(this.bu=(this.bu||0)-dt)<0){this.bu=.09;Eclats.pt1(this.pt(-.5+rnd(-.03,.03),.27,.52+rnd(-.03,.03)),V(rnd(-.05,.05),rnd(.15,.3),rnd(-.05,.05)),rnd(.7,1.3),rnd(.02,.05),[.85,.9,.95],.16*this.chaud,-.08)}}
     if(E==='tente'&&(this.tc=(this.tc||0)-dt)<0){this.tc=lerp(3.2,.35,Meteo.raf)+rnd(.4);if(Meteo.raf>.12)S.toile(.25+.9*Meteo.raf)}},
   /* image du piolet tenu en marteau, une fois les mains placées */
-  outils(){for(const a of P){a.mar=a.mar&&this.arme(a)&&['sol','grimpe','corde','marche'].includes(Jeu.etat);if(!a.mar)continue;a.g.position.copy(a.hp);a.g.quaternion.copy(rig.quaternion);if(Jeu.vr)a.g.quaternion.multiply(a.grip.quaternion).multiply(mapQ);a.g.quaternion.multiply(tmpQ.setFromAxisAngle(HAUTY,Math.PI))}},
+  outils(){for(const a of P){a.mar=a.mar&&(this.arme(a)||Four.arme(a))&&['sol','grimpe','corde','marche'].includes(Jeu.etat);if(!a.mar)continue;a.g.position.copy(a.hp);a.g.quaternion.copy(rig.quaternion);if(Jeu.vr)a.g.quaternion.multiply(a.grip.quaternion).multiply(mapQ);a.g.quaternion.multiply(tmpQ.setFromAxisAngle(HAUTY,Math.PI))}},
 
   /* ----- Souris ou doigt ----- */
   clic(e){if(this.phase!=='clous')return false;let b=-1,bd=80;for(let i=0;i<2;i++){if(this.k[i]>=1)continue;this.tetePiton(i,tv).project(cam);if(tv.z>1)continue;const d=Math.hypot((tv.x+1)/2*innerWidth-e.clientX,(1-tv.y)/2*innerHeight-e.clientY);if(d<bd){bd=d;b=i}}if(b<0)return false;this.coup(b,3.4*(Jeu.mode==='doux'?.5:1),null);if(this.phase==='tirer'){tween(.7,k=>{this.ouv=Math.max(this.ouv,k*.9)}).then(()=>this.ouvrir())}return true}
 };
 const MARTEAU=V(0,.436,-.05);
+/* un coup de piolet sur une cible : la tête ou la pointe passe-t-elle dessus, et à quelle vitesse ? L : cibles { p, d : sens du coup, r : rayon, f(vitesse) } */
+function frapperVers(a,dt,L){const q=Jeu.vr?tmpQ.copy(rig.quaternion).multiply(a.grip.quaternion).multiply(mapQ):a.hq,H=a.mh||(a.mh=[V(),V()]),n=[MARTEAU,POINTE].map(p=>p.clone().applyQuaternion(q).add(a.hp));a.mf=Math.max(0,(a.mf||0)-dt);let r=false;
+  if(a.mt&&now-a.mt<.1&&a.mf<=0&&dt>0)for(let j=0;j<2&&!r;j++){const s=n[j].clone().sub(H[j]),v=s.clone().divideScalar(dt),l2=s.lengthSq()||1e-9;(a.mv||(a.mv=[])).push(v);if(a.mv.length>6)a.mv.shift();
+    for(const c of L){const u=clamp(c.p.clone().sub(H[j]).dot(s)/l2),e=H[j].clone().addScaledVector(s,u);let d=e.distanceTo(c.p);if(c.r>.2){/* cible large : un disque dans le plan du mur */const w=e.clone().sub(c.p),h=w.dot(c.d);d=Math.abs(h)<.13?w.addScaledVector(c.d,-h).length():9}if(d<c.r){const w=Math.max(...a.mv.map(v=>v.dot(c.d)*.7+v.length()*.3));if(v.dot(c.d)>.25&&w>.45){c.f(w);a.mf=.28;a.sans=now+.4;a.mv.length=0;r=true;break}}}}
+  H[0].copy(n[0]);H[1].copy(n[1]);a.mt=now;return r}
 Object.assign(Sac,{sangle:(...x)=>Tente.sangle(...x),plier:(...x)=>Tente.plier(...x),zip:(...x)=>Tente.zip(...x),duvet:(...x)=>Tente.duvet(...x)});
 
 /* ----- Formes ----- */
@@ -138,6 +142,8 @@ Object.assign(Sac,{sangle:(...x)=>Tente.sangle(...x),plier:(...x)=>Tente.plier(.
   bx(.3,.018,.26,0x6b4a33,[-.5,.02,.52]);T.push([new T3.CylinderGeometry(.052,.055,.075,16),0x1d6f86,M4([-.5,.066,.52])],[new T3.CylinderGeometry(.02,.03,.03,12),0x9aa6ae,M4([-.5,.115,.52])],[new T3.TorusGeometry(.048,.004,5,16),0x5c6870,M4([-.5,.157,.52],[Math.PI/2,0,0])],[new T3.CylinderGeometry(.013,.013,.02,10),0xe23b2e,M4([-.5,.112,.478],[Math.PI/2,0,0])]);for(let i=0;i<3;i++)T.push([new T3.BoxGeometry(.004,.034,.03),0x5c6870,M4([-.5+.035*Math.cos(i*2.1),.14,.52+.035*Math.sin(i*2.1)],[0,-i*2.1,0])]);
   /* lampe */
   tu([.34,1.44,.6],[.34,1.29,.6],.003,0x26343f,4);T.push([new T3.CylinderGeometry(.03,.034,.02,12),0x26343f,M4([.34,1.28,.6])],[new T3.CylinderGeometry(.034,.03,.012,12),0x26343f,M4([.34,1.205,.6])]);
+  /* de chaque côté, une poignée pour la replier de dehors */
+  for(const s of[-1,1])T.push([new T3.TorusGeometry(.05,.008,6,16),0xffd23d,M4([s*.985,1.0,.5],[0,Math.PI/2,0],[1,1.25,1])]);
   /* mousqueton de sortie */
   tu([.62,1.36,.9],[.5,.97,.84],.005,0xffd23d,5);
   const m=add(fusion(T),matDecor({lampe:true}));
