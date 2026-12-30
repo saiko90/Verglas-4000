@@ -1,46 +1,87 @@
 /* ===================== Falaise de pierre =====================
-   On grimpe à mains nues. Chaque prise a une forme, donc une qualité, et la position du corps compte autant que la prise.
+   On grimpe à mains nues. Le plan des voies est dans voies.js. Chaque prise a une forme, donc une qualité, et la position du corps compte autant que la prise.
    Seuls les coinceurs posés arrêtent une chute. */
 let LIEU='glace';
-const FIS=[{a:1.1,b:9.35,X:y=>.62+.3*Math.sin(y*.62+.4)+.11*Math.sin(y*1.9)},{a:3.9,b:8.5,X:y=>-1.28+.2*Math.sin(y*.8+2)}];
+const mettreLieu=l=>{LIEU=l;HAUT=l==='roche'?HR:10};
 function facettes(x,y,sx,sy,g,pl){ /* blocs taillés : le plus haut de plusieurs plans inclinés */
   const i=Math.floor(x/sx),j=Math.floor(y/sy);let b=-9;
   for(let u=-1;u<2;u++)for(let v=-1;v<2;v++){const I=i+u,J=j+v,dx=x-(I+.2+.6*h2(I+300+g,J))*sx,dy=y-(J+.2+.6*h2(I,J+300+g))*sy,ax=Math.abs(dx)/sx,ay=Math.abs(dy)/sy;
     const z=h2(I+77,J+31+g)*pl+((h2(I+11,J+7+g)-.5)*dx/sx+(h2(I+5,J+23+g)-.42)*dy/sy)*pl*1.9-pl*2.6*Math.max(0,Math.max(ax,ay)-.4);if(z>b)b=z}
   return b}
-const VIRES=[[2.72,.5,-1.7,.4],[4.95,.42,-.6,1.9],[7.75,.5,-2.1,.2]];
-function reliefRoche(x,y){
-  const w=x+.22*(n2(x*.9+70,y*.5)-.5),v=y+.3*(n2(x*.6+30,y*.7)-.5);
-  let z=-.1-y*.035+.34*Math.exp(-((y-6.5)**2)/.9)*(.55+.45*Math.cos(x*.9-.4))+facettes(w,v,1.25,1.0,0,.3)+facettes(w+4+v*.25,v,.5,.4,50,.1)+.02*(fb(x*6,y*6,2)-.5);
-  for(const[h,l,a,b]of VIRES){const k=ss(a-.3,a+.25,x)*ss(b+.3,b-.25,x);if(k>0)z+=l*.4*k*ss(h-.42,h-.03,y)*ss(h+.075,h+.01,y)}     /* petites vires où la neige s'accroche */
-  for(const f of FIS)if(y>f.a-.2&&y<f.b+.2){const d=(x-f.X(y))/.075;z-=.09*Math.exp(-d*d)}
-  z-=1.5*ss(2.3,3.5,Math.abs(x+.3*(n2(y*.6,14)-.5)))**1.5;z+=.4*Math.exp(-Math.max(y,0)*2.2);
-  if(y>HAUT)z-=1.05*(y-HAUT)**2+.12*(y-HAUT);return z}
-const fissure=(x,y)=>{let b=null;for(const f of FIS)for(let t=f.a;t<=f.b;t+=.05){const fx=f.X(t),d=Math.hypot(fx-x,t-y);if(!b||d<b.d)b={d,x:fx,y:t}}return b};
+/* ressauts où la neige s'accroche, pour le décor : trop étroits pour s'y tenir */
+const RESSAUTS=[[3.05,.34,-2.4,-.6],[2.35,.26,2.2,3.4],[4.7,.3,1.3,2.9],[6.55,.3,2.2,3.7],[8.1,.3,-5.9,-4.4],[11.9,.26,-4.6,-2.4],[13.6,.34,-7.3,-6.4],[12.7,.3,4.6,6.6],[15.4,.34,1.9,3.6],[16.3,.3,4.4,6.9],[14.4,.28,-4.7,-2.9],[19.7,.3,2.2,4.3],[20.9,.28,-6.6,-4.4],[22.4,.3,3.1,5.4],[18.6,.3,5.2,7.2]];
+const dansX=(x,a,b,m=.3)=>ss(a-m,a+m*.3,x)*ss(b+m,b-m*.3,x);
+/* ----- La forme de la falaise ----- z = forme(x, y). Tout y est : vires, toits, cheminée, dalle, écaille, niche */
+function forme(x,y){
+  const ax=Math.abs(x),w=x+.22*(n2(x*.9+70,y*.5)-.5),v=y+.3*(n2(x*.6+30,y*.7)-.5);
+  /* la dalle est lisse, et le mur sous la traversée aussi : rien pour les mains */
+  const dalle=ss(-4.1,-3.3,x)*ss(.82,.0,x)*ss(17.9,18.9,y),lisse=Math.max(dalle*.72,.6*ss(-5.6,-5,x)*ss(-1.9,-2.5,x)*ss(7.6,8.6,y)*ss(11.1,10.7,y)),r=1-lisse;
+  let z=-.1-y*.03+(fb(x*.15+5,y*.12,2)-.5)*.62+(facettes(w,v,1.25,1.0,0,.3)+facettes(w+4+v*.25,v,.5,.4,50,.1))*r+.02*(fb(x*6,y*6,2)-.5);
+  z+=.4*Math.exp(-Math.max(y,0)*2.2)*ss(-3.35,-2.75,x);
+  /* vires : elles débordent au-dessous, et reculent au-dessus */
+  for(let i=1;i<PLATS.length;i++){const p=PLATS[i];if(y<p.y-3||y>p.y+5)continue;const X=dansX(x,p.x0,p.x1,.42);if(X>0)z+=p.d*X*(y<=p.y?.5*ss(p.y-2.4,p.y-.12,y):-.5*(1-ss(p.y+2,p.y+4.6,y)))}
+  for(const[h,l,a,b]of RESSAUTS){if(y<h-.6||y>h+.2)continue;const k=dansX(x,a,b);if(k>0)z+=l*k*ss(h-.42,h-.03,y)*ss(h+.075,h+.01,y)}
+  /* le grand toit de droite : infranchissable */
+  {const X=dansX(x,2.75,6.95,.5);if(X>0&&y>7&&y<11.5)z+=(1.0+.12*(n2(x*2.1,3)-.5))*X*(ss(8.12,8.42,y+.12*(n2(x*1.7,8)-.5))-ss(9.1,11.3,y))}
+  /* le toit que l'on passe */
+  {const X=dansX(x,-1.35,1.75,.4);if(X>0&&y>12)z+=.62*X*(ss(12.62,13.08,y+.1*(n2(x*2,5)-.5))-ss(14.2,17,y))}
+  /* cheminée */
+  if(x<-4.6&&y>10&&y<18.5){const d=(x+5.74-.16*Math.sin(y*.7))/.5;z-=.62*Math.exp(-d*d*d*d)*ss(10.6,11.7,y)*ss(18.1,16.9,y);z+=.3*Math.exp(-(((x+4.95)/.3)**2))*ss(10.9,12,y)*ss(17.2,15.9,y)}
+  /* la dalle se couche : sa bordure droite fait le dièdre */
+  z-=dalle*.2*Math.max(0,Math.min(y,HR)-18);
+  /* l'écaille : une lame de pierre détachée du mur */
+  if(x>1.4&&x<4.6&&y>10&&y<15){const g=x-(1.86+(y-10.5)*.306),d=(2.95+(y-10.5)*.3)-x,h=(14.72-.25*(x-3))-y;z+=.2*ss(-.02,.05,g)*ss(-.02,.05,d)*ss(-.03,.04,h)*ss(10.3,10.75,y)}
+  /* fissures : un sillon */
+  {const f=fissure(x,y,.24);if(f.d<.24){const d=f.d/.075;z-=.09*Math.exp(-d*d)}}
+  /* veine de quartz en léger relief, et la niche qu'elle rejoint */
+  if(x>4&&y>4.8&&y<8.2){const d=surVeine(x,y);z+=.022*ss(.11,.05,d);const e=Math.hypot((x-NICHE.x)/NICHE.rx,(y-NICHE.y)/NICHE.ry)+.12*(n2(x*7,y*7)-.5);z-=.75*ss(1.1,.86,e)}
+  /* les ailes s'avancent et ferment le cirque */
+  z+=ss(7.2,14.5,ax)*2.7;
+  const hc=HR+(1.5*n2(x*.55+4,2)+.5*n2(x*1.9,6)-.35)*(1-ss(-3.6,-2.8,x)*ss(2.6,1.9,x));if(y>hc)z-=1.05*(y-hc)**2+.12*(y-hc);return z}
 
+/* ----- Carte des hauteurs ----- on calcule la forme une seule fois, sur une grille de 6 cm ; ensuite tout le monde lit la grille.
+   La paroi est donc exactement celle que les mains touchent, et la lecture ne coûte presque rien. */
+const CEL=.0625,CARTE={x0:-7.5,y0:-12.5,nx:240,ny:624,H:null,AO:null};
+function reliefRoche(x,y){const c=CARTE,H=c.H;if(!H)return forme(x,y);const u=(x-c.x0)/CEL,v=(y-c.y0)/CEL;if(!(u>=0&&v>=0&&u<c.nx&&v<c.ny))return forme(x,y);const i=u|0,j=v|0,a=u-i,b=v-j,k=j*(c.nx+1)+i,w=c.nx+1;return(H[k]*(1-a)+H[k+1]*a)*(1-b)+(H[k+w]*(1-a)+H[k+w+1]*a)*b}
+function carter(){const c=CARTE,w=c.nx+1,h=c.ny+1,H=new Float32Array(w*h),j0=Math.round((-.5-c.y0)/CEL),i1=Math.round((-2.3-c.x0)/CEL);
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){if(j<j0&&i>i1)continue;H[j*w+i]=forme(c.x0+i*CEL,c.y0+j*CEL)}
+  for(let j=0;j<j0;j++)for(let i=i1+1;i<w;i++)H[j*w+i]=H[j0*w+i];
+  /* creux et bosses à grande échelle : les creux sont plus sombres */
+  const S=new Float64Array((w+1)*(h+1)),W=w+1;for(let j=0;j<h;j++){let s=0;for(let i=0;i<w;i++){s+=H[j*w+i];S[(j+1)*W+i+1]=S[j*W+i+1]+s}}
+  const flou=R=>{const A=new Float32Array(w*h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const a=Math.max(0,i-R),b=Math.min(w,i+R+1),d=Math.max(0,j-R),e=Math.min(h,j+R+1);A[j*w+i]=(S[e*W+b]-S[d*W+b]-S[e*W+a]+S[d*W+a])/((b-a)*(e-d))-H[j*w+i]}return A};c.AO=flou(6);c.AO2=flou(20);c.H=H}
+const creux=(x,y,A=CARTE.AO)=>{const c=CARTE;if(!A)return 0;const i=Math.round((x-c.x0)/CEL),j=Math.round((y-c.y0)/CEL);return i<0||j<0||i>c.nx||j>c.ny?0:A[j*(c.nx+1)+i]};
+/* de combien le mur penche sous un grimpeur : positif en dévers, négatif sur une dalle */
+const devers=(x,y)=>(F(x,y+.55)-F(x,y-.75))/1.3;
+
+/* le replat du sommet a été modelé pour la cascade : sur la falaise, on le monte et on le recule jusqu'au bord du mur */
+const sommet=()=>LIEU==='roche'?V(-.4,HR-10,CARTE.zs??=forme(-.4,HR)+.42):V();
 /* ----- Prises ----- */
 const FORMES={
   bac:{nom:'Bac',q:1,mini:.78},reglette:{nom:'Réglette',q:.74,mini:.4},plat:{nom:'Plat',q:.6,mini:.2},
-  fissure:{nom:'Fissure',q:.9,mini:.65},inversee:{nom:'Inversée',q:.85,mini:.3}};
+  fissure:{nom:'Fissure',q:.9,mini:.65},inversee:{nom:'Inversée',q:.85,mini:.3},corde:{nom:'Corde',q:.82,mini:.82}};
 const prises=[];
-function semer(){prises.length=0;
-  const P0=[['bac','bac','reglette','bac','inversee'],['reglette','plat','bac','reglette','inversee','plat'],['bac','reglette','plat','reglette','bac']],X0=[-.95,-.05,1.35];
-  for(let r=0;r<3;r++)for(let k=0,y=1.35+r*.13;y<HAUT+.1;k++,y+=.36+.1*h2(k,r+40)){const L=P0[r],ty=L[Math.floor(h2(k*3+1,r*7+5)*L.length)],x=X0[r]+(r?.24:.42)*Math.sin(y*(.8+r*.23)+r*2)+(h2(k,r+9)-.5)*.34;prises.push({x,y,ty,fragile:r===1&&(k===7||k===15)||r===2&&k===11})}
-  for(const f of FIS)for(let y=f.a+.15;y<f.b;y+=.36)prises.push({x:f.X(y),y,ty:'fissure'});
-  for(let x=-1.6;x<=1.7;x+=.42)prises.push({x:x+(h2(x*50|0,3)-.5)*.2,y:HAUT+.12+.16*h2(x*50|0,8),ty:'bac',som:true});
+function semer(){prises.length=0;const mets=(x,y,ty,v,o={})=>{if(prises.some(p=>Math.hypot(p.x-x,p.y-y)<.2))return;prises.push({x,y,ty,voie:v.id,imp:!!v.imp,discret:!!o.d,fragile:!!o.f})};
+  for(const v of VOIES){for(const[x,y,ty,o]of v.P||[])mets(x,y,ty,v,{d:o==='d'});
+    if(v.pts){const L=[];let l=0;v.pts.forEach((p,i)=>{if(!i)return;const q=v.pts[i-1],d=Math.hypot(p[0]-q[0],p[1]-q[1]);L.push([l,d,q,p]);l+=d});const n=Math.round(l/v.pas);
+      for(let k=0;k<=n;k++){const t=k/n*l,[s,d,q,p]=L.find(a=>t<=a[0]+a[1]+1e-6),u=(t-s)/d,tx=(p[0]-q[0])/d,ty=(p[1]-q[1])/d,o=(k%2?1:-1)*v.amp*(.75+.5*h2(k*7,v.n*13+3));mets(lerp(q[0],p[0],u)-ty*o,lerp(q[1],p[1],u)+tx*o+.05*(h2(k,v.n+9)-.5),v.types[k%v.types.length],v,{f:v.f?.includes(k)})}}}
+  for(const f of FIS)for(let t=.12;t<f.l;t+=.36){const p=f.en(t);prises.push({x:p.x,y:p.y,tx:p.tx,ty:'fissure',fy:p.ty})}
+  for(let x=-2.3;x<=1.7;x+=.42)prises.push({x:x+(h2(x*50|0,3)-.5)*.16,y:HR+.12+.14*h2(x*50|0,8),ty:'bac',som:true,voie:'sommet'});
   for(const p of prises){p.n=normale(p.x,p.y,.09);p.n.y*=.4;p.n.normalize();p.p=V(p.x,p.y,F(p.x,p.y));p.roll=(h2(p.x*90|0,p.y*90|0)-.5)*.5;
     p.d=p.ty==='inversee'?V(0,1,0):V(-Math.sin(p.roll)*1.2,-1,0).normalize();p.m=null;p.usee=0;p.cassee=false}}
 /* qualité d'une prise pour ce corps-là : on tire dans le bon sens, ou pas. « fc » : alignement de la main dans une fissure (0 à 1) */
-function qualite(h,bx,by,fc=1){const f=FORMES[h.ty],dx=bx-h.x,dy=by-h.y,l=Math.hypot(dx,dy)||1,k=h.ty==='inversee'?ss(-.75,.15,dy):ss(-.1,.9,(dx*h.d.x+dy*h.d.y)/l);return clamp(f.q*lerp(f.mini,1,k)*(h.ty==='fissure'?lerp(.45,1,fc):1)*(h.som?1:1))}
+function qualite(h,bx,by,fc=1){if(h.ty==='corde')return FORMES.corde.q;const f=FORMES[h.ty],dx=bx-h.x,dy=by-h.y,l=Math.hypot(dx,dy)||1,k=h.ty==='inversee'?ss(-.75,.15,dy):ss(-.1,.9,(dx*h.d.x+dy*h.d.y)/l);return clamp(f.q*lerp(f.mini,1,k)*(h.ty==='fissure'?lerp(.45,1,fc):1))}
 
 /* ----- Matière : aplats de couleur, traits d'encre dans les fissures et sur les arêtes, neige à bord net ----- */
 function matRoche(){return new T3.ShaderMaterial({defines:{},uniforms:{...U,uB:{value:.0011}},vertexColors:true,
   vertexShader:GL+`attribute float aE,aM;uniform float uB;varying vec3 vW,vN,vC;varying vec4 vF;varying float vE,vM;void main(){vE=aE;vM=aM;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vC=color;vec3 d=w.xyz-cameraPosition;float l=length(d);d/=l;vF=vec4(brumeB(d),1.-exp(-l*uB-max(l-1.3,0.)*uG));gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader:GL+`uniform float uM;varying vec3 vW,vN,vC;varying vec4 vF;varying float vE,vM;
+  fragmentShader:GL+`uniform float uM,uMi;varying vec3 vW,vN,vC;varying vec4 vF;varying float vE,vM;
   void main(){vec3 N=normalize(vN),Vd=cameraPosition-vW;float ds=length(Vd);Vd/=ds;
   vec2 p=vW.xy+vec2(vW.z*.55,vW.z*.35);
   #ifdef SOCLE
   p=vec2(vW.x+vW.z*.6,vW.y*.8+vW.z*.5)*.36;
+  #endif
+  #ifdef HAUTE
+  float pla=smoothstep(.62,.80,N.y);p=mix(p,vec2(vW.x,vW.z*1.15+vW.y),pla);            /* dessus des vires : le dessin n'est plus étiré */
   #endif
   float a=texture2D(uN,p*.21).r,b=texture2D(uN,p*.83+.37).r;vec4 t1=texture2D(uN,p*vec2(.27,.2)+b*.018);
   #ifdef LEGER
@@ -50,58 +91,95 @@ function matRoche(){return new T3.ShaderMaterial({defines:{},uniforms:{...U,uB:{
   #endif
 
   float k=a*.62+b*.38;vec3 c=vC;
+  #ifdef HAUTE
+  c=mix(c,max(c*1.9,vec3(.115,.10,.095)),pla);
+  #endif
   c*=mix(vec3(.66,.68,.78),vec3(1.),smoothstep(.455,.475,k));c=mix(c,vC*vec3(1.42,1.26,1.05)+.012,smoothstep(.57,.585,k));
   #ifndef LEGER
   vec4 t3=texture2D(uN,p*vec2(1.9,1.5)+.2);float li=smoothstep(.80,.815,t3.r)*smoothstep(.56,.66,a);c=mix(c,vec3(.33,.31,.17),li*.7);
-  float ro=smoothstep(.62,.64,texture2D(uN,vec2(p.x*.55,p.y*.09)).r);c=mix(c,vec3(.30,.155,.075),ro*.42);                /* coulures de rouille */
+  float ro=smoothstep(.60,.66,texture2D(uN,vec2(p.x*.55+(b-.5)*.10+(t2.r-.5)*.035,p.y*.09+a*.05)).r);c=mix(c,vec3(.30,.155,.075),ro*.42);                /* coulures de rouille */
   #endif
   float ar=smoothstep(.36,.62,vE*(.45+1.1*b)),tr=max(smoothstep(.30,.52,t1.g),smoothstep(.42,.72,t2.g)*.75);
   float enc=max(tr,ar*.85)*mix(1.,.55,smoothstep(6.,40.,ds));
+  #ifdef HAUTE
+  /* le vent dénude les bords : la neige reste au fond des vires, par plaques */
+  float ne=smoothstep(.56,.62,N.y+(b-.5)*.40-smoothstep(12.,60.,ds)*.10-smoothstep(.10,.55,vE)*.55-smoothstep(.485,.40,a*.6+b*.4)*.66*pla);
+  #else
   float ne=smoothstep(.40,.46,N.y+(b-.5)*.42-smoothstep(12.,60.,ds)*.12);
+  #endif
   float g=1.-max(dot(N,Vd),0.);enc=max(enc,smoothstep(.80,.93,g)*.7*(1.-ne))*(1.-ne*.85);
-  float mg=0.;if(vM>.02){float st=texture2D(uN,vW.xy*vec2(4.6,1.1)+vW.z).r*.6+b*.4;mg=smoothstep(.40,.72,vM*uM+(st-.5)*.75)*step(.01,uM);ne*=1.-min(1.,vM*2.5)*step(.01,uM);}
-  c=mix(c,vec3(.80,.87,.95),ne);c=mix(c,vec3(.72,.73,.74),mg*.72);
+  float mg=0.,cr=vM>0.?vM*uM:-vM*uMi;if(cr>.015){float st=texture2D(uN,vW.xy*vec2(4.6,1.1)+vW.z).r*.6+b*.4;mg=smoothstep(.40,.72,cr+(st-.5)*.75);ne*=1.-min(1.,cr*2.5);}
+  ne*=1.-.85*step(.004,abs(vM))*step(.01,uM);
+  float qz=smoothstep(.40,.50,vC.r)*(1.-smoothstep(.64,.72,vC.r));if(qz>.01){c=mix(c,mix(vec3(.46,.47,.50),vec3(.90,.92,.95),smoothstep(.35,.62,b*.6+a*.4)),qz);enc*=1.-qz*.8;ne*=1.-qz;}
+  c=mix(c,mix(vec3(.60,.71,.88),vec3(.83,.89,.96),smoothstep(.43,.49,k+(t2.r-.5)*.12)),ne);c=mix(c,vec3(.72,.73,.74),mg*.72);
   float o=smoothstep(-.7,.7,vW.y-uL+(a-.5)*1.4),l=dot(N,uS);float bd=smoothstep(.0,.05,l+(b-.5)*.22)*.55+smoothstep(.42,.48,l+(b-.5)*.22)*.45;
   vec3 amb=mix(mix(vec3(.24,.25,.35),vec3(.38,.38,.44),uJ),mix(vec3(.42,.53,.78),vec3(.62,.78,1.0),uJ),N.y*.5+.5);
   c=mix(c*(amb*1.3+soleil()*bd*o*.92),vec3(.012,.014,.026)+c*.10,enc*.92);
+  if(qz>.01){vec3 i=floor(vW*46.);float h=fract(sin(dot(i,vec3(12.99,78.23,37.72)))*43758.5);vec3 q=normalize(vec3(h,fract(h*57.),fract(h*131.))-.5);c+=qz*vec3(1.25,1.2,1.35)*step(.86,h)*pow(max(dot(q,Vd),0.),18.)*2.6*(.35+.65*uJ);}
+  if(vE>2.)c=vec3(.005,.006,.012);                                                       /* fissure */
   c=mix(c,vF.rgb,vF.a);gl_FragColor=vec4(fin(c),1.);
   #include <colorspace_fragment>
   }`})}
 
 function dur(g){const h=g.index?g.toNonIndexed():g;h.computeVertexNormals();return h}
-const falaise={pret:false,
-  faire(sc){if(this.pret)return;this.pret=true;const L=LIEU;LIEU='roche';
-    const nx=124,ny=216,P=[],N=[],C=[],I=[],E=[],n=V(),c=new T3.Color(),X=i=>{const u=i/nx*2-1;return Math.sign(u)*Math.pow(Math.abs(u),1.12)*3.7},Y=j=>-.35+j/ny*(HAUT+2.25);
-    for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const x=X(i),y=Y(j);normale(x,y,.035,n);const e=.075,z0=F(x,y),cr=(F(x+e,y)+F(x-e,y)+F(x,y+e)+F(x,y-e))/4-z0;P.push(x,y,z0);E.push(y<HAUT+.2&&y>.25?clamp(cr>0?cr/.028:-cr/.05):0);N.push(n.x,n.y,n.z);this.teinte(x,y,c);if(y>HAUT+.25||y<.12)c.setRGB(.8,.87,.95);C.push(c.r,c.g,c.b)}
-    for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+1,d=a+nx+1,e=d+1;(i+j)%2?I.push(a,b,d,b,e,d):I.push(a,b,e,a,e,d)}
-    {const o=E.slice(),w=nx+1;for(let j=1;j<ny;j++)for(let i=1;i<nx;i++){const k=j*w+i;E[k]=o[k]*.34+(o[k-1]+o[k+1]+o[k-w]+o[k+w])*.13+(o[k-w-1]+o[k-w+1]+o[k+w-1]+o[k+w+1])*.035}}
-    const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(P,3));g.setAttribute('normal',new T3.Float32BufferAttribute(N,3));g.setAttribute('color',new T3.Float32BufferAttribute(C,3));g.setAttribute('aE',new T3.Float32BufferAttribute(E,1));g.setIndex(I);
-    const G=this.g=new T3.Group(),mat=this.mat=matRoche(),m=new T3.Mesh(g,mat);m.frustumCulled=false;G.add(m);sc.add(G);semer();
-    /* prises : le relief de la paroi lui-même, sculpté. La trace de magnésie est un attribut du sommet, elle épouse donc la forme */
-    const Lp=[];prises.forEach((p,k)=>{if(p.ty==='fissure')return;const o=this.sculpter(p,k);if(p.fragile){p.m=new T3.Mesh(this.coudre([o]),mat);p.m.frustumCulled=false;G.add(p.m)}else Lp.push(o)});
-    const mp=new T3.Mesh(this.coudre(Lp),mat);mp.frustumCulled=false;G.add(mp);
-    /* fissures : ruban noir au fond du sillon */
-    {const P=[],I=[],Cc=[],Nn=[];let o=0;for(const f of FIS){let k=0;for(let y=f.a;y<=f.b;y+=.045,k++){const x=f.X(y)+.008*(n2(y*9,f.a)-.5),w=(.004+.007*n2(y*2.3,f.a*9)+.007*n2(y*11,f.a*5))*ss(0,.4,y-f.a)*ss(0,.4,f.b-y)+.003,z=F(x,y)+.02;P.push(x-w,y,z,x+w,y,z);Nn.push(0,0,1,0,0,1);Cc.push(.004,.005,.01,.004,.005,.01);if(k)I.push(o-2,o-1,o,o-1,o+1,o);o+=2}}
-     const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(P,3));g.setAttribute('normal',new T3.Float32BufferAttribute(Nn,3));g.setAttribute('color',new T3.Float32BufferAttribute(Cc,3));g.setIndex(I);const m=new T3.Mesh(g,new T3.MeshBasicMaterial({color:0x07090f,side:T3.DoubleSide,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-40}));m.frustumCulled=false;G.add(m)}
-    LIEU=L;G.visible=LIEU==='roche'},
+/* La paroi est découpée en morceaux de 3,75 m sur 4,5 m, chacun en deux finesses : complète de près, quatre fois plus légère de loin.
+   Le casque ne dessine que les morceaux qui sont dans la vue. */
+const falaise={pret:false,B:[],
+  faire(sc){if(this.pret)return;this.pret=true;const L=LIEU,H0=HAUT;mettreLieu('roche');carter();semer();
+    const G=this.g=new T3.Group(),mat=this.mat=matRoche();mat.defines.HAUTE=1;sc.add(G);const nx=60,ny=72;
+    /* où ranger chaque prise */
+    const D={},cle=(a,b)=>a+'_'+b;prises.forEach((p,k)=>{if(p.ty==='fissure')return;if(p.fragile){p.m=new T3.Mesh(this.coudre([this.sculpter(p,k)]),mat);p.m.geometry.computeBoundingSphere();G.add(p.m);return}const a=clamp(Math.floor((p.x-CARTE.x0)/CEL/nx),0,3),b=Math.floor((p.y+.5)/CEL/ny);(D[cle(a,b)]??=[]).push([p,k])});
+    for(let a=0;a<4;a++)for(let b=-3;b<6;b++){if(b<0&&a>1)continue;const i0=a*nx,j0=Math.round((-.5-CARTE.y0)/CEL)+b*ny,M=[1,2].map(pas=>{const l=[this.morceau(i0,j0,nx,ny,pas),...this.rubans(CARTE.x0+i0*CEL,CARTE.y0+j0*CEL,nx*CEL,ny*CEL,pas)];for(const[p,k]of D[cle(a,b)]||[])l.push(this.sculpter(p,k,pas>1));const m=new T3.Mesh(this.coudre(l),mat);m.geometry.computeBoundingSphere();G.add(m);return m});
+      const x0=CARTE.x0+i0*CEL,y0=CARTE.y0+j0*CEL;this.B.push({x0,x1:x0+nx*CEL,y0,y1:y0+ny*CEL,M,fin:false});M[0].visible=false}
+    /* les ailes, de chaque côté : on n'y va pas */
+    for(const s of[-1,1]){const n=30,m=92,o={P:[],N:[],C:[],E:[],A:[],I:[]},c=new T3.Color(),X=i=>s*(7.3+Math.pow(i/n,1.15)*8),Y=j=>lerp(s<0?-9:-.6,HR+3.2,j/m),n3=V();
+      for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){const x=X(i),y=Y(j),h=HR-1.5*ss(9,14,Math.abs(x))+1.6*(n2(x*.5,3)-.5),z=forme(x,Math.min(y,HR))-(y>h?(y-h)*2.1:0)-(i?0:.12),e=.14,f=(a,b)=>forme(a,Math.min(b,HR))-(b>h?(b-h)*2.1:0);n3.set(f(x-e,y)-f(x+e,y),f(x,y-e)-f(x,y+e),2*e).normalize();o.P.push(x,y,z);o.N.push(n3.x,n3.y,n3.z);this.teinte(x,y,c);if(y>h+.2)c.setRGB(.8,.87,.95);o.C.push(c.r,c.g,c.b);o.E.push(0);o.A.push(0)}
+      for(let j=0;j<m;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i,b=a+1,d=a+n+1,e=d+1;s>0?((i+j)%2?o.I.push(a,b,d,b,e,d):o.I.push(a,b,e,a,e,d)):((i+j)%2?o.I.push(a,d,b,b,d,e):o.I.push(a,e,b,a,d,e))}
+      const g=new T3.Mesh(this.coudre([o]),mat);g.geometry.computeBoundingSphere();G.add(g)}
+    mettreLieu(L);HAUT=H0;G.visible=LIEU==='roche'},
+  /* un morceau de paroi lu dans la carte ; pas = 1 ou 2 mailles. Une jupe rentrée masque les raccords entre deux finesses */
+  morceau(i0,j0,nx,ny,pas){const c=CARTE,w=c.nx+1,H=c.H,o={P:[],N:[],C:[],E:[],A:[],I:[]},co=new T3.Color(),at=(i,j)=>H[clamp(j,0,c.ny)*w+clamp(i,0,c.nx)],mx=nx/pas,my=ny/pas,R=mx+3,encre=(i,j)=>{const z=at(i,j),q=(at(i+1,j)+at(i-1,j)+at(i,j+1)+at(i,j-1))/4-z;return clamp(q>0?q/.0195:-q/.035)};
+    for(let v=-1;v<=my+1;v++)for(let u=-1;u<=mx+1;u++){const b=u<0||v<0||u>mx||v>my,i=i0+clamp(u,0,mx)*pas,j=j0+clamp(v,0,my)*pas,x=c.x0+i*CEL,y=c.y0+j*CEL,z=at(i,j);let nX=at(i-1,j)-at(i+1,j),nY=at(i,j-1)-at(i,j+1),nZ=2*CEL,l=1/Math.hypot(nX,nY,nZ);
+      o.P.push(x,y,z-(b?.3:0));o.N.push(nX*l,nY*l,nZ*l);this.ton(x,y,co);const neige=y>HR+.25&&x>-3&&x<2.1||y>HR+1.9||y<.1&&x>-2.95;if(neige)co.setRGB(.8,.87,.95);o.C.push(co.r,co.g,co.b);
+      o.E.push(neige||y<.2&&x>-3||y>HR+1.6?0:encre(i,j)*.34+(encre(i+1,j)+encre(i-1,j)+encre(i,j+1)+encre(i,j-1))*.13+(encre(i+1,j+1)+encre(i-1,j+1)+encre(i+1,j-1)+encre(i-1,j-1))*.035);o.A.push(0)}
+    for(let v=0;v<my+2;v++)for(let u=0;u<mx+2;u++){const a=v*R+u,b=a+1,d=a+R,e=d+1;(u+v)%2?o.I.push(a,b,d,b,e,d):o.I.push(a,b,e,a,e,d)}return o},
+  /* fissures : ruban noir au fond du sillon ; de loin, le sillon n'existe plus, on pose le ruban par-dessus */
+  rubans(x0,y0,l,h,pas){const L=[];FIS.forEach((f,q)=>{let o=null,k=0;const p0=pas>1?.11:.045;for(let t=0;t<=f.l+1e-6;t+=p0){const p=f.en(Math.min(t,f.l)),b=.008*(n2(t*9,q)-.5),w=((.004+.007*n2(t*2.3,q*9)+.007*n2(t*11,q*5))*ss(0,.35,t)*ss(0,.35,f.l-t)+.003)*(pas>1?1.5:1),x=p.x-p.ty*b,y=p.y+p.tx*b;
+      const dedans=x>=x0-.06&&x<x0+l&&y>=y0-.06&&y<y0+h;if(!dedans){o=null;continue}if(!o){o={P:[],N:[],C:[],E:[],A:[],I:[]};L.push(o);k=0}
+      const z=pas>1?Math.max(F(x-p.ty*.13,y+p.tx*.13),F(x+p.ty*.13,y-p.tx*.13),F(x,y))+.03:F(x,y)+.02;for(const s of[1,-1]){o.P.push(x-s*p.ty*w,y+s*p.tx*w,z);o.N.push(0,0,1);o.C.push(.002,.0025,.006);o.E.push(3);o.A.push(.005)}const n=k*2;if(k)o.I.push(n-2,n-1,n,n-1,n+1,n,n-2,n,n-1,n-1,n,n+1);k++}});return L.filter(o=>o.I.length)},
+  chauffer(){if(this.chaud||!this.g)return;this.chaud=2;for(const b of this.B)for(const m of b.M){m.visible=true;m.frustumCulled=false}},
+  /* finesse de chaque morceau selon la distance à la tête */
+  affiner(p){
+    /* tous les morceaux passent une fois à la carte graphique pendant le fondu : aucun ne fera de secousse la première fois qu'on l'approche */
+    if(this.chaud===2){this.chaud=1;return}if(this.chaud===1){this.chaud=.5;for(const b of this.B){b.vu=false;for(const m of b.M)m.frustumCulled=true}}
+    for(const b of this.B){const d=Math.hypot(Math.max(b.x0-p.x,0,p.x-b.x1),Math.max(b.y0-p.y,0,p.y-b.y1),Math.max(0,p.z-1.5)),f=d<(b.fin?3.1:2.5);if(f!==b.fin||!b.vu){b.vu=true;b.fin=f;b.M[0].visible=f;b.M[1].visible=!f}}},
   /* une prise : une petite grille posée sur la paroi, resserrée sur l'arête où passent les doigts, qui se fond dans la roche au bord */
-  sculpter(p,k){const ty=p.ty,U=[-.25,-.185,-.14,-.11,-.065,-.02,.03,.075,.112,.145,.19,.25],T={bac:[.036,.082,.13],reglette:[.014,.047,.112],plat:[.02,.08,.13],inversee:[-.05,.074,.105]}[ty],g=p.som?1.25:.86+.34*h2(k,51),
-      W=ty==='plat'?[-.2,-.15,-.105,-.065,-.02,.025,.065,.1,.14,.19]:ty==='inversee'?[-.12,-.06,-.026,-.004,.018,.05,.09,.14,.19,.25]:[-.24,-.17,-.115,-.07,-.032,-.004,.016,.034,.07,.13],
-      nu=U.length,nv=W.length,co=Math.cos(p.roll*.8),si=Math.sin(p.roll*.8),P=[],N=[],C=[],E=[],A=[],I=[],n=V(),c=new T3.Color(),craie=p.fragile?0:.35+.65*h2(k,17);
+  sculpter(p,k,leger){const ty=p.ty,U=leger?[-.25,-.13,-.05,.05,.13,.25]:[-.25,-.185,-.14,-.11,-.065,-.02,.03,.075,.112,.145,.19,.25],T={bac:[.036,.082,.13],reglette:[.014,.047,.112],plat:[.02,.08,.13],inversee:[-.05,.074,.105]}[ty],g=p.som?1.25:(.86+.34*h2(k,51))*(p.discret?.72:1),
+      W=leger?(ty==='plat'?[-.2,-.1,-.02,.07,.19]:ty==='inversee'?[-.12,-.026,.0,.06,.25]:[-.24,-.09,-.004,.018,.13]):ty==='plat'?[-.2,-.15,-.105,-.065,-.02,.025,.065,.1,.14,.19]:ty==='inversee'?[-.12,-.06,-.026,-.004,.018,.05,.09,.14,.19,.25]:[-.24,-.17,-.115,-.07,-.032,-.004,.016,.034,.07,.13],
+      nu=U.length,nv=W.length,co=Math.cos(p.roll*.8),si=Math.sin(p.roll*.8),P=[],N=[],C=[],E=[],A=[],I=[],n=V(),c=new T3.Color(),craie=p.fragile||p.discret?0:(.34+.5*h2(k,17))*(ty==='plat'?.8:1)*(p.imp?-1:1);
     const haut=(u,v)=>{const ax=ss(T[2]+.045,T[2]-.035,Math.abs(u+.02*(h2(k,3)-.5)));if(ty==='plat')return T[1]*ss(1.12,.2,Math.hypot(u/.155,v/.125));
       if(ty==='inversee')return T[1]*ax*(v<0?ss(-.026,-.002,v):1-ss(0,.2,v)**.75);
       return ax*(v>0?T[1]*ss(.018,0,v)-(ty==='bac'?.016:.006)*Math.exp(-(((v-.034)/.018)**2)):T[1]*Math.pow(1-ss(0,ty==='bac'?.23:.15,-v),.8))};
-    const pt=(i,j,o)=>{const u=U[i]*g,v=W[j]*(ty==='plat'||ty==='inversee'?1:.7+.5*h2(k,29)*(v0=>v0<0?1:.6)(W[j])),m=Math.max(Math.abs(i/(nu-1)*2-1),Math.abs(j/(nv-1)*2-1)),b=m>.99?1:0,du=u+(b?0:.022*(n2(v*22+k,k)-.5)),dv=v+(b?0:.03*(n2(u*15+k*3,4)-.5)+.014*(n2(u*41+k,9)-.5)),y0=ty==='plat'?0:T[0],x=p.x+du*co-(dv+y0)*si,y=p.y+du*si+(dv+y0)*co;const fi=ss(.045,.11,fissure(x,y).d);return o.set(x,y,F(x,y)+(b?-.018:haut(U[i],W[j])*(.82+.3*n2(u*13+k,v*13))*fi+lerp(-.012,.006,fi)))};
+    /* juste sous une vire, la grille s'arrête au bord : elle ne doit pas s'étaler sur le dessus */
+    const vi=PLATS.find(q=>q.y&&p.y<q.y&&p.y>q.y-.34&&p.x>q.x0-.2&&p.x<q.x1+.2);
+    const pt=(i,j,o)=>{const u=U[i]*g,v=W[j]*(ty==='plat'||ty==='inversee'?1:.7+.5*h2(k,29)*(W[j]<0?1:.6)),m=Math.max(Math.abs(i/(nu-1)*2-1),Math.abs(j/(nv-1)*2-1)),b=m>.99?1:0,du=u+(b?0:.022*(n2(v*22+k,k)-.5)),dv=v+(b?0:.03*(n2(u*15+k*3,4)-.5)+.014*(n2(u*41+k,9)-.5)),y0=ty==='plat'?0:T[0],x=p.x+du*co-(dv+y0)*si;let y=p.y+du*si+(dv+y0)*co;if(vi&&y>vi.y-.008)y=vi.y-.008;const fi=ss(.045,.11,fissure(x,y,.2).d);return o.set(x,y,F(x,y)+(b?-.018-(leger?.02:0):haut(U[i],W[j])*(.82+.3*n2(u*13+k,v*13))*fi*(p.discret?.8:1)+lerp(-.012,.006,fi)))};
     const G=[];for(let j=0;j<nv;j++)for(let i=0;i<nu;i++)G.push(pt(i,j,V()));const du=V(),dv=V();
     for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const q=G[j*nu+i],bo=!i||!j||i===nu-1||j===nv-1;if(bo)normale(q.x,q.y,.035,n);else n.crossVectors(du.subVectors(G[j*nu+i+1],G[j*nu+i-1]),dv.subVectors(G[(j+1)*nu+i],G[(j-1)*nu+i])).normalize();
-      P.push(q.x,q.y,q.z);N.push(n.x,n.y,n.z);this.teinte(q.x,q.y,c);if(p.fragile)c.multiplyScalar(.74);C.push(c.r,c.g,c.b);const ax=ss(T[2]+.02,T[2]-.04,Math.abs(U[i])),v=W[j];
-      E.push(bo||ty==='plat'?0:ax*(Math.abs(v+.004)<.003?.62:0)+(p.fragile&&j===3?.8:0));
-      A.push(bo?0:craie*(ty==='plat'?ss(.95,.35,Math.hypot(U[i]/.13,(v-.02)/.09)):ax*Math.exp(-(((v-(ty==='inversee'?-.012:.0))/.036)**2))))}
+      P.push(q.x,q.y,q.z);N.push(n.x,n.y,n.z);this.ton(q.x,q.y,c);if(p.fragile)c.multiplyScalar(.74);C.push(c.r,c.g,c.b);const ax=ss(T[2]+.02,T[2]-.04,Math.abs(U[i])),v=W[j];
+      E.push(bo||ty==='plat'?0:ax*(Math.abs(v+.004)<.005?.62:0)+(p.fragile&&j===3?.8:0));
+      A.push(bo?0:(p.imp?-.006:.006)+craie*(ty==='plat'?ss(.95,.35,Math.hypot(U[i]/.13,(v-.02)/.09)):ax*Math.exp(-(((v-(ty==='inversee'?-.012:.0))/.036)**2))))}
     for(let j=0;j<nv-1;j++)for(let i=0;i<nu-1;i++){const a=j*nu+i,b=a+1,d=a+nu,e=d+1;(i+j)%2?I.push(a,b,d,b,e,d):I.push(a,b,e,a,e,d)}
     return{P,N,C,E,A,I}},
-  coudre(L){const g=new T3.BufferGeometry(),r={P:[],N:[],C:[],E:[],A:[],I:[]};for(const o of L){const b=r.P.length/3;for(const k of['P','N','C','E','A'])for(const v of o[k])r[k].push(v);for(const i of o.I)r.I.push(i+b)}
-    for(const[k,n,t]of[['P','position',3],['N','normal',3],['C','color',3],['E','aE',1],['A','aM',1]])g.setAttribute(n,new T3.Float32BufferAttribute(r[k],t));g.setIndex(r.I);return g},
-  teinte(x,y,c){const q=fb(x*.55+3,y*.4,3);c.setRGB(.185,.162,.155);c.lerp(new T3.Color(.27,.215,.165),ss(.45,.62,q));c.lerp(new T3.Color(.135,.15,.19),ss(.52,.36,q)*.8);return c}};
+  coudre(L){const n=(k,q)=>{let s=0;for(const o of L)s+=o[k].length;return new q(s)},r={P:n('P',Float32Array),N:n('N',Float32Array),C:n('C',Float32Array),E:n('E',Float32Array),A:n('A',Float32Array)},I=n('I',Uint32Array),q={P:0,N:0,C:0,E:0,A:0};let v=0,t=0;
+    for(const o of L){for(const k of['P','N','C','E','A']){r[k].set(o[k],q[k]);q[k]+=o[k].length}for(const i of o.I)I[t++]=i+v;v+=o.P.length/3}
+    const g=new T3.BufferGeometry();for(const[k,m,s]of[['P','position',3],['N','normal',3],['C','color',3],['E','aE',1],['A','aM',1]])g.setAttribute(m,new T3.BufferAttribute(r[k],s));g.setIndex(new T3.BufferAttribute(I,1));return g},
+  teinte(x,y,c){const q=fb(x*.55+3,y*.4,3);c.setRGB(.185,.162,.155);c.lerp(TON1,ss(.45,.62,q));c.lerp(TON2,ss(.52,.36,q)*.8);return c},
+  /* couleur de la grande falaise : chaque secteur a la sienne, les creux sont sombres, la veine est blanche */
+  ton(x,y,c){this.teinte(x,y,c);const f=(k,t)=>{if(k>.001)c.lerp(t,k)};
+    f(.62*ss(-4,-3.2,x)*ss(.7,.1,x)*ss(17.6,19,y),TON3);f(.5*ss(-4.7,-5.2,x)*ss(10.8,12.4,y)*ss(18.5,16.8,y),TON2);f(.45*ss(1.7,2.2,x-(y-10.5)*.3+.3)*ss(3.3,2.9,x-(y-10.5)*.3)*ss(10.3,10.8,y)*ss(15.2,14.6,y),TON4);f(.4*ss(3,4,x)*ss(7.2,5,y)*ss(.5,2,y),TON3);
+    const a=creux(x,y),b=creux(x,y,CARTE.AO2);c.multiplyScalar((1-.5*ss(.04,.36,a))*(1-.55*ss(.1,.62,b))*(1+.12*ss(.04,.3,-a)+.14*ss(.1,.5,-b)));
+    if(x>4.2&&y>4.8&&y<8.2){const d=surVeine(x,y)+.05*(n2(x*9,y*9)-.5);c.lerp(QZ,ss(.075,.045,d))}return c}};
+const TON1=new T3.Color(.27,.215,.165),TON2=new T3.Color(.135,.15,.19),TON3=new T3.Color(.335,.262,.175),TON4=new T3.Color(.30,.19,.13),QZ=new T3.Color(.60,.585,.57);
 
 /* ----- Mains nues ----- repère : +Y = les doigts, -Z = la paume, pouce vers -X pour la main droite */
 function geoMain(prise){
@@ -115,7 +193,7 @@ function geoMain(prise){
 const repere=(doigts,paume,o=Q())=>{const y=doigts.clone().normalize(),z=paume.clone().negate();z.addScaledVector(y,-z.dot(y)).normalize();const x=V().crossVectors(y,z);return o.setFromRotationMatrix(new T3.Matrix4().makeBasis(x,y,z))};
 function poseMain(h,k,p,q){ /* main posée sur la prise h */
   const n=h.n,i=n.clone().negate();let d,pa;
-  if(h.ty==='bac'){d=V(0,.86,0).addScaledVector(i,.5);pa=V(0,-.5,0).addScaledVector(i,.86)}else if(h.ty==='fissure'){d=V(0,.3,0).addScaledVector(i,.95);pa=V(-k,0,0)}else if(h.ty==='inversee'){d=i.clone().add(V(0,.1,0));pa=V(0,1,0)}else{d=V(0,1,0).addScaledVector(i,h.ty==='plat'?.35:.12);pa=i.clone()}
+  if(h.ty==='bac'){d=V(0,.86,0).addScaledVector(i,.5);pa=V(0,-.5,0).addScaledVector(i,.86)}else if(h.ty==='corde'){d=V(-k,.15,0);pa=i.clone()}else if(h.ty==='fissure'){d=V(0,.3,0).addScaledVector(i,.95);pa=Math.abs(h.tx||0)>.7?V(0,-1,0):V(-k,0,0)}else if(h.ty==='inversee'){d=i.clone().add(V(0,.1,0));pa=V(0,1,0)}else{d=V(0,1,0).addScaledVector(i,h.ty==='plat'?.35:.12);pa=i.clone()}
   repere(d,pa,q);q.premultiply(Q().setFromAxisAngle(n,h.ty==='fissure'?0:h.roll*.8-k*.12));
   p.copy(h.p).addScaledVector(n,h.ty==='plat'?.095:h.ty==='fissure'?.05:h.ty==='inversee'?.075:.075).add(V(0,h.ty==='bac'?-.018:h.ty==='inversee'?-.055:h.ty==='fissure'?0:-.03,0))}
 
