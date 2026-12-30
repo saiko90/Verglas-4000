@@ -52,7 +52,7 @@ function image(t,fr_){
   S.vent(alt,Jeu.rafale);S.oreille(tete.p,tete.f);R.render(sc,cam)}
 function affiche(alt){const T=Jeu.etat==='sommet'?Jeu.st.t:now-Jeu.st.t0;
   if(Jeu.vr)montre.d((g,w,h)=>{fond(g,w,h,'rgba(12,28,39,1)',30);tx(g,`${fr(alt)} m`,w/2,66,96,EAU,800,'center');tx(g,`${chrono(T)}`,22,154,46,CLAIR,700);tx(g,`${Jeu.ips} i/s`,w-22,154,46,AMBRE,700,'right')});
-  else{$('#alt').textContent=fr(alt)+' m';$('#tps').textContent=chrono(T)}}
+  else{$('#alt').textContent=fr(alt)+' m';$('#tps').textContent=`${chrono(T)} · ${Jeu.ips} i/s`}}
 let hudFin=()=>{};
 const taille=()=>{if(R.xr.isPresenting)return;R.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth>1100?1.5:2));R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=innerWidth<innerHeight?84:70;cam.updateProjectionMatrix();Eclats.pt.material.uniforms.uH.value=R.domElement.height*.75};addEventListener('resize',taille);
 
