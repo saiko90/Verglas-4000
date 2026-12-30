@@ -29,7 +29,7 @@ function glace(x,y){
   return{creux,blanc,fin,casse,base,nom}}
 
 /* ----- Lumière commune : le jour se lève pendant la montée ----- */
-const U={uS:{value:V(.62,.2,.76).normalize()},uJ:{value:0},uL:{value:9.5},uT:{value:0},uN:{value:null}};
+const U={uS:{value:V(.62,.2,.76).normalize()},uJ:{value:0},uL:{value:9.5},uT:{value:0},uN:{value:null},uM:{value:.62}};
 const GL=`uniform vec3 uS;uniform float uJ,uL,uT;uniform sampler2D uN;
 vec3 cielB(vec3 d){float h=max(d.y,0.);
   vec3 z=mix(vec3(.022,.055,.15),vec3(.07,.22,.52),uJ),m=mix(vec3(.10,.17,.34),vec3(.36,.58,.82),uJ),b=mix(vec3(.50,.29,.36),vec3(1.0,.62,.36),uJ);

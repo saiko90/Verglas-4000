@@ -3,7 +3,7 @@
 Jeu d'alpinisme en VR. Ce dépôt contient trois terrains d'essai (une cascade de glace et une falaise de 10 mètres, un glacier de 70 mètres), à parcourir dans le navigateur d'un casque Meta Quest ou à la souris.
 
 ## Jouer
-- **Casque** : ouvrir la page dans le navigateur du casque, puis « Grimper en VR ». A ou X change de terrain, B ou Y change les gestes.
+- **Casque** : ouvrir la page dans le navigateur du casque, puis « Grimper en VR ». A ou X change de terrain, B ou Y change les gestes. Le joystick droit tourne le corps par crans de 30°.
 - **Cascade de glace, souris** : appuyer sur la glace au-dessus de soi, puis glisser vers le bas, sec et droit. `C` visse une broche.
 - **Falaise de pierre, souris** : cliquer sur les prises. `C` pose un coinceur, `S` relâche et secoue le bras le plus fatigué.
 
@@ -17,7 +17,7 @@ Réglages (m/s) : gestes doux 0,9 / 1,9 / 4,4 ; gestes amples 1,8 / 3,2 / 6,6 (m
 **Broche dans le casque** : lâcher un piolet planté, serrer la poignée à la taille, appuyer la pointe sur la glace sans relâcher. Avec le piolet en main, la gâchette fait la même chose.
 
 ## Le rocher (`js/roche.js`, `js/varappe.js`)
-- **Prises** : bac, réglette, plat, fissure, inversée. La qualité dépend de la forme et de la position du corps. Trois prises sombres cassent.
+- **Prises** (`falaise.sculpter`) : taillées dans le relief et de la même couleur que la paroi. La magnésie est un attribut des sommets ; `U.uM` règle sa quantité (facile 1,3, normal 0,9, hardcore 0). Formes : bac, réglette, plat, fissure, inversée. La qualité dépend de la forme et de la position du corps. Trois prises sombres cassent.
 - **Avant-bras** : ils se vident sur un seul bras ou une mauvaise prise, et récupèrent relâchés, plus vite en les secouant.
 - **Coinceurs** : six, à poser dans les fissures. La chute s'arrête au dernier coinceur qui tient ; un coinceur mal orienté peut sauter.
 
@@ -34,7 +34,7 @@ On baisse la tête : chaque joystick bouge son pied, on le lâche pour poser. À
 - Dans le casque, au sol, le clic du joystick change de niveau.
 
 ## Le glacier (`js/glacier.js`)
-On avance avec les bâtons (ou le joystick gauche) et on sonde la neige. Quatre crevasses barrent le passage ; chacune n'a qu'un pont solide (`Glacier.C` : position, largeur, centre et demi-largeur du pont).
+On avance avec les bâtons (ou le joystick gauche) et on sonde la neige. À chaque partie, quatre ou cinq crevasses sont tirées au sort parmi sept emplacements (`Glacier.tirage`), avec un seul pont solide chacune. La première est toujours entrouverte ; la plupart des autres sont invisibles sous une nappe de neige continue.
 - Neige pleine : bruit sec et vibration courte. Creux : bruit sourd et vibration molle.
 - Sur un pont creux, ça craque, puis il cède. On tombe dans une vraie paroi de glace : un coup de piolet arrête la chute, puis on remonte.
 - À la souris : Z ou flèche du haut pour avancer, clic sur la neige pour sonder.

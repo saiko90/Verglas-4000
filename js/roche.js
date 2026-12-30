@@ -35,8 +35,8 @@ function qualite(h,bx,by,fc=1){const f=FORMES[h.ty],dx=bx-h.x,dy=by-h.y,l=Math.h
 
 /* ----- Matière : aplats de couleur, traits d'encre dans les fissures et sur les arêtes, neige à bord net ----- */
 function matRoche(){return new T3.ShaderMaterial({defines:{},uniforms:{...U,uB:{value:.0011}},vertexColors:true,
-  vertexShader:GL+`attribute float aE;uniform float uB;varying vec3 vW,vN,vC;varying vec4 vF;varying float vE;void main(){vE=aE;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vC=color;vec3 d=w.xyz-cameraPosition;float l=length(d);d/=l;vF=vec4(brumeB(d),1.-exp(-l*uB));gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader:GL+`varying vec3 vW,vN,vC;varying vec4 vF;varying float vE;
+  vertexShader:GL+`attribute float aE,aM;uniform float uB;varying vec3 vW,vN,vC;varying vec4 vF;varying float vE,vM;void main(){vE=aE;vM=aM;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vC=color;vec3 d=w.xyz-cameraPosition;float l=length(d);d/=l;vF=vec4(brumeB(d),1.-exp(-l*uB));gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:GL+`uniform float uM;varying vec3 vW,vN,vC;varying vec4 vF;varying float vE,vM;
   void main(){vec3 N=normalize(vN),Vd=cameraPosition-vW;float ds=length(Vd);Vd/=ds;
   vec2 p=vW.xy+vec2(vW.z*.55,vW.z*.35);
   #ifdef SOCLE
@@ -59,7 +59,8 @@ function matRoche(){return new T3.ShaderMaterial({defines:{},uniforms:{...U,uB:{
   float enc=max(tr,ar*.85)*mix(1.,.55,smoothstep(6.,40.,ds));
   float ne=smoothstep(.40,.46,N.y+(b-.5)*.42-smoothstep(12.,60.,ds)*.12);
   float g=1.-max(dot(N,Vd),0.);enc=max(enc,smoothstep(.80,.93,g)*.7*(1.-ne))*(1.-ne*.85);
-  c=mix(c,vec3(.80,.87,.95),ne);
+  float mg=0.;if(vM>.02){float st=texture2D(uN,vW.xy*vec2(4.6,1.1)+vW.z).r*.6+b*.4;mg=smoothstep(.40,.72,vM*uM+(st-.5)*.75)*step(.01,uM);ne*=1.-min(1.,vM*2.5)*step(.01,uM);}
+  c=mix(c,vec3(.80,.87,.95),ne);c=mix(c,vec3(.72,.73,.74),mg*.72);
   float o=smoothstep(-.7,.7,vW.y-uL+(a-.5)*1.4),l=dot(N,uS);float bd=smoothstep(.0,.05,l+(b-.5)*.22)*.55+smoothstep(.42,.48,l+(b-.5)*.22)*.45;
   vec3 amb=mix(mix(vec3(.24,.25,.35),vec3(.38,.38,.44),uJ),mix(vec3(.42,.53,.78),vec3(.62,.78,1.0),uJ),N.y*.5+.5);
   c=mix(c*(amb*1.3+soleil()*bd*o*.92),vec3(.012,.014,.026)+c*.10,enc*.92);
@@ -67,15 +68,7 @@ function matRoche(){return new T3.ShaderMaterial({defines:{},uniforms:{...U,uB:{
   #include <colorspace_fragment>
   }`})}
 
-/* ----- Formes des prises ----- */
 function dur(g){const h=g.index?g.toNonIndexed():g;h.computeVertexNormals();return h}
-function geoPrise(ty,s){
-  const bruit=(g,k)=>{const p=g.attributes.position;for(let i=0;i<p.count;i++){const a=h2(Math.round(p.getX(i)*900)+s,Math.round((p.getY(i)+p.getZ(i)*3)*900));p.setXYZ(i,p.getX(i)*(1+k*(a-.5)),p.getY(i)*(1+k*(h2(s,Math.round(p.getX(i)*700+p.getZ(i)*500))-.5)),p.getZ(i))}return g};
-  if(ty==='bac'){const g=new T3.BoxGeometry(.23,.075,.13,4,2,2),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),z=p.getZ(i),x=p.getX(i);if(y<0)p.setZ(i,z-.055*(z>0?1:0));if(y>0&&z<.02)p.setY(i,y-.018);p.setY(i,p.getY(i)-Math.abs(x)*.12)}return dur(bruit(g,.3))}
-  if(ty==='reglette'){const g=new T3.BoxGeometry(.21,.032,.06,5,1,1),p=g.attributes.position;for(let i=0;i<p.count;i++){if(p.getY(i)<0)p.setZ(i,p.getZ(i)-.03);p.setY(i,p.getY(i)+.012*Math.sin(p.getX(i)*24+s))}return dur(bruit(g,.25))}
-  if(ty==='plat'){const g=new T3.SphereGeometry(1,9,7);g.scale(.13,.085,.075);return dur(bruit(g,.22))}
-  if(ty==='inversee'){const g=new T3.BoxGeometry(.2,.11,.1,3,2,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);p.setZ(i,p.getZ(i)-(y>0?.06:0)+(y<0&&p.getZ(i)>0?.02:0))}return dur(bruit(g,.3))}
-  return null}
 const falaise={pret:false,
   faire(sc){if(this.pret)return;this.pret=true;const L=LIEU;LIEU='roche';
     const nx=124,ny=216,P=[],N=[],C=[],I=[],E=[],n=V(),c=new T3.Color(),X=i=>{const u=i/nx*2-1;return Math.sign(u)*Math.pow(Math.abs(u),1.12)*3.7},Y=j=>-.35+j/ny*(HAUT+2.25);
@@ -84,18 +77,30 @@ const falaise={pret:false,
     {const o=E.slice(),w=nx+1;for(let j=1;j<ny;j++)for(let i=1;i<nx;i++){const k=j*w+i;E[k]=o[k]*.34+(o[k-1]+o[k+1]+o[k-w]+o[k+w])*.13+(o[k-w-1]+o[k-w+1]+o[k+w-1]+o[k+w+1])*.035}}
     const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(P,3));g.setAttribute('normal',new T3.Float32BufferAttribute(N,3));g.setAttribute('color',new T3.Float32BufferAttribute(C,3));g.setAttribute('aE',new T3.Float32BufferAttribute(E,1));g.setIndex(I);
     const G=this.g=new T3.Group(),mat=this.mat=matRoche(),m=new T3.Mesh(g,mat);m.frustumCulled=false;G.add(m);sc.add(G);semer();
-    /* prises, plus claires là où d'autres grimpeurs ont laissé de la magnésie */
-    const Lp=[];prises.forEach((p,k)=>{const o=geoPrise(p.ty,k);if(!o)return;const q=Q().setFromUnitVectors(V(0,0,1),p.n).multiply(Q().setFromAxisAngle(V(0,0,1),p.roll*(p.ty==='inversee'?1:.8))),ma=new T3.Matrix4().compose(p.p.clone().addScaledVector(p.n,p.ty==='plat'?0:.012),q,V(1,1,1));this.teinte(p.x,p.y,c);c.multiplyScalar(p.fragile?.72:2.35);
-      if(p.fragile){const f=new T3.Mesh(fusion([[o,c.getHex()]]),mat);f.applyMatrix4(ma);f.home=f.position.clone();G.add(f);p.m=f}else Lp.push([o,c.clone(),ma])});
-    const mp=new T3.Mesh(fusion(Lp),mat);mp.frustumCulled=false;G.add(mp);
-    /* magnésie et traces */
-    const s=document.createElement('canvas');s.width=s.height=64;const k=s.getContext('2d');{const r=k.createRadialGradient(32,30,2,32,30,31);r.addColorStop(0,'rgba(246,248,250,.42)');r.addColorStop(.6,'rgba(246,248,250,.16)');r.addColorStop(1,'rgba(246,248,250,0)');k.fillStyle=r;k.fillRect(0,0,64,64)}k.lineCap='round';for(let i=0;i<4;i++)for(let j=0;j<5;j++){k.strokeStyle=`rgba(250,251,252,${rnd(.12,.34)})`;k.lineWidth=rnd(3,7);const x=14+i*12+rnd(-2,2),y=12+rnd(10);k.beginPath();k.moveTo(x,y);k.lineTo(x+rnd(-2,2),y+rnd(8,26));k.stroke()}
-    const t=new T3.CanvasTexture(s);t.colorSpace=T3.SRGBColorSpace;const ch=new T3.InstancedMesh(new T3.PlaneGeometry(1,1),new T3.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,opacity:.85,color:0xc4cfe0}),prises.length);let nn=0;ch.frustumCulled=false;ch.renderOrder=7;
-    for(const p of prises){if(p.fragile||p.ty==='fissure'&&h2(p.y*99|0,7)<.5)continue;const bas=p.ty==='inversee'?-.075:p.ty==='fissure'?0:p.ty==='plat'?.03:.06,z=p.ty==='plat'?.086:.03;ch.setMatrixAt(nn++,new T3.Matrix4().compose(p.p.clone().addScaledVector(p.n,z).add(V(0,bas,0)),Q().setFromUnitVectors(V(0,0,1),p.n),V(p.ty==='fissure'?.13:.2,p.ty==='plat'?.12:p.ty==='fissure'?.15:.13,1)))}ch.count=nn;G.add(ch);
+    /* prises : le relief de la paroi lui-même, sculpté. La trace de magnésie est un attribut du sommet, elle épouse donc la forme */
+    const Lp=[];prises.forEach((p,k)=>{if(p.ty==='fissure')return;const o=this.sculpter(p,k);if(p.fragile){p.m=new T3.Mesh(this.coudre([o]),mat);p.m.frustumCulled=false;G.add(p.m)}else Lp.push(o)});
+    const mp=new T3.Mesh(this.coudre(Lp),mat);mp.frustumCulled=false;G.add(mp);
     /* fissures : ruban noir au fond du sillon */
     {const P=[],I=[],Cc=[],Nn=[];let o=0;for(const f of FIS){let k=0;for(let y=f.a;y<=f.b;y+=.045,k++){const x=f.X(y),w=(.012+.02*n2(y*2.3,f.a*9))*ss(0,.4,y-f.a)*ss(0,.4,f.b-y)+.003,z=F(x,y)+.012;P.push(x-w,y,z,x+w,y,z);Nn.push(0,0,1,0,0,1);Cc.push(.004,.005,.01,.004,.005,.01);if(k)I.push(o-2,o-1,o,o-1,o+1,o);o+=2}}
      const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(P,3));g.setAttribute('normal',new T3.Float32BufferAttribute(Nn,3));g.setAttribute('color',new T3.Float32BufferAttribute(Cc,3));g.setIndex(I);const m=new T3.Mesh(g,new T3.MeshBasicMaterial({color:0x07090f,side:T3.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1}));m.frustumCulled=false;G.add(m)}
     LIEU=L;G.visible=LIEU==='roche'},
+  /* une prise : une petite grille posée sur la paroi, resserrée sur l'arête où passent les doigts, qui se fond dans la roche au bord */
+  sculpter(p,k){const ty=p.ty,U=[-.25,-.185,-.14,-.11,-.065,-.02,.03,.075,.112,.145,.19,.25],T={bac:[.036,.082,.13],reglette:[.014,.047,.112],plat:[.02,.08,.13],inversee:[-.05,.074,.105]}[ty],g=p.som?1.25:.86+.34*h2(k,51),
+      W=ty==='plat'?[-.2,-.15,-.105,-.065,-.02,.025,.065,.1,.14,.19]:ty==='inversee'?[-.12,-.06,-.026,-.004,.018,.05,.09,.14,.19,.25]:[-.24,-.17,-.115,-.07,-.032,-.004,.016,.034,.07,.13],
+      nu=U.length,nv=W.length,co=Math.cos(p.roll*.8),si=Math.sin(p.roll*.8),P=[],N=[],C=[],E=[],A=[],I=[],n=V(),c=new T3.Color(),craie=p.fragile?0:.35+.65*h2(k,17);
+    const haut=(u,v)=>{const ax=ss(T[2]+.045,T[2]-.035,Math.abs(u+.02*(h2(k,3)-.5)));if(ty==='plat')return T[1]*ss(1.12,.2,Math.hypot(u/.155,v/.125));
+      if(ty==='inversee')return T[1]*ax*(v<0?ss(-.026,-.002,v):1-ss(0,.2,v)**.75);
+      return ax*(v>0?T[1]*ss(.018,0,v)-(ty==='bac'?.016:.006)*Math.exp(-(((v-.034)/.018)**2)):T[1]*Math.pow(1-ss(0,ty==='bac'?.23:.15,-v),.8))};
+    const pt=(i,j,o)=>{const u=U[i]*g,v=W[j]*(ty==='plat'||ty==='inversee'?1:.7+.5*h2(k,29)*(v0=>v0<0?1:.6)(W[j])),m=Math.max(Math.abs(i/(nu-1)*2-1),Math.abs(j/(nv-1)*2-1)),b=m>.99?1:0,du=u+(b?0:.022*(n2(v*22+k,k)-.5)),dv=v+(b?0:.03*(n2(u*15+k*3,4)-.5)+.014*(n2(u*41+k,9)-.5)),y0=ty==='plat'?0:T[0],x=p.x+du*co-(dv+y0)*si,y=p.y+du*si+(dv+y0)*co;return o.set(x,y,F(x,y)+(b?-.018:haut(U[i],W[j])*(.82+.3*n2(u*13+k,v*13))+.006))};
+    const G=[];for(let j=0;j<nv;j++)for(let i=0;i<nu;i++)G.push(pt(i,j,V()));const du=V(),dv=V();
+    for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const q=G[j*nu+i],bo=!i||!j||i===nu-1||j===nv-1;if(bo)normale(q.x,q.y,.035,n);else n.crossVectors(du.subVectors(G[j*nu+i+1],G[j*nu+i-1]),dv.subVectors(G[(j+1)*nu+i],G[(j-1)*nu+i])).normalize();
+      P.push(q.x,q.y,q.z);N.push(n.x,n.y,n.z);this.teinte(q.x,q.y,c);if(p.fragile)c.multiplyScalar(.74);C.push(c.r,c.g,c.b);const ax=ss(T[2]+.02,T[2]-.04,Math.abs(U[i])),v=W[j];
+      E.push(bo||ty==='plat'?0:ax*(Math.abs(v+.004)<.003?.62:0)+(p.fragile&&j===3?.8:0));
+      A.push(bo?0:craie*(ty==='plat'?ss(.95,.35,Math.hypot(U[i]/.13,(v-.02)/.09)):ax*Math.exp(-(((v-(ty==='inversee'?-.012:.0))/.036)**2))))}
+    for(let j=0;j<nv-1;j++)for(let i=0;i<nu-1;i++){const a=j*nu+i,b=a+1,d=a+nu,e=d+1;(i+j)%2?I.push(a,b,d,b,e,d):I.push(a,b,e,a,e,d)}
+    return{P,N,C,E,A,I}},
+  coudre(L){const g=new T3.BufferGeometry(),r={P:[],N:[],C:[],E:[],A:[],I:[]};for(const o of L){const b=r.P.length/3;for(const k of['P','N','C','E','A'])for(const v of o[k])r[k].push(v);for(const i of o.I)r.I.push(i+b)}
+    for(const[k,n,t]of[['P','position',3],['N','normal',3],['C','color',3],['E','aE',1],['A','aM',1]])g.setAttribute(n,new T3.Float32BufferAttribute(r[k],t));g.setIndex(r.I);return g},
   teinte(x,y,c){const q=fb(x*.55+3,y*.4,3);c.setRGB(.185,.162,.155);c.lerp(new T3.Color(.27,.215,.165),ss(.45,.62,q));c.lerp(new T3.Color(.135,.15,.19),ss(.52,.36,q)*.8);return c}};
 
 /* ----- Mains nues ----- repère : +Y = les doigts, -Z = la paume, pouce vers -X pour la main droite */
