@@ -1,31 +1,27 @@
 # Verglas 4000
 
-Jeu d'alpinisme en VR. Ce dépôt contient le premier essai : un mur de glace de 10 mètres, deux piolets, dans le navigateur d'un casque Meta Quest ou à la souris.
+Jeu d'alpinisme en VR. Ce dépôt contient deux murs d'essai de 10 mètres, à grimper dans le navigateur d'un casque Meta Quest ou à la souris.
 
 ## Jouer
-- **Casque** : ouvrir la page dans le navigateur du casque, puis « Grimper en VR ».
-- **Souris ou doigt** : « Grimper ici », appuyer sur la glace au-dessus de soi, puis glisser vers le bas, sec et droit.
+- **Casque** : ouvrir la page dans le navigateur du casque, puis « Grimper en VR ». A ou X change de mur, B ou Y change les gestes.
+- **Cascade de glace, souris** : appuyer sur la glace au-dessus de soi, puis glisser vers le bas, sec et droit.
+- **Falaise de pierre, souris** : cliquer sur les prises. `C` pose un coinceur, `S` relâche et secoue le bras le plus fatigué.
 
-## Comment un coup est jugé
-Tout est dans `js/piolet.js` (`MODES` et `frappe`).
-
-| Critère | Effet |
-| --- | --- |
-| Vitesse de la pointe (m/s) | trop lente : elle rebondit ; trop rapide : la glace casse ou la lame se coince |
-| Lame de travers (degrés) | la lame glisse |
-| Plongée de la lame (degrés) | trop à plat ou trop plongeante : elle glisse |
-| Glace touchée | creux solide, bosse cassante, glace blanche pleine d'air, fine couche sur le rocher |
-
-Le résultat est une tenue de 0 à 100 %. Sous 56 %, le piolet craque et finit par lâcher sous le poids.
+## La glace (`js/piolet.js`)
+Chaque coup reçoit une tenue de 0 à 100 % selon la vitesse de la pointe, l'angle de la lame et la glace touchée. Sous 60 %, le piolet craque et finit par lâcher sous le poids.
 
 Réglages (m/s) : gestes doux 0,9 / 1,9 / 4,4 ; gestes amples 1,8 / 3,2 / 6,6 (minimum / idéal / maximum).
 
-## Fichiers
+## Le rocher (`js/roche.js`, `js/varappe.js`)
+- **Prises** : bac, réglette, plat, fissure, inversée. La qualité dépend de la forme et de la position du corps. Trois prises sombres cassent.
+- **Avant-bras** : ils se vident sur un seul bras ou une mauvaise prise, et récupèrent relâchés, plus vite en les secouant.
+- **Coinceurs** : six, à poser dans les fissures. La chute s'arrête au dernier coinceur qui tient ; un coinceur mal orienté peut sauter.
+
+## Autres fichiers
 - `js/outils.js` : maths, bruit, textures
 - `js/son.js` : sons synthétisés
-- `js/paroi.js` : relief, types de glace, matières
+- `js/paroi.js` : relief et matière de la glace, lumière commune
 - `js/decor.js` : combe, Cervin au loin, ciel
-- `js/piolet.js` : piolets, jugement des coups, éclats
 - `js/grimpe.js` : corps, traction, chute, sommet
 - `js/commandes.js` : casque, souris, boucle d'images
 
