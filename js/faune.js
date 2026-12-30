@@ -96,18 +96,23 @@ const Bouquetins={N:4,L:[],pret:false,
   neuf(){if(!this.pret)return;const G=i=>{const[x,y]=GRADINS[i];return V(x,y,zGradin(x,y))},[a,b,c,d]=this.L,so=(()=>{const L=LIEU,H=HAUT;return V(-.4,HR-10,forme(-.4,HR)+.42)})();
     const po=(e,p,cap,L)=>{e.p.copy(p);e.c=e.cb=cap;e.L=L;e.ou=0;e.saut=null;e.br=false;e.t=rnd(1.5,4);e.dit=false};
     po(a,V(5.75,terrain(5.75,1.15),1.15),.9,[V(6.65,terrain(6.65,1.0),1.0),G(0),G(1),G(2)]);{const[x,y]=GRADINS[3];po(b,V(x-.5,y,zGradin(x-.5,y)),1.0,[V(x+.45,y,zGradin(x+.45,y))]);po(c,V(x+.55,y,zGradin(x+.55,y)+.04),1.9,[V(x-.2,y,zGradin(x-.2,y)+.06)])}
-    const S1=(x,z)=>V(so.x+x,this.neige(so.x+x,so.z+z,so.y+replatY(x,z)),so.z+z);po(d,S1(-2.75,-1.75),-1.2,[S1(-4.6,-2.9),S1(-6.4,-5.2),S1(-7.6,-7.8)])},
+    const S1=(x,z)=>V(so.x+x,this.neige(so.x+x,so.z+z,so.y+replatY(x,z)),so.z+z);po(d,S1(-2.75,-1.75),-1.2,[S1(-4.6,-2.9),S1(-6.4,-5.2),S1(-7.6,-7.8)]);
+    /* quand il s'en va, il marche sur la neige au lieu de la traverser : la hauteur est relevée le long du chemin */
+    d.p0=d.p.clone();d.Y=[[],[],[]];d.su=false;d.vus=0},
+  /* un relevé toutes les cinq images, pour ne jamais faire sauter l'affichage ; il ne part qu'une fois le chemin connu */
+  releve(e){const j=e.Y.findIndex(y=>y.length<11);if(j<0)return true;const a=j?e.L[j-1]:e.p0,b=e.L[j],k=e.Y[j].length/10;e.Y[j].push(this.neige(lerp(a.x,b.x,k),lerp(a.z,b.z,k),lerp(a.y,b.y,k)));return false},
   /* hauteur exacte de la neige du sommet : on tire un rayon vers le bas, une seule fois */
   neige(x,z,y){const r=this.ray||(this.ray=new T3.Raycaster()),L=[];r.set(V(x,HR+9,z),V(0,-1,0));for(const m of[Decor.replat,...falaise.g.children]){const b=m.geometry.boundingSphere;if(m!==Decor.replat&&(!b||b.center.y+b.radius<HR||Math.abs(b.center.x-x)>b.radius))continue;m.updateMatrixWorld();r.intersectObject(m,false,L)}return L.length?Math.max(...L.map(i=>i.point.y)):y},
   maj(dt){const on=LIEU==='roche'&&!['menu','four'].includes(Jeu.etat)&&Meteo.te<.45&&!Jeu.tempete;if(!on){if(this.m)this.m.visible=false;return}if(!this.pret){this.faire();if(!this.pret)return;this.neuf()}this.m.visible=true;const h=tete.p,me=this.me||(this.me=[new T3.Matrix4(),V(),Q()]),[M,un,q]=me;
     let nb=0;for(const e of this.L){if(e.i===3?rig.position.y<16:rig.position.y>19)continue;
+      if(e.i===3&&!e.su&&(this.im=(this.im||0)+1)%5===0)e.su=this.releve(e);
       const dx=h.x-e.p.x,dz=h.z-e.p.z,d=Math.hypot(dx,dz,(h.y-.9-e.p.y)),fuit=e.i===0?3.3:e.i===3?0:2.6;let am=0,cy=e.c,rep=0,tan=0;
       if(e.saut){const s=e.saut;s.t+=dt;const k=clamp((s.t-.28)/s.d),v=e.i===3?0:1;if(s.t<.28){rep=.35*Math.sin(s.t/.28*Math.PI)}else{e.p.lerpVectors(s.a,s.b,k);e.p.y+=s.h*4*k*(1-k);rep=.75*Math.sin(k*Math.PI);tan=(1-2*k)*.55}cy=s.c;if(k>=1){e.saut=null;e.p.copy(s.b);S.sabots(e.p,2);Eclats.poudre(e.p,9,.14,.6,.8,.5);e.t=rnd(.35,.8);e.ou++;e.c=s.c}}
-      else if(e.va){const b=e.va,l=t0.copy(b).sub(e.p),n=Math.hypot(l.x,l.z),v=(e.vite?2.6:.75)*e.s;cy=Math.atan2(-l.x,-l.z);if(n<.06){e.va=null;e.vite=false;e.ou++;e.t=rnd(2,5)}else{const k=Math.min(1,v*dt/n);e.p.x+=l.x*k;e.p.z+=l.z*k;e.p.y+=l.y*k;am=e.vite?1:.62;const av=e.ph;e.ph+=dt*(e.vite?13:6.4)/e.s;if(Math.floor(av/Math.PI)!==Math.floor(e.ph/Math.PI)&&d<11)S.sabots(e.p,1,e.vite?.5:.22)}}
+      else if(e.va){const b=e.va,l=t0.copy(b).sub(e.p),n=Math.hypot(l.x,l.z),v=(e.vite?2.6:.75)*e.s;cy=Math.atan2(-l.x,-l.z);if(n<.06){e.va=null;e.vite=false;e.ou++;e.t=rnd(2,5)}else{const k=Math.min(1,v*dt/n);e.p.x+=l.x*k;e.p.z+=l.z*k;if(e.Y){const a=e.ou?e.L[e.ou-1]:e.p0,u=clamp(1-n*(1-k)/Math.max(.01,Math.hypot(b.x-a.x,b.z-a.z)))*10,j=Math.min(9,Math.floor(u)),Y=e.Y[e.ou];e.p.y=lerp(Y[j],Y[j+1],u-j)}else e.p.y+=l.y*k;am=e.vite?1:.62;const av=e.ph;e.ph+=dt*(e.vite?13:6.4)/e.s;if(Math.floor(av/Math.PI)!==Math.floor(e.ph/Math.PI)&&d<11)S.sabots(e.p,1,e.vite?.5:.22)}}
       else{e.t-=dt;
         /* trop près : il siffle, se retourne, et file de gradin en gradin */
         if(fuit&&d<fuit&&e.ou<e.L.length||e.pres>0&&e.t<0&&e.ou<e.L.length){if(!e.dit){e.dit=true;S.sifflet(e.p);e.pres=1}const b=e.L[e.ou];if(Math.abs(b.y-e.p.y)<.35&&Math.hypot(b.x-e.p.x,b.z-e.p.z)<2.2&&e.i<3){e.va=b;e.vite=true}else{const l=e.p.distanceTo(b);e.saut={a:e.p.clone(),b,t:0,d:.42+l*.11,h:.45+Math.max(0,b.y-e.p.y)*.18,c:Math.atan2(-(b.x-e.p.x),-(b.z-e.p.z))};S.sabots(e.p,2,.4)}}
-        else if(e.t<0){e.br=!e.br&&d>5&&e.i!==3;e.t=e.br?rnd(3.5,7):rnd(2.5,5);if(e.i===3&&Jeu.etat==='sommet'&&(e.vus=(e.vus||0)+1)>2&&e.ou<e.L.length)e.va=e.L[e.ou]}}
+        else if(e.t<0){e.br=!e.br&&d>5&&e.i!==3;e.t=e.br?rnd(3.5,7):rnd(2.5,5);if(e.i===3&&Jeu.etat==='sommet'&&(e.vus=(e.vus||0)+1)>2&&e.ou<e.L.length&&e.su)e.va=e.L[e.ou]}}
       /* il broute, ou il te regarde */
       const re=!e.br&&!e.saut&&!e.vite,yv=re?clamp(Math.atan2(Math.sin(Math.atan2(-dx,-dz)-e.cb),Math.cos(Math.atan2(-dx,-dz)-e.cb)),-1.35,1.35):0,hy=clamp((h.y-(e.p.y+e.s))/Math.max(1.5,Math.hypot(dx,dz)),-.6,.8);
       e.ty=damp(e.ty,yv,3.2,dt);e.tb=damp(e.tb,e.br?-1.62+.12*Math.sin(now*5.3+e.i):re?hy*.55:.05,3.4,dt);e.am=damp(e.am,am,8,dt);e.sa=damp(e.sa,rep,16,dt);e.tan=damp(e.tan||0,tan,9,dt);
