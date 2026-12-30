@@ -49,7 +49,7 @@ const Vide={sol:{},
     for(const l of['glace','roche'])sc.add(this.sol[l]=this.terrasse(l,mR));
     sc.add(this.loin=new T3.Group());sc=this.loin;
     /* fond de vallée, flancs et chaîne d'en face, en un seul maillage polaire */
-    {const na=172,nr=80,P=[],C=[],I=[],A=2.75;for(let j=0;j<=nr;j++){const r=12*Math.pow(215,Math.pow(j/nr,.96));for(let i=0;i<=na;i++){const a=(i/na*2-1)*A,x=Math.sin(a)*r,z=Math.cos(a)*r+.2;P.push(x,vallee(x,z),z)}}
+    {const na=196,nr=80,P=[],C=[],I=[],A=Math.PI;for(let j=0;j<=nr;j++){const r=12*Math.pow(215,Math.pow(j/nr,.96));for(let i=0;i<=na;i++){const a=(i/na*2-1)*A,x=Math.sin(a)*r,z=Math.cos(a)*r+.2;P.push(x,vallee(x,z),z)}}
      for(let j=0;j<nr;j++)for(let i=0;i<na;i++){const a=j*(na+1)+i,b=a+1,d=a+na+1,e=d+1;I.push(a,d,b,b,d,e)}
      const g=maille(P,new Float32Array(P.length),I),n=g.attributes.normal,k=g.attributes.color;
      for(let i=0;i<P.length/3;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2],ny=n.getY(i),q=fb(x*.02,z*.02,3),la=lac(x,z);
