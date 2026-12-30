@@ -10,7 +10,8 @@ Jeu d'alpinisme en VR. Ce dépôt contient une aventure en trois épreuves (un g
 ## Aventure, tuto et position (`js/tuto.js`)
 - **`Av`** : enchaîne les épreuves. Le glacier est décalé dans le monde (`Glacier.o`) pour que la cascade se dresse à son bout ; en haut de la cascade, on passe à la falaise. `Av.bilan` résume le tout.
 - **`Tuto`** : `ETAPES` liste les étapes de chaque épreuve, pour le casque et pour la souris. Chaque étape a un titre, une explication, le bouton à allumer et une fonction d'avancement de 0 à 1. Les gestes réussis sont comptés par `note()`. A ou X passe une étape, maintenu il passe tout ; à la souris, bouton « Passer » ou touche P.
-- **`Pos`** : assis, l'espace du casque est remonté pour que les yeux soient à 1,66 m. En automatique, on est considéré assis si les yeux sont à moins de 1,36 m du sol.
+- **`Pos`** : assis, l'espace du casque est remonté pour que les yeux soient à 1,66 m. En automatique, on est considéré assis si les yeux sont à moins de 1,36 m du sol. Assis, chaque bâton s'allonge selon la hauteur habituelle de la main (`Glacier.allonger`).
+- **`Flu`** : images par seconde relevées pendant le jeu dans le casque, affichées au bilan de l'aventure.
 
 ## La glace (`js/piolet.js`)
 Chaque coup reçoit une tenue de 0 à 100 % selon la vitesse de la pointe, l'angle de la lame et la glace touchée. Sous 60 %, le piolet craque et finit par lâcher sous le poids.

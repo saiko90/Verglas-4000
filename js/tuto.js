@@ -5,13 +5,18 @@
 const Pos={mode:['assis','debout'].includes(reg.pos)?reg.pos:'auto',assis:false,dy:0,ref:null,sol:true,YEUX:1.66,
   regler(){if(!Jeu.vr||!this.ref)return;const h=tete.l.y-this.dy;if(!(h>-.6&&h<2.4))return;                      /* h : hauteur réelle des yeux */
     this.assis=this.mode==='assis'||this.mode==='auto'&&this.sol&&h<1.36;const dy=this.assis||!this.sol?this.YEUX-h:0;
-    if(Math.abs(dy-this.dy)>.004){try{R.xr.setReferenceSpace(this.ref.getOffsetReferenceSpace(new XRRigidTransform({x:0,y:-dy,z:0})));const d=dy-this.dy;this.dy=dy;tete.l.y+=d;for(const a of P){a.hl.y+=d;if(a.grip)a.grip.position.y+=d}rebase()}catch(e){}}dessineConsigne()},
+    if(Math.abs(dy-this.dy)>.004){try{R.xr.setReferenceSpace(this.ref.getOffsetReferenceSpace(new XRRigidTransform({x:0,y:-dy,z:0})));const d=dy-this.dy;this.dy=dy;tete.l.y+=d;for(const a of P){a.hl.y+=d;if(a.grip)a.grip.position.y+=d}rebase()}catch(e){}}Glacier.tb=0;dessineConsigne()},
   suivant(){this.mode=this.assis?'debout':'assis';memo.ecrire({pos:this.mode});this.regler();S.clic()},
   nom(){return this.assis?'Assis':'Debout'}};
 
+/* ----- Fluidité : mesurée toute seule pendant qu'on joue, montrée au bilan ----- */
+const Flu={e:{},ep:'',t0:0,neuf(){this.e={};this.ep=''},
+  noter(ips){if(!Jeu.vr||Jeu.intro||!['marche','sol','grimpe','corde','crev','chute'].includes(Jeu.etat))return;const k=epreuve();if(k!==this.ep){this.ep=k;this.t0=now}if(now-this.t0<3)return;const e=this.e[k]??={n:0,s:0,m:999};e.n++;e.s+=ips;e.m=Math.min(e.m,ips)},
+  texte(){const L=Object.entries(this.e);if(!L.length)return'';const n=L.reduce((a,[,e])=>a+e.n,0),s=L.reduce((a,[,e])=>a+e.s,0),[k,b]=L.reduce((a,b)=>b[1].m<a[1].m?b:a);return`${Math.round(s/n)} i/s en moyenne, ${b.m} au plus bas (${{glacier:'glacier',glace:'cascade',roche:'falaise'}[k]})`}};
+
 /* ----- L'aventure : glacier, cascade, falaise, d'une traite ----- */
 const Av={t:[],s:null,occupe:false,
-  debut(){this.t=[];this.occupe=false;this.s={coups:0,ok:0,chutes:0,vol:0,coins:0,prises:0,sondes:0};Jeu.glacier=true;LIEU='glace';appliquerMur()},
+  debut(){Flu.neuf();this.t=[];this.occupe=false;this.s={coups:0,ok:0,chutes:0,vol:0,coins:0,prises:0,sondes:0};Jeu.glacier=true;LIEU='glace';appliquerMur()},
   noter(){const s=Jeu.st;this.t.push(now-s.t0);for(const k of['coups','ok','chutes','coins'])this.s[k]+=s[k]||0;this.s.prises+=s.prises||0;this.s.vol=Math.max(this.s.vol,s.vol||0);if(Jeu.glacier)this.s.sondes+=Glacier.sondes},
   libres(){for(const a of P){a.etat='main';a.tenu=false;a.tr=0;a.vise=null;a.br=null;a.h=null;a.coin=false;a.force=1;a.tl.length=0}},
   /* au pied de la cascade : on range les bâtons, le glacier reste derrière nous */
@@ -19,7 +24,7 @@ const Av={t:[],s:null,occupe:false,
   /* en haut de la cascade : la vire contourne l'arête et débouche au-dessus du vide */
   async falaise(){if(this.occupe)return;this.occupe=true;this.noter();Jeu.etat='sommet';S.neige(tete.p);await fondu(1,.5);this.libres();LIEU='roche';appliquerMur();depart(true);await fondu(0,.9);this.occupe=false;Tuto.lancer('roche')},
   bilan(g,w,h){const s=this.s,T=this.t.reduce((a,b)=>a+b,0),k='A'+Jeu.mode+Jeu.niv+'T',old=memo.lire()[k],neuf=!old||T<old;if(neuf)memo.ecrire({[k]:T});fond(g,w,h,'rgba(12,28,39,.92)',34);tx(g,'SOMMET !',60,96,116,CLAIR,900);tx(g,NIVEAUX[Jeu.niv].nom,w-60,104,58,AMBRE,800,'right');g.fillStyle=EAU;g.fillRect(60,168,w-120,4);
-    [['Temps total',chrono(T)+(neuf&&old?'  (record)':'')],['Étapes',`glacier ${chrono(this.t[0]||0)}, glace ${chrono(this.t[1]||0)}, roche ${chrono(this.t[2]||0)}`],['Grimpe',`${s.ok} coups de piolet, ${s.prises} prises`],['Protections',`${s.coins} posées`],['Chutes',s.chutes?`${s.chutes}, la plus longue ${fr(s.vol)} m`:'aucune']].forEach(([a,b],i)=>{tx(g,a,60,226+i*74,46,AMBRE,700);tx(g,b,360,226+i*74,i===1?42:50,CLAIR,700,'left',w-420)});tx(g,Jeu.vr?'Gâchette pour recommencer':'Clique pour recommencer',60,h-56,46,EAU,500)}};
+    [['Temps total',chrono(T)+(neuf&&old?'  (record)':'')],['Étapes',`glacier ${chrono(this.t[0]||0)}, glace ${chrono(this.t[1]||0)}, roche ${chrono(this.t[2]||0)}`],['Grimpe',`${s.ok} coups de piolet, ${s.prises} prises`],['Protections',`${s.coins} posées`],['Chutes',s.chutes?`${s.chutes}, la plus longue ${fr(s.vol)} m`:'aucune'],...(Flu.texte()?[['Fluidité',Flu.texte()]]:[])].forEach(([a,b],i)=>{tx(g,a,60,222+i*68,44,AMBRE,700);tx(g,b,360,222+i*68,i===1||i===5?40:48,CLAIR,700,'left',w-420)});tx(g,Jeu.vr?'Gâchette pour recommencer':'Clique pour recommencer',60,h-56,46,EAU,500)}};
 
 /* ----- Le tuto : une étape à la fois, validée quand le geste est fait ----- */
 const EV={},note=(k,n=1)=>{EV[k]=(EV[k]||0)+n};

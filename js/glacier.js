@@ -58,7 +58,7 @@ const Glacier={pret:false,L:26,k:{},
     for(const k of L)if(k.type==='ouverte'){const s=k.b>0?-1:1,x0=k.b+s*al(2.6,3.6),x1=x0+s*al(3.5,9),a=this.col(Math.min(x0,x1)),b=this.col(Math.max(x0,x1));for(let i=a;i<=b;i++)this.percer(k,i);this.dechirer(k,a,b)}},
 dechirer(k,a,b){this.pointe(k,a-1,-1);this.pointe(k,b+1,1)},
   debut(){placer(this.o.x,this.o.y+this.sol(0,6),this.o.z+6,false)},
-  depart(){Jeu.aventure?this.o.set(0,-YM,-ZM):this.o.set(0,0,0);this.poser0();this.tirage();this.vus=0;Jeu.etat='marche';this.mal=0;this.pas=0;this.sondes=0;this.maxi=0;this.debut();for(const b of this.b){b.pl=false;b.t=9}this.voir()},
+  depart(){Jeu.aventure?this.o.set(0,-YM,-ZM):this.o.set(0,0,0);this.poser0();this.tirage();this.vus=0;Jeu.etat='marche';this.mal=0;this.pas=0;this.sondes=0;this.maxi=0;this.debut();this.tb=0;for(const b of this.b){b.pl=false;b.t=9}this.voir()},
   /* le glacier à sa place, dans son sens normal */
   poser0(){this.g.position.copy(this.o);this.g.rotation.y=0;U.uS.value.copy(SUD);this.dos=false},
   /* ----- Marcher ----- */
@@ -80,15 +80,20 @@ dechirer(k,a,b){this.pointe(k,a-1,-1);this.pointe(k,b+1,1)},
     if(this.S.x){const o=S.ou(p),t=S.x.currentTime;S.to(o,t,.5,.95,96,44);S.to(o,t+.09,.45,.4,70,38);S.br(o,t,.34,.45,300,.8,'lowpass');for(let i=0;i<5;i++)S.br(o,t+.18+rnd(.5),.05,.07,1800+rnd(1500),2)}hap(a,.3,190);Eclats.poudre(p,8,.05,.3,.6,.4);if(facile()||!hard()&&!this.vus)etiquette(p.clone().add(V(0,.3,0)),d.s<0?'Le vide':'Creux !',facile()?'passe ailleurs':'retiens ce bruit sourd',CORAIL,facile()?1.6:2.6);this.vus++;return d.s<0?1:.16},
   S,
   tenir(b,a){const m=b.m;b.q.copy(rig.quaternion).multiply(a.grip?a.grip.quaternion:Q()).multiply(tmpQ.setFromAxisAngle(V(1,0,0),-Math.PI/2));m.position.copy(a.hp);m.quaternion.copy(b.q)},
-  batons(dt){let dx=0,dz=0,n=0;
-    this.b.forEach((b,i)=>{const a=P[i];a.hp.copy(a.hl).applyQuaternion(rig.quaternion).add(rig.position);this.tenir(b,a);const dir=t1.set(0,-1,0).applyQuaternion(b.q),tip=t0.copy(a.hp).addScaledVector(dir,1.17),g=this.haut(tip.x,tip.z);b.t+=dt;
+  /* longueur des bâtons : 1,17 m debout. Assis, les cuisses et le bureau empêchent de baisser les mains : le bâton télescopique
+     s'allonge jusqu'à toucher la neige dans la position habituelle de tes mains, il suffit alors de les baisser un peu pour taper */
+  tb:0,
+  allonger(dt){this.tb+=dt;this.b.forEach((b,i)=>{b.L??=1.17;let but=1.17;if(Pos.assis){const d=-t1.set(0,-1,0).applyQuaternion(b.q).y,h=P[i].hp.y-this.haut(P[i].hp.x,P[i].hp.z);but=d>.35?clamp((h-.03)/d,1.17,2.1):b.L}
+    b.L+=(but-b.L)*(1-Math.exp(-dt/(this.tb<2.5||!Pos.assis?.35:4)));b.m.scale.y=b.L/1.17})},
+  batons(dt){let dx=0,dz=0,n=0;this.allonger(dt);
+    this.b.forEach((b,i)=>{const a=P[i];a.hp.copy(a.hl).applyQuaternion(rig.quaternion).add(rig.position);this.tenir(b,a);const Lb=b.L,dir=t1.set(0,-1,0).applyQuaternion(b.q),tip=t0.copy(a.hp).addScaledVector(dir,Lb),g=this.haut(tip.x,tip.z);b.t+=dt;
       const serre=M().auto||a.b.serre,ty=tip.y;b.p.copy(tip);
-      if(!b.pl&&tip.y<g&&dir.y<-.25&&serre){const t=clamp((a.hp.y-this.haut(tip.x,tip.z))/-dir.y,.3,1.17);b.a.copy(a.hp).addScaledVector(dir,t);b.a.y=this.haut(b.a.x,b.a.z);b.pl=true;if(b.t>.12)b.e=this.sonde(b.a.clone(),a);b.t=0;b.ref.copy(a.hl)}
+      if(!b.pl&&tip.y<g&&dir.y<-.25&&serre){const t=clamp((a.hp.y-this.haut(tip.x,tip.z))/-dir.y,.3,Lb);b.a.copy(a.hp).addScaledVector(dir,t);b.a.y=this.haut(b.a.x,b.a.z);b.pl=true;if(b.t>.12)b.e=this.sonde(b.a.clone(),a);b.t=0;b.ref.copy(a.hl)}
       else if(b.pl&&(ty>g+.035||!serre)){b.pl=false;b.t=0}
       if(b.pl){const o=tv.copy(b.ref).sub(a.hl).applyQuaternion(rig.quaternion);if(Math.hypot(o.x,o.z)>.004){dx+=o.x;dz+=o.z;n++}b.ref.copy(a.hl);
         /* le bâton planté pivote autour de sa pointe ; dans un creux il s'enfonce */
-        t0.copy(b.a);t0.y-=.03+(b.e||0);const v=tv.copy(a.hp).sub(t0);if(v.length()>1.5)b.pl=false;b.m.quaternion.setFromUnitVectors(V(0,1,0),v.normalize())}});
-    if(n){const k=1.75/n,l=Math.hypot(dx,dz)*k,mx=2.6*dt,f=l>mx?mx/l:1;note('pousse',l*f);this.bouger(dx*k*f,dz*k*f)}},
+        t0.copy(b.a);t0.y-=.03+(b.e||0);const v=tv.copy(a.hp).sub(t0);if(v.length()>Lb+.33)b.pl=false;b.m.quaternion.setFromUnitVectors(V(0,1,0),v.normalize())}});
+    if(n){const k=(Pos.assis?2.9:1.75)/n,l=Math.hypot(dx,dz)*k,mx=2.6*dt,f=l>mx?mx/l:1;note('pousse',l*f);this.bouger(dx*k*f,dz*k*f)}},
   /* souris : les bâtons suivent la marche, un clic près de soi sonde */
   batonsPlat(dt,va){const t=now*5.2;this.b.forEach((b,i)=>{const a=P[i],k=a.k,s=va?Math.sin(t+(i?Math.PI:0)):0;a.hp.lerp(tv.set(k*.3,-.5+.05*Math.max(0,s),-.42-.16*s).applyQuaternion(tete.w).setY(-.5+.05*Math.max(0,s)).add(tete.p),1-Math.exp(-12*dt));const w=b.w;let c;
       if(w){w.t+=dt;const u=clamp(w.t/.16),r=clamp((w.t-.5)/.25);c=t0.copy(w.p);c.y+=.35*(1-u)-(u>=1?(w.e||0)*(1-r):0);a.hp.lerp(tv.copy(w.p).add(V(-(w.p.x-tete.p.x)*.55,1.02+.3*(1-u),(tete.p.z-w.p.z)*.5)),1-Math.exp(-18*dt));if(u>=1&&!w.f){w.f=true;w.e=this.sonde(w.p.clone(),a)}if(r>=1)b.w=null}

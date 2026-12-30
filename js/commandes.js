@@ -34,7 +34,7 @@ const touches={};addEventListener('keydown',e=>{if(!hud.hidden){touches[e.code]=
 function tournerPlat(dt){const s=(touches.ArrowLeft?1:0)-(touches.ArrowRight?1:0);if(s&&libreCap()&&Jeu.etat!=='corde'&&!geste)pivoter(s*1.7*dt);else if(['grimpe','chute','crev'].includes(Jeu.etat)&&Math.abs(rig.rotation.y)>.002&&Jeu.etat!=='crev'){const y=Math.atan2(2*(rig.quaternion.w*rig.quaternion.y),1-2*rig.quaternion.y**2);pivoter(-y*(1-Math.exp(-6*dt)))}}
 /* ----- Boucle ----- */
 function image(t,fr_){
-  const dt=Math.min(.05,(t-dern)/1000||.016);dern=t;Jeu.tx=t;nb++;if(t-tnb>1000){Jeu.ips=Math.round(nb*1000/(t-tnb));nb=0;tnb=t;
+  const dt=Math.min(.05,(t-dern)/1000||.016);dern=t;Jeu.tx=t;nb++;if(t-tnb>1000){Jeu.ips=Math.round(nb*1000/(t-tnb));nb=0;tnb=t;Flu.noter(Jeu.ips);
     /* casque qui peine : on allège les matières, une fois pour toutes */
     if(Jeu.vr&&Jeu.etat!=='menu'){Jeu.lent=Jeu.ips<64?(Jeu.lent||0)+1:0;if(Jeu.lent>4&&!Jeu.leger){Jeu.leger=true;for(const m of[mur.mat,Decor.mat,falaise.mat,Vide.mat])if(m){m.defines.LEGER=1;m.needsUpdate=true}}}}
   if(Jeu.pause&&!Jeu.vr)return;horloge(dt);U.uT.value=now;
