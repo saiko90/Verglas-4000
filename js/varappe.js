@@ -2,7 +2,7 @@
 /* « coins » = les protections posées, broches à glace ou coinceurs. On grimpe seul : la corde part d'un relais au pied du mur. */
 const STOCK={glace:8,roche:6};
 const Va={coins:[],stock:STOCK.glace,cailloux:false,base:V(.98,.5,0)};
-const coinG=geoCoinceur(),coinMat=matDecor({brille:true}),mainG=[geoMain(false),geoMain(true)],mainMat=matDecor();
+const coinG=geoCoinceur(),coinMat=matDecor({brille:true}),mainG=[geoMain(false),geoMain(true)],mainMat=matDecor({lampe:true});
 const brocheG=geoBroche(),degaineG=geoDegaine();
 Va.pied=new T3.Mesh(geoRelais(),coinMat);Va.pied.frustumCulled=false;sc.add(Va.pied);
 /* baudrier : on voit à sa taille ce qu'il reste à poser, et où tendre la main */
@@ -42,12 +42,12 @@ function casser(a){const h=a.h;h.cassee=true;if(h.m)h.m.visible=false;S.eboule(h
 
 /* ----- Avant-bras : ils brûlent sur une mauvaise prise ou sur un seul bras, et récupèrent en bas, relâchés ----- */
 function fatigue(dt,T){
-  const repos=rig.position.y<.05||Jeu.etat==='corde'||Jeu.etat==='sol'||Jeu.etat==='sommet',d=(Jeu.mode==='doux'?.75:1)*facteurPieds(),ro=LIEU==='roche';let mini=1;if(P.some(a=>a.etat==='main'&&a.sec)&&T.length)note('secoue',dt);
+  const repos=rig.position.y<.05||Jeu.etat==='corde'||Jeu.etat==='sol'||Jeu.etat==='sommet',d=(Jeu.mode==='doux'?.75:1)*facteurPieds(),rp=Vie.repos(),ro=LIEU==='roche';let mini=1;if(P.some(a=>a.etat==='main'&&a.sec)&&T.length)note('secoue',dt);
   if(facile()){for(const a of P){a.force=1;a.bge=0;if(ro&&a.etat==='plante'&&a.tenu)a.tenue=qualite(a.h,...bassin(),a.fc)}return}
   for(const a of P){const av=a.force,tient=a.etat==='plante'&&a.tenu;
     if(ro&&tient)a.tenue=qualite(a.h,...bassin(),a.fc);
-    if(repos)a.force+=dt*.5;else if(tient)a.force-=dt*d*(T.length>1?.3:1)*(ro?.02+.105*(1-a.tenue):.021+.03*(1-a.tenue));
-    else a.force+=dt*(.09+(a.hp.y<tete.p.y-.25?.07:0)+.3*a.sec);
+    if(repos)a.force+=dt*.5;else if(tient)a.force-=dt*d*Vie.cout(a)*(T.length>1?.3:1)*(ro?.02+.105*(1-a.tenue):.021+.03*(1-a.tenue));
+    else a.force+=dt*rp*(.09+(a.hp.y<tete.p.y-.25?.07:0)+.3*a.sec);
     a.force=clamp(a.force);if(!repos)mini=Math.min(mini,a.force);
     a.bge=!repos&&a.force<.34?(.34-a.force)/.34:0;
     if(a.bge&&tient&&(a.trb=(a.trb||0)-dt)<0){a.trb=.09+.4*a.force;hap(a,.2+.5*a.bge,45)}
@@ -82,9 +82,9 @@ function voler(dt){const p=rig.position;Jeu.vy=Math.min(14,Jeu.vy+9.8*dt);p.y-=J
   if(n&&n.t>=.95&&hip<=n.t){const D=Jeu.h0-n.t;Jeu.pl.L.shift();
     if(n.g&&n.D>capacite(n.g.q)){const g=n.g;sc.remove(g.m);Va.coins.splice(Va.coins.indexOf(g),1);Jeu.perdues++;Jeu.vy*=.5;S.arrache(g.p);for(const a of P)hap(a,1,130);LIEU==='glace'?Eclats.plaque(g.p,V(0,0,1),.1):Eclats.pierre(g.p,V(0,0,1),10);Eclats.feu(g.p,V(0,0,1),7);
       etiquette(tete.p.clone().add(V(-.05,-.55,-.5)),`${g.nom} arraché${g.fem} !`,g.q<.5?`${g.fem?'elle':'il'} tenait mal`:`${fr(D)} m, c'est trop pour ${g.fem?'elle':'lui'}`,CORAIL,1.6)}
-    else{p.y=Math.max(0,n.t-.95);Jeu.etat='corde';Jeu.el={y:p.y,x:0,v:Math.min(4.6,Jeu.vy)};Jeu.st.vol=Math.max(Jeu.st.vol,D);S.corde();for(const a of P)hap(a,1,260);if(n.g)Eclats.poudre(n.g.p,8,.05,.6,.7,.5);
+    else{p.y=Math.max(0,n.t-.95);Jeu.etat='corde';Jeu.el={y:p.y,x:0,v:Math.min(4.6,Jeu.vy)};Jeu.st.vol=Math.max(Jeu.st.vol,D);S.corde();for(const a of P)hap(a,1,260);if(D>3)Vie.blesser(.05*(D-2),Math.random()<.5?0:1);if(n.g)Eclats.poudre(n.g.p,8,.05,.6,.7,.5);
       etiquette(tete.p.clone().add(V(0,-.32,-.5)),`Retenu ! ${fr(D)} m`,!n.g?'en facile, la corde tient toujours':Jeu.perdues?`${Jeu.perdues} arraché${n.g.fem}${Jeu.perdues>1?'s':''}, ${n.g.fem?'celle-ci':'celui-ci'} a tenu`:`${n.g.fem?'ta broche':'ton coinceur'} a tenu`,EAU,2.4)}rebase()}
-  if(p.y<=0&&Jeu.etat==='chute'){const D=Jeu.y0;p.y=0;Jeu.etat='sol';rebase();if(D>1.1){S.impact();for(const a of P)hap(a,1,300)}S.neige(p);if(D>1.8){Jeu.st.vol=Math.max(Jeu.st.vol,D);uA.value=1;fondu(0,1.1);etiquette(V(tete.p.x,tete.l.y-.05,tete.p.z-.5),'Jusqu\u2019en bas !',Jeu.perdues?`${Jeu.perdues} protection${Jeu.perdues>1?'s':''} arrachée${Jeu.perdues>1?'s':''}`:'aucune protection au-dessus du sol',CORAIL,3);if(hard())wait(1.6).then(async()=>{if(Jeu.etat!=='sol'||rig.position.y>.1)return;await fondu(1,.4);depart();etiquette(tete.p.clone().add(V(0,0,-.5)),'Une seule vie','la montée repart de zéro',AMBRE,2.6);fondu(0,.7)})}}}
+  if(p.y<=0&&Jeu.etat==='chute'){const D=Jeu.y0;p.y=0;Jeu.etat='sol';rebase();if(D>1.1){S.impact();for(const a of P)hap(a,1,300)}S.neige(p);if(D>1.8){Vie.blesser(Math.min(.55,.07*D),Math.random()<.5?0:1);Jeu.st.vol=Math.max(Jeu.st.vol,D);uA.value=1;fondu(0,1.1);etiquette(V(tete.p.x,tete.l.y-.05,tete.p.z-.5),'Jusqu\u2019en bas !',Jeu.perdues?`${Jeu.perdues} protection${Jeu.perdues>1?'s':''} arrachée${Jeu.perdues>1?'s':''}`:'aucune protection au-dessus du sol',CORAIL,3);if(hard())wait(1.6).then(async()=>{if(Jeu.etat!=='sol'||rig.position.y>.1)return;await fondu(1,.4);depart();etiquette(tete.p.clone().add(V(0,0,-.5)),'Une seule vie','la montée repart de zéro',AMBRE,2.6);fondu(0,.7)})}}}
 /* la corde est élastique : on descend encore un peu, on remonte, on s'arrête */
 function balancer(dt){const e=Jeu.el,w=5.4;if(tenus().length){Jeu.el=null;return}e.v+=(-w*w*e.x-2*.42*w*e.v)*dt;e.x+=e.v*dt;rig.position.y=Math.max(0,e.y-e.x);if(Math.abs(e.v)<.04&&Math.abs(e.x)<.012)Jeu.el=null}
 
@@ -111,9 +111,10 @@ function mainsNues(dt){
   for(const a of P){
     if(Jeu.vr){a.hp.copy(a.hl).applyQuaternion(rig.quaternion).add(rig.position);a.hq.copy(rig.quaternion).multiply(a.grip.quaternion).multiply(a.mapM);
       dgt.set(0,1,0).applyQuaternion(a.hq);pau.set(0,0,-1).applyQuaternion(a.hq);a.pp.copy(a.hp).addScaledVector(dgt,.055).addScaledVector(pau,.025);
+      const occ=Sac.main(a,dt);if(occ&&a.coin){a.coin=false}
       const v=a.hl.distanceTo(a.lp)/Math.max(dt,.004);a.lp.copy(a.hl);a.vp=damp(a.vp,v,9,dt);a.sec=a.etat==='main'&&a.vp>1.1?1:0;
       const on=a.b.gach||a.b.serre,av=a.pb.gach||a.pb.serre,appui=on&&!av,relache=!on&&av,auto=M().auto,R0=auto?.17:.14;
-      if(joue()&&!Jeu.intro){
+      if(joue()&&!Jeu.intro&&!occ){
         if(a.etat==='plante'){if(auto?appui:!on)lacherMain(a)}
         else{
           const ceint=aLaTaille(a);
@@ -125,10 +126,12 @@ function mainsNues(dt){
     let p=a.hp,q=a.hq;if(a.etat==='plante'&&a.h){if(!a.gp){a.gp=V();a.gq=Q()}poseMain(a.h,a.k,a.gp,a.gq);p=a.gp;q=a.gq}
     a.p.copy(p);a.q.copy(q);if(a.tr>0){a.tr-=dt;const k=doux(clamp(1-a.tr/.12));a.p.lerpVectors(a.tp,p,k);a.q.copy(a.tq).slerp(q,k)}
     if(a.bge&&a.etat==='plante'){const j=.0032*a.bge;a.p.x+=rnd(-j,j);a.p.y+=rnd(-j,j)}
-    const ferme=a.etat==='plante'||a.coin?1:0;a.mains.forEach((m,i)=>{m.visible=i===ferme&&Jeu.etat!=='menu';m.position.copy(a.p);m.quaternion.copy(a.q)});
+    imageMain(a,dt,a.etat==='plante'||a.coin||a.oc||a.mar?1:0);
     a.cm.visible=a.coin&&Jeu.etat!=='menu';if(a.coin){a.cm.position.set(0,.085,-.03).applyQuaternion(a.q).add(a.p);a.cm.quaternion.copy(a.q)}
-    const po=t0.set(0,-.05,.01).applyQuaternion(a.q).add(a.p),ep=t1.set(a.k*.2,-.3,.03).applyQuaternion(rig.quaternion).add(tete.p);ep.lerp(po,.45);ep.y-=.27;ep.x+=a.k*.09;a.bras.position.copy(po);a.bras.lookAt(ep)}
+  }
 }
+function imageMain(a,dt,ferme){a.mains.forEach((m,i)=>{m.visible=i===ferme&&Jeu.etat!=='menu';m.position.copy(a.p);m.quaternion.copy(a.q)});
+  const po=t0.set(0,-.05,.01).applyQuaternion(a.q).add(a.p),ep=t1.set(a.k*.2,-.3,.03).applyQuaternion(rig.quaternion).add(tete.p);ep.lerp(po,.45);ep.y-=.27;ep.add(tv.copy(cote(a.k*.09,0,0)));a.bras.position.copy(po);a.bras.lookAt(ep)}
 
 /* ----- Mains : souris ou doigt ----- */
 const rq=[repere(V(-.12,.75,-.6),V(.75,-.1,-.5)),repere(V(.12,.75,-.6),V(-.75,-.1,-.5))];
@@ -162,6 +165,6 @@ function coincer(){if(!joue()||geste||P.some(a=>a.vise))return;const dit=(a,b)=>
   a.sec=0;a.coin=true;a.vise={f:b,t:0,q:.62+.38*Math.random()**.7,p0:a.hp.clone(),q0:a.hq.clone()}}
 
 /* ----- Passage d'un mur à l'autre ----- */
-async function changerMur(l){if(l===lieu())return;if(Jeu.glacier&&Jeu.etat!=='menu')Jeu.etat='sol';Jeu.aventure=l==='aventure';memo.ecrire({parcours:l});reparer();Traces.vide();if(l==='roche'||Jeu.aventure)falaise.faire(sc);if(l==='glacier'||Jeu.aventure)Glacier.faire(sc);
-  Jeu.glacier=l==='glacier'||Jeu.aventure;LIEU=l==='roche'?'roche':'glace';viderCoins();if(Glacier.pret){Jeu.aventure?Glacier.o.set(0,-YM,-ZM):Glacier.o.set(0,0,0);Glacier.poser0()}appliquerMur()}
+async function changerMur(l){if(l===lieu())return;if(Jeu.glacier&&Jeu.etat!=='menu')Jeu.etat='sol';Jeu.aventure=l==='aventure';Jeu.tempete=l==='bivouac';memo.ecrire({parcours:l});reparer();Traces.vide();if(l==='roche'||Jeu.tempete||Jeu.aventure)falaise.faire(sc);if(l==='glacier'||Jeu.aventure)Glacier.faire(sc);
+  Jeu.glacier=l==='glacier'||Jeu.aventure;LIEU=l==='roche'||Jeu.tempete?'roche':'glace';Tente.annuler();viderCoins();if(Glacier.pret){Jeu.aventure?Glacier.o.set(0,-YM,-ZM):Glacier.o.set(0,0,0);Glacier.poser0()}appliquerMur()}
 function appliquerMur(){const r=LIEU==='roche';Va.base.set(.98,.5,F(.98,.5)+.09);Va.pied.position.set(.98,.56,F(.98,.56)+.02);mur.m.visible=!r;Vide.voir(LIEU);if(falaise.g)falaise.g.visible=r;Decor.stalac.visible=Decor.glacon.visible=!r;for(const a of P){a.g.visible=a.gant.visible=!r;a.mains.forEach(m=>m.visible=false);a.cm.visible=a.bm.visible=false}for(const b of bottes)b.m.geometry=r?botteR:botteG;Traces.m.visible=!r;Glacier.voir()}
