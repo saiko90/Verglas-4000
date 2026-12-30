@@ -24,7 +24,7 @@ const limiter=b=>{b.tp.x=clamp(b.tp.x,tete.p.x+(b.k<0?-.6:-.28),tete.p.x+(b.k<0?
 const aPortee=b=>{const h=tete.p.y-.84,dx=b.p.x-tete.p.x-b.k*.085,dy=h-(b.p.y+.31),dz=tete.p.z+.04-b.p.z-.075;return Math.hypot(dx,dy,dz)<.83&&b.p.y<tete.p.y-.92};
 
 function prendrePied(b){if(b.act)return;b.act=true;b.lache=0;b.cat=null;b.tp.copy(b.p);limiter(b);b.pend=false;S.pied(b.p)}
-function poserPied(b){
+function poserPied(b){note('pied');
   b.act=false;const h=LIEU==='roche'&&sousPied(b.tp.x,b.tp.y);if(h){b.tp.y=h.y+.045;b.tp.x=lerp(b.tp.x,h.x,.4)}
   b.q=appui(b.tp.x,b.tp.y);b.man=true;b.pend=false;b.a.copy(b.p);poseP(b.tp.x,b.tp.y,b.b);b.t=0;b.gl=b.q<.38?1.4+b.q*7:1e9;b.dit=true}
 function perdrePied(b,mot){b.man=false;b.q=hard()?0:.3;b.pend=hard();b.t=1;if(mot){S.glisse(b.p);S.pied(b.p);for(const a of P){hap(a,.6,110);a.force=clamp(a.force-.07)}(LIEU==='roche'?Eclats.pierre:Eclats.glace).call(Eclats,b.p.clone().add(V(0,0,-.12)),V(0,0,1),6);etiquette(tete.p.clone().add(V(b.k*.12,-.2,-.5)),'Ton pied glisse !',hard()?'repose-le':'mauvais appui',CORAIL,1.2)}}

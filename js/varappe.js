@@ -25,6 +25,8 @@ Object.assign(S,{
   souffle(k){if(!this.x)return;const o=this.ou(null,0),t=this.x.currentTime,x=this.x;for(const[u,d,f,v]of[[0,.5,1500,.05],[.62,.75,900,.085]]){const s=x.createBufferSource(),b=x.createBiquadFilter(),g=x.createGain();s.buffer=this.nb;b.type='bandpass';b.frequency.value=f;b.Q.value=1.1;g.gain.setValueAtTime(.0001,t+u);g.gain.linearRampToValueAtTime(v*(.5+k),t+u+d*.35);g.gain.linearRampToValueAtTime(.0001,t+u+d);s.connect(b).connect(g).connect(o);s.start(t+u,Math.random());s.stop(t+u+d)}},
   eboule(p,k=1){if(!this.x)return;const o=this.ou(p),t=this.x.currentTime;this.br(o,t,.25,.9*k,420,.7,'lowpass');for(let i=0;i<9;i++){const u=t+rnd(.8*k);this.br(o,u,.05+rnd(.05),.4,700+rnd(1100),1.5);this.to(o,u,.06,.16,190+rnd(120),90)}}});
 
+/* assis, les cuisses gênent : la zone est un peu plus haute, plus en avant et plus large */
+const aLaTaille=a=>Pos.assis?a.hp.distanceTo(cote(a.k*.22,-.6,-.07).add(tete.p))<.29:a.hp.distanceTo(cote(a.k*.2,-.68,.02).add(tete.p))<.24;
 const bassin=()=>[tete.p.x,tete.p.y-.6];
 function trouver(x,y,z,r){ /* prise la plus proche, ou n'importe quel point d'une fissure */
   let b=null,bd=r;for(const h of prises){if(h.cassee)continue;const d=Math.hypot(h.x-x,h.y-y,(h.p.z-z)*(z===undefined?0:.8)||0);if(d<bd){bd=d;b=h}}
@@ -32,7 +34,7 @@ function trouver(x,y,z,r){ /* prise la plus proche, ou n'importe quel point d'un
   return b}
 function prendre(a,h,fc=1){
   a.etat='plante';a.tenu=true;a.h=h;a.fc=fc;a.c.copy(h.p);a.sol=.05;a.tp.copy(a.hp);a.tq.copy(a.hq);a.tr=.1;a.sec=0;h.usee=0;const q=a.tenue=qualite(h,...bassin(),fc);
-  Jeu.st.prises=(Jeu.st.prises||0)+1;S.prise(h.p,q);hap(a,.3+.4*q,35);Eclats.poudre(h.p,5,.04,.35,.6,.3);
+  note('prise');Jeu.st.prises=(Jeu.st.prises||0)+1;S.prise(h.p,q);hap(a,.3+.4*q,35);Eclats.poudre(h.p,5,.04,.35,.6,.3);
   etiquette(h.p.clone().addScaledVector(h.n,.1).add(V(a.k*.05,.15,0)),`${FORMES[h.ty].nom} ${Math.round(q*100)} %`,h.fragile?'elle sonne creux':h.ty==='fissure'&&fc<.5?'tourne la main, pouce en haut':q<.45?'mal placé pour cette prise':'',q>.6?EAU:q>.38?AMBRE:CORAIL,1.1);
   if(Jeu.etat!=='sol')Jeu.etat='grimpe';rebase();Jeu.lib=0;if(Jeu.st.prises===3)$('#aide').hidden=true}
 function lacherMain(a){a.h=null;libere(a)}
@@ -40,7 +42,7 @@ function casser(a){const h=a.h;h.cassee=true;if(h.m)h.m.visible=false;S.eboule(h
 
 /* ----- Avant-bras : ils brûlent sur une mauvaise prise ou sur un seul bras, et récupèrent en bas, relâchés ----- */
 function fatigue(dt,T){
-  const repos=rig.position.y<.05||Jeu.etat==='corde'||Jeu.etat==='sol'||Jeu.etat==='sommet',d=(Jeu.mode==='doux'?.75:1)*facteurPieds(),ro=LIEU==='roche';let mini=1;
+  const repos=rig.position.y<.05||Jeu.etat==='corde'||Jeu.etat==='sol'||Jeu.etat==='sommet',d=(Jeu.mode==='doux'?.75:1)*facteurPieds(),ro=LIEU==='roche';let mini=1;if(P.some(a=>a.etat==='main'&&a.sec)&&T.length)note('secoue',dt);
   if(facile()){for(const a of P){a.force=1;a.bge=0;if(ro&&a.etat==='plante'&&a.tenu)a.tenue=qualite(a.h,...bassin(),a.fc)}return}
   for(const a of P){const av=a.force,tient=a.etat==='plante'&&a.tenu;
     if(ro&&tient)a.tenue=qualite(a.h,...bassin(),a.fc);
@@ -58,7 +60,7 @@ function fatigue(dt,T){
 /* longueur de chute qu'une protection encaisse, en mètres : 5,2 m si elle est parfaite, 2,5 m si elle est douteuse.
    Une chute vaut presque deux fois la distance au-dessus d'elle : au-delà de 2,5 m, même une bonne broche s'arrache. */
 const capacite=q=>1+4.2*q;
-function protege(g,nom,a,dit){Va.coins.push(g);Va.stock--;Jeu.st.coins++;hap(a,.7,60);
+function protege(g,nom,a,dit){note('prot');Va.coins.push(g);Va.stock--;Jeu.st.coins++;hap(a,.7,60);
   etiquette(V(g.x,g.y+.17,g.p.z+.12),`${nom} ${Math.round(g.q*100)} %`,dit||`tient une chute de ${Math.floor(capacite(g.q))} m`,g.q>.65?EAU:g.q>.42?AMBRE:CORAIL,1.7)}
 function poserCoin(f,q,a){const n=normale(f.x,f.y,.1),p=V(f.x,f.y,F(f.x,f.y)).addScaledVector(n,.035),m=new T3.Mesh(coinG,coinMat);m.position.copy(p);m.rotation.set(-.5*(1-q)-.25,0,(1-q)*(h2(f.y*99|0,3)-.5)*3);sc.add(m);S.clac(p);protege({x:f.x,y:f.y,p:p.clone().add(V(0,-.17,.05)),q,m,nom:'Coinceur',fem:''},'Coinceur',a)}
 const qualiteBroche=(x,y)=>{const g=glace(x,y);return clamp((g.fin>.5?.2:lerp(1,.36,g.blanc))*(1-.4*g.casse)*(g.nom==='neige dure'?.45:1))};
@@ -90,7 +92,7 @@ function balancer(dt){const e=Jeu.el,w=5.4;if(tenus().length){Jeu.el=null;return
    Gâchette avec le piolet en main ; ou, main libre (piolet laissé planté), en serrant la poignée comme pour tout le reste. */
 const axe=V();
 function broches(a,dt){
-  const libreM=a.etat==='plante',serre=libreM&&a.b.serre&&!a.pb.serre,on=a.b.gach||!!a.br?.poing,app=a.b.gach&&!a.pb.gach||serre,ceint=Jeu.vr&&a.hp.distanceTo(cote(a.k*.2,-.68,.02).add(tete.p))<.24;
+  const libreM=a.etat==='plante',serre=libreM&&a.b.serre&&!a.pb.serre,on=a.b.gach||!!a.br?.poing,app=a.b.gach&&!a.pb.gach||serre,ceint=Jeu.vr&&aLaTaille(a);
   if(!a.br){if(!Jeu.vr||!app||!ceint)return false;if(!Va.stock){etiquette(tete.p.clone().add(V(0,-.25,-.45)),'Plus de broche','',AMBRE,1);return false}a.br={v:0,c:null,d:V(),neuf:true,poing:serre};S.clic();hap(a,.4,40);return true}
   if(!Jeu.vr)return true;const b=a.br;if(b.poing&&!a.b.serre){a.br=null;S.clic();hap(a,.2,25);return true}axe.set(0,-.12,-1).normalize().applyQuaternion(a.hq);
   if(!b.c){b.d.copy(axe);const x=a.hp.x+axe.x*.2,y=a.hp.y+axe.y*.2,z=a.hp.z+axe.z*.2;
@@ -114,7 +116,7 @@ function mainsNues(dt){
       if(joue()&&!Jeu.intro){
         if(a.etat==='plante'){if(auto?appui:!on)lacherMain(a)}
         else{
-          const ceint=a.hp.distanceTo(cote(a.k*.2,-.68,.02).add(tete.p))<.24;
+          const ceint=aLaTaille(a);
           if(a.coin){const f=fissure(a.pp.x,a.pp.y),pres=f.d<.12&&a.pp.z-F(f.x,f.y)<.17;if(pres&&!a.pr)hap(a,.25,25);a.pr=pres;
             if(auto?appui:relache){if(pres){const an=Math.acos(clamp(dgt.dot(V(0,.45,-.9).normalize()),-1,1))*DEG;poserCoin(f,lerp(1,.3,ss(22,75,an)),a);a.coin=false}else if(ceint||!auto){a.coin=false;S.clic()}}}
           else if(appui&&ceint){if(Va.stock>0){a.coin=true;S.clic();hap(a,.4,40)}else etiquette(tete.p.clone().add(V(0,-.25,-.45)),'Plus de coinceur','',AMBRE,1)}
@@ -160,5 +162,6 @@ function coincer(){if(!joue()||geste||P.some(a=>a.vise))return;const dit=(a,b)=>
   a.sec=0;a.coin=true;a.vise={f:b,t:0,q:.62+.38*Math.random()**.7,p0:a.hp.clone(),q0:a.hq.clone()}}
 
 /* ----- Passage d'un mur à l'autre ----- */
-async function changerMur(l){if(l===lieu())return;if(Jeu.glacier)Jeu.etat='sol';Jeu.glacier=l==='glacier';if(Jeu.glacier){Glacier.faire(sc);reparer();Traces.vide();LIEU='glace';viderCoins();memo.ecrire({lieu:l});appliquerMur();return}reparer();Traces.vide();viderCoins();if(l==='roche')falaise.faire(sc);LIEU=l;memo.ecrire({lieu:l});appliquerMur()}
+async function changerMur(l){if(l===lieu())return;if(Jeu.glacier&&Jeu.etat!=='menu')Jeu.etat='sol';Jeu.aventure=l==='aventure';memo.ecrire({parcours:l});reparer();Traces.vide();if(l==='roche'||Jeu.aventure)falaise.faire(sc);if(l==='glacier'||Jeu.aventure)Glacier.faire(sc);
+  Jeu.glacier=l==='glacier'||Jeu.aventure;LIEU=l==='roche'?'roche':'glace';viderCoins();if(Glacier.pret){Jeu.aventure?Glacier.o.set(0,-YM,-ZM):Glacier.o.set(0,0,0);Glacier.poser0()}appliquerMur()}
 function appliquerMur(){const r=LIEU==='roche';Va.base.set(.98,.5,F(.98,.5)+.09);Va.pied.position.set(.98,.56,F(.98,.56)+.02);mur.m.visible=!r;Vide.voir(LIEU);if(falaise.g)falaise.g.visible=r;Decor.stalac.visible=Decor.glacon.visible=!r;for(const a of P){a.g.visible=a.gant.visible=!r;a.mains.forEach(m=>m.visible=false);a.cm.visible=a.bm.visible=false}for(const b of bottes)b.m.geometry=r?botteR:botteG;Traces.m.visible=!r;Glacier.voir()}
