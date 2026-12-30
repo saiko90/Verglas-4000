@@ -1,0 +1,165 @@
+/* ===================== La grimpe =====================
+   « rig » est le corps : il porte la tête et les mains. Un piolet planté ne bouge plus ; c'est la main qui tire le corps. */
+const reg=memo.lire();
+const Jeu={etat:'menu',vr:false,mode:MODES[reg.mode]?reg.mode:'doux',tilt:reg.tilt??8,rafale:0,vy:0,lib:0,ips:0,pause:false,st:{},
+  neuf(){this.st={t0:now,t:0,coups:0,ok:0,best:0,chutes:0,glacon:false,coulee:false,haut:0}}};
+Jeu.neuf();
+const cv=$('#c'),R=new T3.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'}),sc=new T3.Scene(),rig=new T3.Group(),cam=new T3.PerspectiveCamera(70,1,.04,2600);
+R.outputColorSpace=T3.SRGBColorSpace;rig.add(cam);sc.add(rig);U.uN.value=texBruit();
+mur.faire(sc);Decor.faire(sc);Eclats.faire(sc);Traces.faire(sc);
+const tete={l:V(0,1.62,0),q:Q(),p:V(),f:V(0,0,-1)};
+
+/* ----- Panneaux ----- */
+function panneau(w,h,pw,ph,par=sc,dessus=false){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),t=new T3.CanvasTexture(c);t.colorSpace=T3.SRGBColorSpace;t.anisotropy=4;
+  const m=new T3.Mesh(new T3.PlaneGeometry(pw,ph),new T3.MeshBasicMaterial({map:t,transparent:true,depthTest:!dessus,depthWrite:false}));m.renderOrder=dessus?40:12;par.add(m);return{m,g,w,h,t:0,d(f){g.clearRect(0,0,w,h);f(g,w,h);t.needsUpdate=true}}}
+const FN='"Saira Condensed",sans-serif',ENCRE='#0c1c27',CLAIR='#eef7fb',EAU='#7fe3e6',AMBRE='#ffb54d',CORAIL='#ff7557';
+const tx=(g,t,x,y,s,c=CLAIR,w=700,al='left',mw)=>{g.font=`${w} ${s}px ${FN}`;g.textAlign=al;g.textBaseline='middle';g.fillStyle=c;g.fillText(t,x,y,mw)};
+const fond=(g,w,h,c='rgba(12,28,39,.88)',r=26)=>{g.fillStyle=c;g.beginPath();g.roundRect(2,2,w-4,h-4,r);g.fill()};
+const etiq=[...Array(4)].map(()=>{const p=panneau(560,190,.3,.102,sc,true);p.m.visible=false;return p});let ie=0;
+function etiquette(p,gros,petit,coul,k=1.7){const e=etiq[ie++%4];e.d((g,w,h)=>{fond(g,w,h);g.fillStyle=coul;g.beginPath();g.roundRect(2,2,16,h-4,[26,0,0,26]);g.fill();tx(g,gros,42,68,82,coul,800,'left',w-60);tx(g,petit,42,144,42,CLAIR,500,'left',w-60)});e.m.position.copy(p);e.m.scale.setScalar(clamp(p.distanceTo(tete.p)/.62,.85,2.1));e.t=k;e.m.visible=true;Jeu.der={gros,petit,coul,t:now}}
+const consigne=panneau(1000,860,1.12,.963),montre=panneau(300,200,.084,.056),bilan=panneau(1000,700,1.25,.875);
+function poseConsigne(){const m=consigne.m,f=Jeu.intro;m.material.depthTest=!f;m.renderOrder=f?39:12;m.scale.setScalar(f?.58:1);if(f){m.position.set(tete.p.x,tete.p.y-.04,tete.p.z-.6);m.rotation.set(0,0,0)}else{m.position.set(-1.22,1.5,1.05);m.rotation.set(0,1.2,0)}dessineConsigne()}
+bilan.m.visible=false;
+function dessineConsigne(){const M=MODES[Jeu.mode];consigne.d((g,w,h)=>{fond(g,w,h,'rgba(12,28,39,.94)',34);g.fillStyle=EAU;g.fillRect(60,146,w-120,4);tx(g,'VERGLAS 4000',60,88,92,CLAIR,900);tx(g,'Mur d\u2019essai, 10 m',w-60,96,46,EAU,500,'right');
+  const L=[['Frappe','du poignet, sec, la lame bien droite.'],['Vise','le bleu foncé et les creux. Les bosses cassent.'],['Tire','la main vers le bas pour monter.'],['Gâchette','maintenue : le piolet se dégage.'],...(M.auto?[]:[['Poignée','serrée : tu tiens le piolet.']])];
+  L.forEach(([a,b],i)=>{const y=196+i*(M.auto?80:68);tx(g,a,60,y,56,AMBRE,800);tx(g,b,60+Math.max(230,0),y,50,CLAIR,500,'left',w-340)});
+  if(Jeu.intro){g.fillStyle=AMBRE;g.beginPath();g.roundRect(40,h-312,w-80,84,18);g.fill();tx(g,'Gâchette pour commencer',w/2,h-268,56,ENCRE,800,'center')}
+  g.fillStyle='rgba(127,227,230,.14)';g.beginPath();g.roundRect(40,h-212,w-80,176,22);g.fill();
+  tx(g,M.nom,72,h-164,56,EAU,800);tx(g,'B ou Y pour changer',w-72,h-164,42,CLAIR,500,'right');tx(g,`Piolets inclinés de ${Math.round(Jeu.tilt)}°`,72,h-84,48,CLAIR,700);tx(g,'stick droit, haut ou bas',w-72,h-84,42,CLAIR,500,'right')})}
+const chrono=s=>s<60?`${Math.floor(s)} s`:`${Math.floor(s/60)} min ${String(Math.floor(s%60)).padStart(2,'0')}`;
+
+/* ----- Piolets, gants, bottes, corde, assureur ----- */
+const TEINTES=[0xe8641e,0x18a0a8],gMat=matDecor({brille:true}),brasG=geoManche();
+const P=[0,1].map(i=>{const g=new T3.Mesh(geoPiolet(TEINTES[i]),gMat),gant=new T3.Mesh(geoGant(TEINTES[i]),matDecor());gant.scale.x=i?1:-1;g.frustumCulled=gant.frustumCulled=false;sc.add(g,gant);
+  const bras=new T3.Mesh(brasG,matDecor());bras.frustumCulled=false;sc.add(bras);
+  return{i,k:i?1:-1,g,gant,bras,etat:'main',tenu:false,tenue:0,p:V(),q:Q(),hp:V(0,1,.5),hq:Q(),hl:V(),ref:V(),r0:V(),tl:[],arme:true,sol:0,dg:0,tr:0,tp:V(),tq:Q(),cr:0,src:null,b:{},pb:{},vise:null,c:V()}});
+montre.m.rotation.x=-Math.PI/2;montre.m.position.set(0,.0605,.118);P[0].bras.add(montre.m);
+const botteG=geoBotte(),bottes=[0,1].map(i=>{const m=new T3.Mesh(botteG,matDecor());m.frustumCulled=false;sc.add(m);return{m,k:i?1:-1,p:V((i?1:-1)*.14,0,.5),a:V(),b:V(),t:1,mur:false}});
+const relais=V(.8,HAUT+.12,0);relais.z=F(relais.x,relais.y)+.05;
+const cordeG=new T3.CylinderGeometry(.0052,.0052,1,6,1,true);cordeG.translate(0,.5,0);const cordeM=()=>{const m=new T3.Mesh(fusion([[cordeG,0xf0452e]]),matDecor());m.frustumCulled=false;sc.add(m);return m},corde=cordeM(),corde2=cordeM();
+const tendre=(m,a,b)=>{const d=b.clone().sub(a),l=d.length();m.position.copy(a);m.quaternion.setFromUnitVectors(V(0,1,0),d.divideScalar(l));m.scale.set(1,l,1)};
+{const s=new T3.SphereGeometry(1,12,9),c=(a,b,r,h,k,p,o)=>[new T3.CylinderGeometry(a,b,h,9),k,M4(p,o)],L=[[s,0x1d6f86,M4([0,1.16,0],[0,0,0],[.21,.31,.15])],[s,0xe9b48e,M4([0,1.6,.0],[-.5,0,0],[.095,.12,.105])],[s,0xf2f5f7,M4([0,1.655,.015],[-.5,0,0],[.125,.105,.14])],
+  c(.085,.07,0,.8,0x26343f,[-.1,.46,0],[0,0,-.06]),c(.085,.07,0,.8,0x26343f,[.1,.46,0],[0,0,.06]),c(.055,.05,0,.44,0x1d6f86,[-.21,1.12,-.13],[1.0,0,.2]),c(.055,.05,0,.44,0x1d6f86,[.21,1.12,-.13],[1.0,0,-.2]),[s,0x11161a,M4([-.12,.98,-.33],[0,0,0],.052)],[s,0x11161a,M4([.12,.98,-.33],[0,0,0],.052)],[new T3.BoxGeometry(.13,.1,.28),0xd4581c,M4([-.12,.05,-.05])],[new T3.BoxGeometry(.13,.1,.28),0xd4581c,M4([.12,.05,-.05])],[new T3.BoxGeometry(.3,.42,.18),0xe8641e,M4([0,1.17,.2])]];
+ const m=new T3.Mesh(fusion(L),matDecor());m.position.set(1.75,0,1.95);m.rotation.y=.42;m.position.y=terrain(1.75,1.95)-.02;sc.add(m);tendre(corde2,m.position.clone().add(V(-.12,.98,-.3)),relais)}
+
+/* ----- Voile : fondu blanc et rétrécissement du champ pendant une chute (contre la nausée) ----- */
+const voile=new T3.Mesh(new T3.SphereGeometry(.3,24,16),new T3.ShaderMaterial({side:T3.BackSide,transparent:true,depthTest:false,depthWrite:false,uniforms:{uA:{value:0},uV:{value:0}},vertexShader:`varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`uniform float uA,uV;varying vec3 vP;void main(){float c=-normalize(vP).z;float v=uV*smoothstep(mix(.2,.93,uV),mix(-.1,.72,uV),c);gl_FragColor=vec4(mix(vec3(.01,.03,.05),vec3(.93,.96,1.),step(.001,uA)*uA/max(uA+v,.001)),max(uA,v));}`}));voile.renderOrder=100;voile.frustumCulled=false;voile.visible=false;cam.add(voile);
+const uA=voile.material.uniforms.uA,uV=voile.material.uniforms.uV;let vv=0;
+
+const hap=(a,f,ms)=>{try{const h=a.src?.gamepad?.hapticActuators?.[0];h?.pulse?.(clamp(f),ms)}catch(e){}};
+const M=()=>MODES[Jeu.mode],tenus=()=>P.filter(a=>a.etat==='plante'&&a.tenu),auSol=()=>rig.position.y<=.002;
+const joue=()=>['sol','grimpe','corde'].includes(Jeu.etat);
+function rebase(){for(const a of P){a.r0.copy(rig.position);a.ref.copy(a.hl)}}
+
+/* ----- Un coup arrive sur la glace ----- */
+function impact(a,c,n,v,lat,att){
+  const r=frappe({x:c.x,y:c.y,v,lat,att,mode:Jeu.mode}),pt=c.clone(),st=Jeu.st,eq=c.clone().addScaledVector(n,.1).add(V(0,.1,0));a.arme=false;st.coups++;
+  const petit=`${r.g.nom} · ${fr(v)} m/s · ${Math.round(lat)}°`;Jeu.res={...r,t:now};
+  if(r.type==='tient'){
+    st.ok++;st.best=Math.max(st.best,r.tenue);const d=.016+.034*r.tenue;a.etat='plante';a.tenu=Jeu.vr?(M().auto||!!a.b.serre):true;a.grace=.5;a.tenue=r.tenue;a.coince=r.coince;a.dg=0;a.sol=.11;a.c.copy(c);
+    a.q.copy(a.hq);a.p.copy(c).addScaledVector(LAME.clone().applyQuaternion(a.q),d).sub(POINTE.clone().applyQuaternion(a.q));a.s0=V(0,1,0).applyQuaternion(a.hq);
+    S.tchok(pt,r.tenue);hap(a,.55+.45*r.tenue,45+45*r.tenue);Eclats.glace(pt,n,5+Math.round(7*(1-r.tenue)));Eclats.poudre(pt,5,.02,.5,.5,.45);Traces.une(pt,n,.085);trous.push({x:c.x,y:c.y});
+    etiquette(eq,`${r.msg} ${Math.round(r.tenue*100)} %`,petit,r.tenue>.56?EAU:r.tenue>.36?AMBRE:CORAIL);
+    if(Jeu.etat!=='sol')Jeu.etat='grimpe';rebase();Jeu.lib=0;if(st.ok===2)$('#aide').hidden=true;
+  }else{
+    if(r.type==='casse'){const rr=rnd(.12,.19);cratere(c.x,c.y,rr,.035+.02*Math.random());S.casse(pt);hap(a,1,170);Eclats.plaque(pt,n,rr);Eclats.poudre(pt,16,.09,.8,.9,.6);
+      for(const b of P)if(b!==a&&b.etat==='plante'&&Math.hypot(b.c.x-c.x,b.c.y-c.y)<rr*.9)arrache(b)}
+    else if(r.type==='roche'){S.ting(pt,true);hap(a,1,60);Eclats.feu(pt,n);Eclats.glace(pt,n,7);Traces.une(pt,n,.06)}
+    else if(r.type==='glisse'){S.glisse(pt);hap(a,.5,90);Eclats.glace(pt,n,5,.7);Traces.une(pt,n,.045)}
+    else{S.ting(pt);hap(a,.35,30);Eclats.glace(pt,n,2,.6)}
+    etiquette(eq,r.msg,petit,r.type==='mou'?AMBRE:CORAIL)}
+  return r}
+function libere(a){a.etat='main';a.tenu=false;a.dg=0;a.tr=.16;a.tp.copy(a.p);a.tq.copy(a.q);a.arme=false;a.tl.length=0;rebase()}
+function degager(a){S.degage(a.c);hap(a,.4,40);Eclats.glace(a.c,V(0,0,1),4,.8);libere(a)}
+function arrache(a){S.casse(a.c,.45);hap(a,1,140);Eclats.glace(a.c,V(0,0,1),10);etiquette(a.c.clone().add(V(0,.1,.12)),'Ça lâche !','ce piolet tenait mal',CORAIL);libere(a)}
+
+/* ----- Le corps ----- */
+function chuter(){if(Jeu.etat==='chute')return;for(const a of P)if(a.etat==='plante')libere(a);Jeu.etat='chute';Jeu.vy=0;Jeu.yc=rig.position.y<1.1?0:rig.position.y-M().chute;if(Jeu.yc>0){Jeu.st.chutes++;S.chute()}}
+function corps(dt){
+  const p=rig.position;
+  if(Jeu.etat==='chute'){Jeu.vy+=9.8*dt;p.y-=Jeu.vy*dt;p.z+=dt*.25;if(p.y<=Jeu.yc){p.y=Jeu.yc;if(p.y>0){Jeu.etat='corde';S.corde();for(const a of P)hap(a,1,220);etiquette(tete.p.clone().add(V(0,-.05,-.45)),'La corde te tient','replante un piolet',AMBRE,2.4)}else{Jeu.etat='sol';S.neige(p)}rebase()}return}
+  const T=tenus();
+  if(Jeu.vr&&T.length){
+    const c=V(0,-99,0),o=V(),g=M().gain;for(const a of T){if(a.sol>0){a.sol-=dt;a.r0.copy(p);a.ref.copy(a.hl);if(a.sol<=0)rebase()}o.copy(a.hl).sub(a.ref).applyQuaternion(rig.quaternion);c.x+=(a.r0.x-o.x)/T.length;c.z+=(a.r0.z-o.z*.5)/T.length;c.y=Math.max(c.y,a.r0.y-o.y*g)}                 /* c'est la main qui tire le plus qui hisse */
+    if(c.y<0){const e=-c.y;c.y=0;for(const a of T)a.r0.y+=e}p.copy(c);
+    if(p.y>.03&&Jeu.etat==='sol'){Jeu.etat='grimpe';if(!Jeu.st.t)Jeu.st.t0=now}
+  }
+  if(!T.length&&p.y>.002&&Jeu.etat==='grimpe'){Jeu.lib+=dt;if(Jeu.lib>.35)chuter()}else Jeu.lib=0;
+  if(Jeu.etat==='grimpe'&&p.y<=.002)Jeu.etat='sol';
+  /* distance au mur : jamais la tête dans la glace, et assez de place pour frapper */
+  if(Jeu.vr&&Jeu.etat!=='sommet'){tete.p.copy(tete.l).applyQuaternion(rig.quaternion).add(p);const e=tete.p.z-F(tete.p.x,tete.p.y);let d=0;if(e<.3)d=(.3-e)*Math.min(1,dt*14);else if(p.y>.05){if(e<.46)d=Math.min(.46-e,dt*.22);else if(e>.68)d=Math.max(.68-e,-dt*.3)}
+    if(d){p.z+=d;for(const a of P)a.r0.z+=d}const dx=clamp(tete.p.x,-1.9,1.9)-tete.p.x;if(dx){p.x+=dx;for(const a of P)a.r0.x+=dx}}
+  /* tenue : un mauvais coup glisse sous la charge */
+  if(p.y>.05)for(const a of T){const ch=T.length>1?.45:1;if(a.tenue<.56){a.tenue-=dt*ch*(.6-a.tenue)*.3;a.cr-=dt*ch;if(a.cr<0){a.cr=.35+a.tenue*1.9*Math.random()+.1;S.craque(a.c,clamp(.75-a.tenue));hap(a,.55-a.tenue*.5,70);Eclats.glace(a.c,V(0,0,1),2,.6);a.p.y-=.004}}
+    if(Jeu.vr&&Jeu.mode==='amples'&&a.s0){const s=V(0,1,0).applyQuaternion(a.hq),lv=Math.acos(clamp(s.dot(a.s0),-1,1))*DEG;if(lv>58){a.tenue-=dt*.45;a.lv=(a.lv||0)-dt;if(a.lv<0){a.lv=1;S.craque(a.c,.7);hap(a,.6,80);etiquette(a.c.clone().add(V(0,.1,.12)),'Tu fais levier','garde le manche contre la glace',AMBRE,1.1)}}}
+    if(a.tenue<.14)arrache(a)}
+}
+
+/* ----- Mains du casque ----- */
+const mapQ=Q(),tmpQ=Q(),t0=V(),t1=V(),tv=V();
+function mains(dt){
+  mapQ.setFromAxisAngle(V(1,0,0),-Math.PI/2-Jeu.tilt/DEG);
+  for(const a of P){
+    a.pb=a.b;const gp=a.src?.gamepad,B=gp?.buttons||[],X=gp?.axes||[];a.b={gach:(B[0]?.value||0)>.5,serre:(B[1]?.value||0)>.4,haut:!!B[5]?.pressed,sx:X[2]||0,sy:X[3]||0};
+    a.hl.copy(a.grip.position);a.hq.copy(rig.quaternion).multiply(a.grip.quaternion).multiply(mapQ);
+    tv.copy(POINTE).applyQuaternion(tmpQ.copy(a.grip.quaternion).multiply(mapQ)).add(a.hl);a.tl.push({p:tv.clone(),t:Jeu.tx});if(a.tl.length>7)a.tl.shift();
+    if(a.b.haut&&!a.pb.haut&&auSol()){Jeu.mode=Jeu.mode==='doux'?'amples':'doux';memo.ecrire({mode:Jeu.mode});dessineConsigne();S.clic();hap(a,.4,40)}
+    if(Jeu.intro&&a.b.gach&&!a.pb.gach){Jeu.intro=false;poseConsigne();S.clic();hap(a,.4,40);Jeu.st.t0=now}
+    if(auSol()&&Jeu.etat==='sol'){if(a.i&&Math.abs(a.b.sy)>.35){Jeu.tilt=clamp(Jeu.tilt-a.b.sy*dt*30,-40,50);if((Jeu.dt0=(Jeu.dt0||0)-dt)<0){Jeu.dt0=.12;dessineConsigne();memo.ecrire({tilt:Jeu.tilt})}}
+      if(!a.i&&!tenus().length&&(Math.abs(a.b.sy)>.3||Math.abs(a.b.sx)>.3)){rig.position.z=clamp(rig.position.z+a.b.sy*dt*.9,-1,3);rig.position.x=clamp(rig.position.x+a.b.sx*dt*.9,-2.5,2.5)}}
+  }}
+function piolets(dt){
+  for(const a of P){
+    if(Jeu.vr)a.hp.copy(a.hl).applyQuaternion(rig.quaternion).add(rig.position);
+    if(a.etat==='plante'&&Jeu.vr){
+      if(!M().auto){if(a.tenu&&!a.b.serre){a.grace-=dt;if(a.grace<=0||a.pris){a.tenu=false;a.pris=false;rebase()}}else if(a.tenu)a.pris=true;else if(a.b.serre&&!a.pb.serre&&a.hp.distanceTo(a.p)<.2){a.tenu=true;a.pris=true;rebase();hap(a,.3,30);S.clic()}else if(!a.tenu&&a.grace>0&&(a.grace-=dt)>0&&a.b.serre){a.tenu=a.pris=true;rebase()}}
+      if(a.b.gach&&(a.tenu||a.hp.distanceTo(a.p)<.25)){a.dg+=dt;if(Math.random()<dt*22)hap(a,.25,18);if(a.dg>.09+.16*a.tenue*a.tenue+(a.coince?.55:0)){degager(a);a.pris=false}}else a.dg=0}
+    if(a.etat==='main'){
+      a.p.copy(a.hp);a.q.copy(a.hq);
+      if(Jeu.vr&&Jeu.etat!=='sommet'){t1.copy(POINTE).applyQuaternion(a.q).add(a.p);const s1=t1.z-F(t1.x,t1.y),dans=Math.abs(t1.x)<2.9&&t1.y>-.05&&t1.y<HAUT+1.5;
+        if(s1>.022)a.arme=true;
+        if(dans&&s1<=0){const L=a.tl,n=L.length;
+          if(a.arme&&joue()&&!Jeu.intro&&n>3){
+            t0.copy(L[n-2].p).applyQuaternion(rig.quaternion).add(rig.position);let lo=0,hi=1;for(let i=0;i<9;i++){const m=(lo+hi)/2;tv.lerpVectors(t0,t1,m);tv.z>F(tv.x,tv.y)?lo=m:hi=m}const c=t0.clone().lerp(t1,hi);
+            let best=V();for(let k=n-1;k>=Math.max(2,n-4);k--){const d=(L[k].t-L[k-2].t)/1000;if(d>.002){const w=L[k].p.clone().sub(L[k-2].p).divideScalar(d);if(w.lengthSq()>best.lengthSq())best=w}}best.applyQuaternion(rig.quaternion);
+            const ld=LAME.clone().applyQuaternion(a.q),v=Math.max(0,best.dot(ld))*.72+best.length()*.28;
+            if(v>M().vmin*.45){const nn=normaleCoup(c.x,c.y),g=angles(ld,V(0,1,0).applyQuaternion(a.q),best,nn);impact(a,c,nn,v,g.lat,g.att)}else{a.arme=false;hap(a,.15,14)}}
+          if(a.etat==='main')a.p.z+=.003-s1}}
+      if(a.tr>0){a.tr-=dt;const k=doux(clamp(1-a.tr/.16));a.p.lerpVectors(a.tp,a.p.clone(),k);a.q.copy(a.tq.clone().slerp(a.q.clone(),k))}}
+    a.g.position.copy(a.p);a.g.quaternion.copy(a.q);const lache=a.etat==='plante'&&!a.tenu;a.gant.position.copy(lache?a.hp:a.p);a.gant.quaternion.copy(lache?a.hq:a.q);
+    /* coude estimé entre la main et l'épaule, un peu plus bas */
+    const po=t0.set(.008*a.k,-.006,.09).applyQuaternion(a.gant.quaternion).add(a.gant.position),ep=t1.set(a.k*.2,-.3,.03).applyQuaternion(rig.quaternion).add(tete.p);ep.lerp(po,.45);ep.y-=.17;ep.x+=a.k*.07;a.bras.position.copy(po);a.bras.lookAt(ep)}
+}
+/* ----- Pieds : ils suivent tout seuls, un crampon après l'autre ----- */
+function pieds(dt){
+  const y=rig.position.y,enl=Jeu.etat==='chute'||Jeu.etat==='corde'&&false,sm=Jeu.etat==='sommet';
+  for(const b of bottes){const q=V();
+    if(sm)q.set(tete.p.x-b.k*.13,rig.position.y+.03,tete.p.z-.02);else{const x=clamp(tete.p.x+b.k*.15,-2.6,2.6);q.set(x,y+.03+(b.k>0?.05:0)*(y>.1),y<.08?tete.p.z-.05:F(x,y+.1)+.158)}
+    b.r=sm?Math.PI:0;
+    if(enl||sm||y<.08){b.p.lerp(q,1-Math.exp(-(enl?14:10)*dt));b.t=1}
+    else if(b.t>=1){const o=bottes[b.k>0?0:1];if((Math.abs(q.y-b.p.y)>.24||Math.abs(q.x-b.p.x)>.24)&&o.t>=1){b.a.copy(b.p);b.b.copy(q);b.t=0}}
+    if(b.t<1){b.t=Math.min(1,b.t+dt/.2);const k=doux(b.t);b.p.lerpVectors(b.a,b.b,k);b.p.z+=Math.sin(k*Math.PI)*.12;if(b.t>=1){S.crampon(b.p);Eclats.glace(b.p.clone().add(V(0,.02,-.15)),V(0,0,1),2,.6)}}
+    b.m.position.copy(b.p);b.m.rotation.set(y<.08||sm?0:-.12,b.r+(b.k*-.09),0)}
+}
+
+/* ----- Événements de la montée ----- */
+async function tombeGlacon(){Jeu.st.glacon=true;const G=Decor.glacon,p=G.position;S.craque(p,1);for(const a of P)hap(a,.3,120);await wait(.75);S.casse(p,.7);Eclats.plaque(p.clone(),V(0,0,1),.16);let v=.6,sp=0;await tween(1.55,k=>{},x=>x,G.chute=true);G.chute=false;G.visible=false}
+function majGlacon(dt){const G=Decor.glacon;if(!G.chute)return;G.v=(G.v||.5)+9.2*dt;G.position.y-=G.v*dt;G.position.z=G.home.z+.35;G.rotation.x+=dt*.9;if(G.position.y<.4){G.chute=false;G.visible=false;const p=V(G.home.x,.1,G.home.z+.5);S.casse(p,1);Eclats.plaque(p,V(0,.4,1),.2);Eclats.poudre(p,30,.3,1.2,1.4,.6)}}
+async function coulee(){Jeu.st.coulee=true;S.coulee();const t0=now;await tween(4.6,k=>{Jeu.rafale=Math.sin(Math.min(1,k*1.15)*Math.PI)});Jeu.rafale=0}
+function majCoulee(dt){if(Jeu.rafale<.05)return;const n=Math.ceil(Jeu.rafale*150*dt);for(let i=0;i<n;i++)Eclats.pt1(V(tete.p.x+rnd(-1.1,1.1),tete.p.y+rnd(.6,1.6),F(clamp(tete.p.x,-2,2),tete.p.y)+rnd(.02,.3)),V(rnd(-.4,.4),rnd(-4,-1.5),rnd(.1,.9)),rnd(.5,.9),rnd(.02,.075),[.86,.92,1],.55*Jeu.rafale,3);if(Math.random()<dt*9)for(const a of P)hap(a,.18*Jeu.rafale,40)}
+
+/* ----- Sommet et départ ----- */
+const fondu=(a,d=.45)=>{const u=uA.value;return tween(d,k=>{uA.value=lerp(u,a,k)})};
+function placer(x,y,z,versVallee){ /* pose la tête en (x, ·, z), tournée vers le mur ou vers la vallée */
+  const e=new T3.Euler().setFromQuaternion(tete.q,'YXZ');rig.rotation.set(0,(versVallee?Math.PI:0)-(Jeu.vr?e.y:0),0);rig.updateMatrixWorld();const o=tete.l.clone().applyQuaternion(rig.quaternion);rig.position.set(x-o.x,y,z-o.z);rebase();for(const a of P)a.tl.length=0}
+async function arrivee(){
+  $('#aide').hidden=true;  Jeu.etat='sommet';Jeu.st.t=now-Jeu.st.t0;const s=Jeu.st,rec=memo.lire(),k=Jeu.mode+'T',old=rec[k];const neuf=!old||s.t<old;if(neuf)memo.ecrire({[k]:s.t});S.neige(tete.p);
+  await fondu(1,.5);for(const a of P){a.etat='main';a.tenu=false;a.tr=0}placer(0,HAUT+.66,-1.75,true);for(const b of bottes)b.p.set(0,HAUT+.66,-1.75);
+  bilan.d((g,w,h)=>{fond(g,w,h,'rgba(12,28,39,.9)',34);tx(g,'EN HAUT !',60,100,120,CLAIR,900);g.fillStyle=EAU;g.fillRect(60,176,w-120,4);
+    [['10 m en',chrono(s.t)+(neuf&&old?'  (record)':'')],['Coups',`${s.coups}, dont ${s.ok} accrochés`],['Meilleur coup',`${Math.round(s.best*100)} %`],['Chutes',String(s.chutes)]].forEach(([a,b],i)=>{tx(g,a,60,244+i*84,54,AMBRE,700);tx(g,b,400,244+i*84,58,CLAIR,700,'left',w-440)});
+    tx(g,Jeu.vr?'Gâchette pour recommencer':'Clique pour recommencer',60,h-66,50,EAU,500)});
+  bilan.m.position.set(.92,HAUT+1.98,-.55);bilan.m.lookAt(0,HAUT+2.2,-1.75);bilan.m.visible=true;hudFin?.();
+  await wait(.3);S.cor();await fondu(0,1.4);await wait(.5);Jeu.fin=true}
+async function recommencer(){Jeu.fin=false;await fondu(1,.4);depart();await fondu(0,.6)}
+function depart(){bilan.m.visible=false;reparer();Traces.vide();Jeu.neuf();Jeu.rafale=0;const G=Decor.glacon;G.visible=true;G.chute=false;G.v=0;G.rotation.set(0,0,0);G.position.copy(G.home);for(const a of P){a.etat='main';a.tenu=false;a.tr=0;a.vise=null}Jeu.etat='sol';placer(0,0,F(0,1.6)+(Jeu.vr?.62:.86),false);for(const b of bottes){b.p.set(b.k*.14,0,1);b.t=1}poseConsigne()}
