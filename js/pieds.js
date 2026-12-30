@@ -31,7 +31,8 @@ function perdrePied(b,mot){b.man=false;b.q=hard()?0:.3;b.pend=hard();b.t=1;if(mo
 
 function pieds(dt){
   const y=rig.position.y,sm=Jeu.etat==='sommet',vol=Jeu.etat==='chute'||Jeu.etat==='crev',f=solSous(tete.p.x,y),bx=bordX()+.7,sol=y<f+.08&&Jeu.etat!=='corde',bas=Jeu.vr?tete.f.y<-.56:Jeu.bas||tete.f.y<-.6;
-  Jeu.regarde=!facile()&&joue()&&Jeu.etat!=='corde'&&!Jeu.intro&&bas;const q=V();
+  /* debout sur du plat, baisser la tête sert à ramasser ou à regarder le vide : les pieds ne se choisissent qu'accroché au mur */
+  Jeu.regarde=!facile()&&joue()&&Jeu.etat!=='corde'&&!Jeu.intro&&bas&&!sol;const q=V();
   for(const b of bottes){
     const a=P[b.k>0?1:0];
     /* joystick : il bouge le pied, on le lâche pour le poser */
