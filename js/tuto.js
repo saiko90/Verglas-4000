@@ -68,7 +68,7 @@ const ETAPES={
     {t:'Prends une broche',s:poing()?'Ta main libre à ta taille, serre la poignée et garde-la serrée.':'Décoince un piolet, mets cette main à ta taille et appuie sur la gâchette.',b:poing()?'grip':'gach',k:e=>e.prot||P.some(a=>a.br)?1:0},
     {t:'Visse-la dans la glace',s:poing()?'Appuie la pointe contre la glace, garde serré jusqu\u2019au clac.':'Appuie la pointe contre la glace, gâchette tenue jusqu\u2019au clac.',b:poing()?'grip':'gach',k:e=>e.prot||Math.max(0,...P.map(a=>a.br?.v*.95||0))},
     {t:'Reprends ton piolet',s:'Remets ta main sur le manche et serre la poignée.',b:'grip',si:poing,k:()=>P.some(a=>a.etat==='plante'&&!a.tenu)?0:1},
-    {t:'Place un pied',s:'Baisse la tête vers tes pieds, pousse un joystick, puis lâche-le pour poser.',b:'stick2',si:()=>!facile(),k:e=>e.pied,su:'pied'},
+    {t:'Place un pied',s:'Accroché au mur, baisse la tête vers tes pieds, pousse un joystick, puis lâche-le.',b:'stick2',si:()=>!facile(),k:e=>e.pied,su:'pied'},
     {t:'Jusqu\u2019en haut !',s:'Une broche tous les deux mètres : c\u2019est elle qui arrête ta chute.',info:5}]
   :[{t:'La cascade de glace',s:'Dix mètres à grimper avec tes deux piolets.',info:3},
     {t:'Plante un piolet',s:'Appuie sur la glace au-dessus de toi, puis glisse vers le bas, sec et bien droit.',k:e=>e.plante},
@@ -113,7 +113,7 @@ const ETAPES={
     {t:'Repose un bras',s:'Lâche une main et secoue-la : sa force revient. Touche ta montre pour voir la force de tes bras.',k:e=>e.secoue/.7},
     {t:'Prends un coinceur',s:poing()?'Ta main libre à ta taille, serre la poignée et garde-la serrée.':'Ta main libre à ta taille, appuie sur la poignée.',b:'grip',k:e=>e.prot||P.some(a=>a.coin)?1:0},
     {t:'Coince-le dans une fissure',s:poing()?'Approche-le d\u2019une fente noire, pouce en haut, puis relâche.':'Approche-le d\u2019une fente noire, pouce en haut, puis appuie.',b:'grip',k:e=>e.prot},
-    {t:'Place un pied',s:'Baisse la tête vers tes pieds, pousse un joystick, puis lâche-le pour poser.',b:'stick2',si:()=>!facile(),k:e=>e.pied,su:'pied'},
+    {t:'Place un pied',s:'Accroché au mur, baisse la tête vers tes pieds, pousse un joystick, puis lâche-le.',b:'stick2',si:()=>!facile(),k:e=>e.pied,su:'pied'},
     {t:'Vise une vire',s:'Un balcon de pierre, avec un relais où te reposer. Un coinceur tous les deux mètres. Les prises sombres cassent.',info:6}]
   :[{t:'La grande falaise',s:'Vingt-quatre mètres à mains nues. Plusieurs voies, et certaines ne mènent nulle part.',info:4},
     {t:'Choisis ton départ',s:`${'ontouchstart'in window?'Touche':'Clique'} près du bord de l\u2019écran pour longer le mur. Le topo est dans ton sac${'ontouchstart'in window?'':', touche B'}.`,k:e=>Math.max(e.pas/.8,e.topo,e.prise),su:'pas'},
