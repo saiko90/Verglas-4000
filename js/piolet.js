@@ -72,7 +72,7 @@ const Eclats={L:[],
     let n=0;const w=(x,y,z,c,al,s)=>{this.pp.setXYZ(n,x,y,z);this.pa.setXYZW(n++,c[0],c[1],c[2],Math.round(clamp(al)*20)+clamp((s-.004)/.1,0,.98))};
     for(let i=this.P.length-1;i>=0;i--){const e=this.P[i];e.t-=dt;if(e.t<0){this.P.splice(i,1);continue}e.v.y-=e.g*dt;e.v.multiplyScalar(1-dt*(e.g>2?.5:2));e.p.addScaledVector(e.v,dt);w(e.p.x,e.p.y,e.p.z,e.c,e.a*Math.min(1,e.t/e.T*1.6),e.s)}
     /* flocons autour de la tête */
-    const wrap=(a,l)=>((a%l)+l)%l-l/2,raf=Jeu.rafale+Meteo.raf*.7,dd=Jeu.etat==='tente'?0:1;for(const f of this.neige){f.o.x+=dt*(.35+.3*Math.sin(now*.6+f.s*9)+raf*2.2)*f.s;f.o.y-=dt*(.32+raf*2.4)*(.5+f.s);const x=tete.x+wrap(f.o.x-tete.x,8),y=tete.y+wrap(f.o.y-tete.y,6),z=tete.z+wrap(f.o.z-tete.z,8);const d=Math.hypot(x-tete.x,y-tete.y,z-tete.z);w(x,y,z,[.9,.95,1],ss(.35,.9,d)*ss(4,2.4,d)*.75*dd,.004+.007*f.s)}
+    const wrap=(a,l)=>((a%l)+l)%l-l/2,raf=Jeu.rafale+Meteo.raf*.7,dd=clos()?0:1;for(const f of this.neige){f.o.x+=dt*(.35+.3*Math.sin(now*.6+f.s*9)+raf*2.2)*f.s;f.o.y-=dt*(.32+raf*2.4)*(.5+f.s);const x=tete.x+wrap(f.o.x-tete.x,8),y=tete.y+wrap(f.o.y-tete.y,6),z=tete.z+wrap(f.o.z-tete.z,8);const d=Math.hypot(x-tete.x,y-tete.y,z-tete.z);w(x,y,z,[.9,.95,1],ss(.35,.9,d)*ss(4,2.4,d)*.75*dd,.004+.007*f.s)}
     this.pt.geometry.setDrawRange(0,n);this.pp.needsUpdate=this.pa.needsUpdate=true}};
 
 /* ----- Traces des coups dans la glace ----- */

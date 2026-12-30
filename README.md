@@ -1,15 +1,15 @@
 # Verglas 4000
 
-Jeu d'alpinisme en VR. Ce dépôt contient une aventure d'une traite (un glacier de 70 mètres, une cascade de glace, une tempête à passer dans une tente suspendue, puis une falaise de 10 mètres), à parcourir dans le navigateur d'un casque Meta Quest ou à la souris.
+Jeu d'alpinisme en VR. Ce dépôt contient une aventure d'une traite (un glacier de 70 mètres, une cascade de glace, puis une grande falaise de 24 mètres et une nuit de tempête dans une tente suspendue), à parcourir dans le navigateur d'un casque Meta Quest ou à la souris.
 
 ## Jouer
 - **Casque** : ouvrir la page dans le navigateur du casque, puis « Grimper en VR ». Avant de partir : A ou X choisit le parcours, B ou Y les gestes, le clic du joystick droit le niveau, le clic du joystick gauche la position assise ou debout. Le joystick droit tourne le corps par crans de 30°.
 - **Cascade de glace, souris** : appuyer sur la glace au-dessus de soi, puis glisser vers le bas, sec et droit. `C` visse une broche.
-- **Falaise de pierre, souris** : cliquer sur les prises. `C` pose un coinceur, `S` relâche et secoue le bras le plus fatigué.
+- **Grande falaise, souris** : cliquer sur les prises, ou près du bord de l'écran pour longer le mur (`Q` et `D`). `C` pose un coinceur, `S` relâche et secoue le bras le plus fatigué, flèche du bas pour descendre au bout de la corde, `B` pour le sac et le topo.
 
 ## Aventure, tuto et position (`js/tuto.js`)
-- **`Av`** : enchaîne les épreuves. Le glacier est décalé dans le monde (`Glacier.o`) pour que la cascade se dresse à son bout ; en haut de la cascade, on passe à la falaise. `Av.bilan` résume le tout.
-- **`Tuto`** : `ETAPES` liste les étapes de chaque épreuve, pour le casque et pour la souris. Chaque étape a un titre, une explication, le bouton à allumer et une fonction d'avancement de 0 à 1. Les gestes réussis sont comptés par `note()`. A ou X passe une étape, maintenu il passe tout ; à la souris, bouton « Passer » ou touche P.
+- **`Av`** : enchaîne les épreuves. Le glacier est décalé dans le monde (`Glacier.o`) pour que la cascade se dresse à son bout ; en haut de la cascade, on passe au pied de la grande falaise. La tempête attend qu'on soit sur la Grande Vire (`Va.surGrande`). `Av.bilan` résume le tout.
+- **`Tuto`** : `ETAPES` liste les étapes de chaque épreuve, pour le casque et pour la souris. Chaque étape a un titre, une explication, le bouton à allumer et une fonction d'avancement de 0 à 1. Les gestes réussis sont comptés par `note()`. `Tuto.proposer` glisse un petit tuto au bon moment, une seule fois : premier relais, première fois pendu, premier cul-de-sac. A ou X passe une étape, maintenu il passe tout ; à la souris, bouton « Passer » ou touche P.
 - **`Pos`** : assis, l'espace du casque est remonté pour que les yeux soient à 1,66 m. En automatique, on est considéré assis si les yeux sont à moins de 1,36 m du sol. Assis, chaque bâton s'allonge selon la hauteur habituelle de la main (`Glacier.allonger`).
 - **`Flu`** : images par seconde relevées pendant le jeu dans le casque, affichées au bilan de l'aventure.
 
@@ -22,16 +22,29 @@ Réglages (m/s) : gestes doux 0,9 / 1,9 / 4,4 ; gestes amples 1,8 / 3,2 / 6,6 (m
 
 **Broche dans le casque** : lâcher un piolet planté, serrer la poignée à la taille, appuyer la pointe sur la glace sans relâcher. Avec le piolet en main, la gâchette fait la même chose.
 
+## La grande falaise : le plan (`js/voies.js`)
+Tout ce qui décide du trajet est dans ce fichier : le relief, le topo et les prises en découlent.
+- **`PLATS`** : les vires où l'on tient debout, avec leur relais. Pied du mur, Vire aux choucas (6 m), Grande Vire (9,25 m), Vire du soleil (17,25 m).
+- **`VOIES`** : huit voies, leurs prises et leur couleur. `imp` marque un cul-de-sac : la magnésie de ses prises dépend du niveau (`U.uMi`), et le jeu ne le dit qu'à celui qui y reste bloqué (`CULS`).
+- **`FIS`** : les fissures, lignes brisées dans n'importe quelle direction. On y coince la main ou une protection partout.
+- **`solSous(x, y)`** : hauteur du sol sous un corps, ou -400 au-dessus du vide. À gauche de `COUPE` (`js/vide.js`), il n'y a plus de terrasse.
+- **Vires** (`js/grimpe.js`, `Fc` et `Jeu.retab`) : le corps reste dehors tant que les jambes ne sont pas passées, puis le rétablissement se fait seul quand la poitrine dépasse le bord.
+- **`Topo`** (`js/topo.js`) : la feuille dessinée à la main dans le sac, avec une croix rouge là où l'on est. Presque vide en hardcore.
+- **`Choucas`** (`js/choucas.js`) : sept oiseaux qui volent plus bas que le grimpeur, un seul appel de dessin. L'un d'eux dort sur une vire.
+
 ## Le rocher (`js/roche.js`, `js/varappe.js`)
-- **Prises** (`falaise.sculpter`) : taillées dans le relief et de la même couleur que la paroi. La magnésie est un attribut des sommets ; `U.uM` règle sa quantité (facile 1,3, normal 0,9, hardcore 0). Formes : bac, réglette, plat, fissure, inversée. La qualité dépend de la forme et de la position du corps. Trois prises sombres cassent.
-- **Avant-bras** : ils se vident sur un seul bras ou une mauvaise prise, et récupèrent relâchés, plus vite en les secouant.
-- **Coinceurs** : six, à poser dans les fissures. La chute s'arrête au dernier coinceur qui tient ; un coinceur mal orienté peut sauter.
+- **Relief** (`forme`, `carter`) : calculé une fois dans une carte de hauteurs, au pas de 6,25 cm. La paroi est découpée en trente morceaux, chacun en deux finesses (`falaise.affiner`) : 80 000 à 190 000 triangles par vue.
+- **Prises** (`falaise.sculpter`) : taillées dans le relief et de la même couleur que la paroi. La magnésie est un attribut des sommets ; `U.uM` règle sa quantité (facile 1,3, normal 0,9, hardcore 0). Formes : bac, réglette, plat, fissure, inversée, corde. La qualité dépend de la forme et de la position du corps. Les prises sombres cassent.
+- **Avant-bras** : ils se vident sur un seul bras, une mauvaise prise ou un surplomb, et récupèrent relâchés, plus vite en les secouant.
+- **Coinceurs** : huit, à poser dans les fissures. La chute s'arrête au dernier coinceur qui tient ; un coinceur mal orienté peut sauter.
 
 ## En solo : protections et chutes (`js/varappe.js`)
-Personne n'assure. Huit broches à glace ou six coinceurs, posés par le grimpeur, arrêtent la chute.
+Personne n'assure. Huit broches à glace ou huit coinceurs, posés par le grimpeur, arrêtent la chute.
 - On tombe d'un peu moins de deux fois la distance au-dessus de la dernière protection.
 - Une protection encaisse 1 m + 4,2 m × sa qualité (`capacite`). Au-delà, elle s'arrache, freine un peu la chute, et la suivante prend le choc.
 - En pratique : une bonne protection tous les deux mètres.
+- **Relais** : à chaque vire, on est attaché à un point qui ne lâche jamais. La boucle jaune remonte la corde en trois tractions, et tout le matériel revient avec (`Va.traction`).
+- **Pendu** : protection sur le côté, on part en pendule (`balancer`). Joystick gauche vers le bas pour descendre (`Va.descendre`), ou main sur main sur la corde pour remonter (`Va.brin`).
 
 ## Pieds et niveaux (`js/pieds.js`)
 On baisse la tête : chaque joystick bouge son pied, on le lâche pour poser. À la souris : `F`, puis on glisse le pied et on relâche. L'anneau sous le pied donne la couleur de l'appui.
@@ -40,10 +53,10 @@ On baisse la tête : chaque joystick bouge son pied, on le lâche pour poser. À
 - Dans le casque, au sol, le clic du joystick droit change de niveau.
 
 ## Survie, sac et tente (`js/survie.js`, `js/tente.js`)
-- **`Vie`** : chaleur, énergie et santé, de 0 à 1. Rien à l'écran : givre aux bords de la vue et mains qui tremblent (froid), souffle court et bras qui se vident plus vite (faim), plaie sur la main (blessure). `Vie.cout` et `Vie.repos` règlent l'effet sur les bras. À zéro de santé, on perd connaissance : retour au pied du mur, ou tout à zéro en hardcore.
+- **`Vie`** : chaleur, énergie et santé, de 0 à 1. Rien à l'écran : givre aux bords de la vue et mains qui tremblent (froid), souffle court et bras qui se vident plus vite (faim), plaie sur la main (blessure). `Vie.cout` et `Vie.repos` règlent l'effet sur les bras. À zéro de santé, on perd connaissance : retour à la dernière vire atteinte, ou tout à zéro en hardcore.
 - **Montre** : altitude, température, pression, trois jauges. On la touche de l'autre main pour voir les bras, les pieds et les images par seconde.
-- **`Sac`** : une main derrière l'épaule, poignée serrée, puis ramenée devant soi. `Sac.main` passe avant les gestes habituels de chaque main et dit si elle est occupée. Vivres : quatre barres, trois gorgées de thermos, deux bandages, la tente.
-- **`Tente`** : rouleau plaqué contre le mur, deux pitons enfoncés au piolet (`frapper`), sangle tirée, elle se déplie. Ses pitons servent aussi de protection. Sur le glacier, elle se pose sur la neige avec deux pieux. Dedans : neige du rebord dans la casserole, réchaud, soupe, bandage, porte, duvet, mousqueton pour sortir. Main serrée sur un piton : on la replie.
+- **`Sac`** : une main derrière l'épaule, poignée serrée, puis ramenée devant soi. `Sac.main` passe avant les gestes habituels de chaque main et dit si elle est occupée. Vivres : quatre barres, trois gorgées de thermos, deux bandages, le topo, la tente.
+- **`Tente`** : rouleau plaqué contre le mur, deux pitons enfoncés au piolet (`frapper`), sangle tirée, elle se déplie. Ses pitons servent aussi de protection. Sur le glacier, elle se pose sur la neige avec deux pieux. Dedans : neige du rebord dans la casserole, réchaud, soupe, bandage, porte, duvet, mousqueton pour sortir. Main serrée sur une poignée jaune du côté, ou sur un piton : on la replie.
 - À la souris : touche `B` ou bouton « Sac », puis clic sur les pitons.
 
 ## Météo (`js/meteo.js`)
@@ -59,6 +72,7 @@ On avance avec les bâtons (ou le joystick gauche) et on sonde la neige. À chaq
 - `js/outils.js` : maths, bruit, textures
 - `js/son.js` : sons synthétisés
 - `js/paroi.js` : relief et matière de la glace, lumière commune
+- `js/four.js` : un secret de la falaise, et la collection qu'on retrouve au sommet
 - `js/vide.js` : terrasse au bord de l'à-pic, vallée 200 m plus bas (forêt, lac, hameau, brume), Cervin
 - `js/decor.js` : rochers de côté, sommet, stalactites, ciel
 - `js/grimpe.js` : corps, traction, chute, sommet

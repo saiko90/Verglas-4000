@@ -20,18 +20,18 @@ const Meteo={ph:'beau',t:0,te:0,nu:0,dp:0,raf:0,hist:[],th:0,aube:0,bip:0,
   get active(){return this.ph==='approche'||this.ph==='tempete'},
   maj(dt){const v=facile()?.75:hard()?1.25:1,calme=['menu','sommet'].includes(Jeu.etat);
     if(!calme&&!Jeu.intro){this.t+=dt;if(this.aube)this.aube+=dt;
-      if(this.ph==='baisse')this.dp=Math.max(-5,this.dp-dt*.13);
+      if(this.ph==='baisse'){this.dp=Math.max(-5,this.dp-dt*.13);/* les premiers nuages pointent pendant qu'on monte vers la Grande Vire */if(LIEU==='roche')this.nu=Math.max(this.nu,.29*ss(0,9,rig.position.y))}
       else if(this.ph==='approche'){const t=this.t*v;this.nu=Math.min(1,Math.max(this.nu,.3+.7*ss(0,88,t)));this.dp=Math.max(-15,this.dp-dt*.2);this.te=ss(58,104,t);if(t>104){this.ph='tempete';this.t=0}}
       else if(this.ph==='tempete'){this.te=1;this.nu=1;if(this.t>210)this.finir()}
       else if(this.ph==='fin'){this.te=Math.max(0,this.te-dt/22);this.nu=Math.max(0,this.nu-dt/45);this.dp=Math.min(2,this.dp+dt*.35);if(!this.te&&!this.nu)this.ph='beau'}
       if((this.th-=dt)<0){this.th=2.2;this.hist.push(this.dp+(Math.random()-.5)*.12);if(this.hist.length>26)this.hist.shift()}
       if(this.active&&!this.tn&&this.te>.12){this.tn=true;S.tonnerre()}
       /* un éclat de glace arraché par le vent : première blessure */
-      if(this.active&&!this.eclat&&this.te>.55&&Jeu.etat!=='tente'&&joue()){this.eclat=true;const i=P[1].etat==='main'?1:0;S.casse(P[i].hp,.5);Eclats.plaque(P[i].hp.clone(),V(0,0,1),.07);Vie.blesser(.24,i,'Un éclat de glace','il t\u2019a ouvert la main')}}
+      if(this.active&&!this.eclat&&this.te>.55&&!clos()&&joue()){this.eclat=true;const i=P[1].etat==='main'?1:0;S.casse(P[i].hp,.5);Eclats.plaque(P[i].hp.clone(),V(0,0,1),.07);Vie.blesser(.24,i,'Un éclat de glace','il t\u2019a ouvert la main')}}
     const g=n2(now*.42,3.3),b=ss(.45,.85,g);this.raf=this.te*(.32+.68*b);
     U.uO.value=damp(U.uO.value,calme?0:this.te*.96,2,dt);U.uK.value=damp(U.uK.value,calme?0:this.nu,2,dt);U.uG.value=.085*Math.pow(U.uO.value,1.6);if(!this.aube)U.uMer.value=0;
     const q=this.vc||(this.vc=V());q.set(CERV.x,0,CERV.z).applyAxisAngle(HAUTY,Vide.loin.rotation.y).normalize();U.uC.value.copy(q);
-    const n=this.n;n.visible=U.uO.value>.03&&Jeu.etat!=='menu';if(n.visible){const u=n.material.uniforms;const w=1.5+7.5*this.raf;this.vent=(this.vent||0)+dt*w;u.uV.value.set(this.vent*.92,-this.vent*.2-now*.7,this.vent*.34+Math.sin(now*.5)*.3);u.uD.value.set(w*.92,-w*.2-.7,w*.34);u.uF.value=U.uO.value;u.uH.value=Eclats.pt.material.uniforms.uH.value;Tente.boite(u.uB0.value,u.uB1.value)}}};
+    const n=this.n;n.visible=U.uO.value>.03&&Jeu.etat!=='menu';if(n.visible){const u=n.material.uniforms;const w=1.5+7.5*this.raf;this.vent=(this.vent||0)+dt*w;u.uV.value.set(this.vent*.92,-this.vent*.2-now*.7,this.vent*.34+Math.sin(now*.5)*.3);u.uD.value.set(w*.92,-w*.2-.7,w*.34);u.uF.value=U.uO.value;u.uH.value=Eclats.pt.material.uniforms.uH.value;Jeu.etat==='four'?(Four.pt(-1.6,-.2,-2.7,u.uB0.value),Four.pt(1.6,2.1,.1,u.uB1.value)):Tente.boite(u.uB0.value,u.uB1.value)}}};
 /* flocons de la tempête : calculés par la carte graphique, étirés dans le sens du vent, un seul appel de dessin */
 {const N=2400,p=new Float32Array(N*3),s=new Float32Array(N);for(let i=0;i<N;i++){p.set([Math.random(),Math.random(),Math.random()],i*3);s[i]=Math.random()}const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(p,3));g.setAttribute('aS',new T3.BufferAttribute(s,1));
  const m=Meteo.n=new T3.Points(g,new T3.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uV:{value:V()},uD:{value:V()},uF:{value:0},uH:{value:900},uJ:U.uJ,uB0:{value:V(9,9,9)},uB1:{value:V(9,9,9)}},

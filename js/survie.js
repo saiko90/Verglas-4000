@@ -13,20 +13,20 @@ const Vie={ch:1,en:1,sa:1,bl:-1,page:0,dormi:false,ko:false,gi:0,so:0,bu:0,bande
   async evanouir(){if(this.ko)return;this.ko=true;for(const a of P)hap(a,1,400);Nuit.dire('Tu perds connaissance',this.ch<.1?'le froid a gagné':this.en<.1?'plus rien dans le ventre':'trop de blessures');await noir(1,1.1);await wait(1.9);
     if(hard()){depart();Tuto.lancer(epreuve())}else{Sac.lacher();Tente.annuler();Object.assign(this,{ch:.6,en:Math.max(.45,this.en),sa:.5});if(Jeu.etat==='marche')rebase();else if(Jeu.glacier)await Glacier.sortie();else{depart(true);if(Jeu.biv){if(!Jeu.tempete)bivouac();Tuto.lancer('bivouac')}}}
     Nuit.dire('');this.ko=false;await noir(0,1.2)},
-  maj(dt){const E=Jeu.etat,vit=['sol','grimpe','corde','marche','tente','crev'].includes(E)&&!Jeu.intro;
+  maj(dt){const E=Jeu.etat,vit=['sol','grimpe','corde','marche','tente','crev','four'].includes(E)&&!Jeu.intro;
     if(vit&&!this.ko){const k=facile()?.5:hard()?1.3:1,te=E==='tente',eff=E==='grimpe'?.0016:E==='marche'?.0009:0,guide=Tuto.actif?.65:1;this.en-=dt*k*(te?.0005:.0010+eff);
       if(te){const f=Tente.porte;this.ch+=dt*(Tente.feu?.022:0)+dt*(f>.7?.011:-.0045*Meteo.te)}
-      else{this.ch-=dt*k*guide*.0088*Meteo.te;if(Meteo.te<.2)this.ch+=(this.ch<.8?.0022:-.0007)*dt}
+      else if(E!=='four'){this.ch-=dt*k*guide*.0088*Meteo.te;if(Meteo.te<.2)this.ch+=(this.ch<.8?.0022:-.0007)*dt}
       if(this.ch<.02)this.sa-=dt*.022*k;if(this.en<.02)this.sa-=dt*.008*k;else if(this.ch>.5&&this.en>.5&&this.bl<0)this.sa+=dt*.0012;
       const m=this.plancher;this.ch=clamp(this.ch,m);this.en=clamp(this.en,m);this.sa=clamp(this.sa,m);if(this.sa<=0)this.evanouir();
       /* souffle court quand on a faim, buée quand il gèle */
       if((this.so-=dt)<0){const f=ss(.42,.05,this.en);this.so=f>.02?lerp(4.6,1.6,f):1;if(f>.02)S.souffle(.35+.65*f)}
-      if((this.bu-=dt)<0){this.bu=3.4;if(Meteo.te>.3||te||Meteo.aube){const b=bouche(V());for(let i=0;i<7;i++)Eclats.pt1(b,tv.copy(tete.f).multiplyScalar(rnd(.12,.42)).add(V(rnd(-.05,.05),rnd(.02,.1),rnd(-.05,.05))),rnd(.5,1.1),rnd(.02,.045),[.85,.9,1],.12,-.05)}}}
+      if((this.bu-=dt)<0){this.bu=3.4;if(Meteo.te>.3||te||Meteo.aube||E==='four'){const b=bouche(V());for(let i=0;i<7;i++)Eclats.pt1(b,tv.copy(tete.f).multiplyScalar(rnd(.12,.42)).add(V(rnd(-.05,.05),rnd(.02,.1),rnd(-.05,.05))),rnd(.5,1.1),rnd(.02,.045),[.85,.9,1],.12,-.05)}}}
     else this.so=1;
     this.gi=damp(this.gi,vit?ss(.55,.04,this.ch):0,1.2,dt);const g=this.givre;g.visible=this.gi>.015;g.material.uniforms.uQ.value=this.gi;
     /* mains : plaie, puis bande */
     P.forEach((a,i)=>{const on=Jeu.etat!=='menu';this.plaies[i].visible=on&&this.bl===i;const b=this.linges[i],w=this.bandes[i];b.visible=on&&w>.02;if(b.visible)b.count=Math.ceil(w*7)});
-    this.montre(dt)},
+    this.montre(dt);Topo.maj()},
   /* mains qui tremblent : seulement l'image, jamais le geste mesuré */
   trembler(){const k=ss(.4,.02,this.ch)*(facile()?.5:1);if(k<.02||Jeu.etat==='menu')return;for(const a of P){const w=now*(31+a.i*4),dx=.0042*k*Math.sin(w),dy=.0042*k*Math.sin(w*1.31+1);for(const m of[a.gant,...a.mains,a.etat==='main'?a.g:null,a.bras])if(m){m.position.x+=dx;m.position.y+=dy}if(Math.random()<.02*k)hap(a,.2*k,30)}},
   /* ----- La montre : on la touche de l'autre main pour changer de page ; le cadran se tourne tout seul vers les yeux ----- */
@@ -54,7 +54,7 @@ function dessineMontre(alt,T){const ma=Jeu.etat==='marche';montre.d((g,w,h)=>{co
     const H=Meteo.hist,x0=36,x1=206,lo=Math.min(...H),hi=Math.max(...H),e=Math.max(3,hi-lo);g.strokeStyle=c;g.lineWidth=8;g.lineJoin=g.lineCap='round';g.beginPath();H.forEach((v,i)=>{const x=lerp(x0,x1,i/(H.length-1)),y=190-((v-(hi+lo)/2)/e)*74;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();
     tx(g,`${bas?'↓ ':td==='remonte'?'↑ ':''}${Math.round(p)} hPa`,228,170,58,c,800,'left',w-250);tx(g,td,228,220,40,CLAIR,500,'left',w-250);
     barre('froid','Chaleur',Vie.ch,290);barre('eclair','Énergie',Vie.en,374);barre('plus','Santé',Vie.sa,458)}
-  else{const r=joue()&&alt>.4?risque():null,dist=ma?Math.max(0,Math.round(Glacier.zl()-(Jeu.aventure?ZM+1.4:FINZ))):0;
+  else{const r=expose()?risque():null,dist=ma?Math.max(0,Math.round(Glacier.zl()-(Jeu.aventure?ZM+1.4:FINZ))):0;
     tx(g,ma?`${dist} m à faire`:`${fr(alt)} m`,34,66,80,CLAIR,800,'left',w-60);tx(g,r?(r.sol?'chute au sol':`chute ${fr(r.d)} m`):chrono(T),34,140,48,r?(r.sol||r.arr?CORAIL:r.d>4?AMBRE:CLAIR):CLAIR,700,'left',w-190);tx(g,`${Jeu.ips} i/s`,w-30,140,48,AMBRE,700,'right');g.fillStyle='rgba(238,247,251,.2)';g.fillRect(34,188,w-68,3);
     P.forEach((a,i)=>{const x=34+i*212,q=bottes[i].act?0:bottes[i].q,L=200;tx(g,i?'Droite':'Gauche',x+(i?L:0),228,38,CLAIR,700,i?'right':'left');for(const[v,y,e,c]of[[a.force,290,44,teinteV(a.force)],[q,418,28,teinteQ(q)]]){g.fillStyle='rgba(238,247,251,.18)';g.beginPath();g.roundRect(x,y,L,e,10);g.fill();if(v>.03){g.fillStyle=c;g.beginPath();g.roundRect(x+(i?0:L*(1-v)),y,L*v,e,10);g.fill()}}});
     tx(g,'bras',w/2,262,36,CLAIR,500,'center');tx(g,'pieds',w/2,388,36,CLAIR,500,'center');tx(g,`protections : ${Va.stock}`,w/2,494,40,CLAIR,500,'center')}})}
@@ -77,16 +77,17 @@ Nuit.p.m.visible=false;Nuit.p.m.renderOrder=120;
 
 /* ===================== Sac à dos =====================
    Une main par-dessus l'épaule, on serre, on le ramène devant soi : il s'ouvre. La même main attrape ce qu'elle veut. */
-const VIVRES={barre:4,thermos:3,bandage:2,tente:1},NOMS={barre:'Barre énergétique',thermos:'Thermos de thé',bandage:'Bandage',tente:'Tente'};
+const VIVRES={barre:4,thermos:3,bandage:2,topo:1,tente:1},NOMS={barre:'Barre énergétique',thermos:'Thermos de thé',bandage:'Bandage',topo:'Topo de la falaise',tente:'Tente'};
 const objG={
   barre:fusion([[new T3.BoxGeometry(.036,.12,.018),0xe8641e],[new T3.BoxGeometry(.0365,.03,.0185),0xffd27a,M4([0,.012,0])],[new T3.BoxGeometry(.04,.01,.006),0xc9d4da,M4([0,.063,0])],[new T3.BoxGeometry(.04,.01,.006),0xc9d4da,M4([0,-.063,0])]]),
   thermos:fusion([[new T3.CylinderGeometry(.032,.032,.17,14),0x1d6f86],[new T3.CylinderGeometry(.0325,.0325,.022,14),0xeef3f5,M4([0,.03,0])],[new T3.CylinderGeometry(.026,.03,.034,14),0xc3ced5,M4([0,.1,0])],[new T3.CylinderGeometry(.033,.031,.012,14),0x26343f,M4([0,-.086,0])]]),
   bandage:fusion([[new T3.CylinderGeometry(.034,.034,.062,16),0xf4efe3],[new T3.CylinderGeometry(.013,.013,.064,10),0xb9ae98],[new T3.BoxGeometry(.03,.009,.064),0xc9322e,M4([0,0,.03],[Math.PI/2,0,0],[1,.6,.5])],[new T3.BoxGeometry(.03,.009,.02),0xc9322e,M4([0,0,.0345],[0,0,0],[.9,1,.2])],[new T3.BoxGeometry(.009,.03,.02),0xc9322e,M4([0,0,.0345],[0,0,0],[1,1,.2])]]),
   tente:fusion([[new T3.CylinderGeometry(.058,.058,.3,14),0xe8641e],[new T3.CylinderGeometry(.05,.05,.306,14),0xb7430f],[new T3.TorusGeometry(.0595,.006,6,18),0xffd23d,M4([0,.08,0],[Math.PI/2,0,0])],[new T3.TorusGeometry(.0595,.006,6,18),0xffd23d,M4([0,-.08,0],[Math.PI/2,0,0])],[new T3.TorusGeometry(.03,.005,6,14),0x26343f,M4([0,.16,0])]]),
+  topo:fusion([[new T3.CylinderGeometry(.019,.019,.2,12,1),0xe9dcbd],[new T3.CylinderGeometry(.0125,.0125,.202,10),0xb59f78],[new T3.CylinderGeometry(.0205,.0205,.016,12),0xa8371f,M4([0,-.02,0])]]),
   neige:fusion([[new T3.IcosahedronGeometry(.036,1),0xeaf4fb],[new T3.IcosahedronGeometry(.024,1),0xf6fbff,M4([.022,.016,.01])],[new T3.IcosahedronGeometry(.02,1),0xdcebf5,M4([-.024,.01,-.008])]]),
   casserole:fusion([[new T3.LatheGeometry([[.001,-.037],[.056,-.037],[.0625,.037],[.0585,.037],[.053,-.031],[.001,-.031]].map(p=>new T3.Vector2(...p)),20),0xaab6be],[new T3.BoxGeometry(.012,.012,.1),0xe8641e,M4([0,.022,.106])],[new T3.TorusGeometry(.062,.003,6,24),0xdfe7eb,M4([0,.037,0],[Math.PI/2,0,0])]])};
 const objM=matDecor({brille:true,lampe:true});
-const Sac={ouvert:false,ou:0,st:{...VIVRES},X:{barre:-.165,thermos:-.055,bandage:.05,tente:.165},Y:{barre:.05,thermos:.05,bandage:.045,tente:.06},p:V(),q:Q(),vu:null,t:0,ferme:0,
+const Sac={ouvert:false,ou:0,st:{...VIVRES},X:{barre:-.205,thermos:-.108,bandage:-.012,topo:.077,tente:.19},Y:{barre:.05,thermos:.05,bandage:.045,topo:.055,tente:.06},p:V(),q:Q(),vu:null,t:0,ferme:0,
   neuf(){this.st={...VIVRES};this.ouvert=false;this.lacher()},
   lacher(){for(const a of P)a.oc=null;this.ouvert=false},
   /* zone derrière l'épaule, dans le repère du corps */
@@ -99,7 +100,7 @@ const Sac={ouvert:false,ou:0,st:{...VIVRES},X:{barre:-.165,thermos:-.055,bandage
   rendre(a){const o=a.oc;a.oc=null;if(!o)return;if(o.k==='obj'&&o.n in VIVRES&&!o.fini){this.st[o.n]++;S.clic()}else if(o.n==='casserole')Tente.rendre(o)},
   /* appelé pour chaque main, chaque image, avant ses gestes habituels. Vrai : la main est occupée */
   main(a,dt){
-    if(Jeu.intro||Vie.ko||!['sol','grimpe','corde','marche','tente'].includes(Jeu.etat)||a.etat==='plante'&&a.tenu){if(a.oc)this.rendre(a);return false}
+    if(Jeu.intro||Vie.ko||!['sol','grimpe','corde','marche','tente','four'].includes(Jeu.etat)||a.etat==='plante'&&a.tenu){if(a.oc)this.rendre(a);return false}
     const g=a.b.gach&&!a.pb.gach,s=a.b.serre&&!a.pb.serre,auto=M().auto,app=g||s;
     const v=a.hl.distanceTo(a.lp2||(a.lp2=V()))/Math.max(dt,.004);a.lp2.copy(a.hl);a.vs=damp(a.vs||0,v,12,dt);
     const o=a.oc;
@@ -108,9 +109,13 @@ const Sac={ouvert:false,ou:0,st:{...VIVRES},X:{barre:-.165,thermos:-.055,bandage
     /* un piolet en main : la gâchette suffit ; la poignée seulement si la main est posée là, pas en plein élan */
     const arme=LIEU==='glace'&&Jeu.etat!=='marche'&&Jeu.etat!=='tente'&&a.etat==='main';
     if(der&&a.dr-dt<=0)hap(a,.18,18);
-    if(der&&app&&Jeu.etat!=='tente'&&(g||!arme||a.vs<.6&&a.dr>.18)){if(this.ouvert){this.ouvert=false;S.zip();hap(a,.4,40);return true}a.oc={k:'tire',par:g?'gach':'serre',t:0};S.toile(.6);hap(a,.7,80);return true}
+    /* dans une cheminée, on a des prises à hauteur d'épaule : elles passent avant le sac */
+    if(der&&app&&Jeu.etat!=='tente'&&!(LIEU==='roche'&&Jeu.etat!=='sol'&&trouver(a.pp.x,a.pp.y,a.pp.z,.14))&&(g||!arme||a.vs<.6&&a.dr>.18)){if(this.ouvert){this.ouvert=false;S.zip();hap(a,.4,40);return true}a.oc={k:'tire',par:g?'gach':'serre',t:0};S.toile(.6);hap(a,.7,80);return true}
     if(this.ouvert){const n=this.proche(a.hp);if(n!==a.vuO){a.vuO=n;if(n)hap(a,.2,18)}if(n){this.vu={n,t:.15};if(app){this.prendre(a,n,g?'gach':'serre');return true}}else if(app&&a.hp.distanceTo(this.p)<.24)return true}
-    return Tente.main(a,dt,app,g?'gach':'serre')},
+    const par=g?'gach':'serre';a.mar=false;if(Jeu.etat==='four')return Four.mainDedans(a,dt,app,par);
+    return Four.main(a,dt,app,par)||Va.main(a,dt,app,par)||!a.mar&&Tente.main(a,dt,app,par)},
+  tresor(a,o,dt,rel){return Four.tresor(a,o,dt,rel)},
+  hisse(a,o,dt,rel){return Va.hisser(a,o,dt,rel)},
   /* le sac suit la main, et s'ouvre dès qu'il est devant */
   tire(a,o,dt,rel){const r=t0.copy(a.hp).sub(tete.p).applyAxisAngle(HAUTY,-Jeu.cap);if(r.z<-.17){a.oc=null;this.ouvert=true;this.t=0;this.ferme=0;S.zip();S.zip();hap(a,.6,60);note('sac');return true}if(rel&&!M().auto){a.oc=null;S.clic()}return true},
   /* un objet en main */
@@ -138,11 +143,11 @@ const Sac={ouvert:false,ou:0,st:{...VIVRES},X:{barre:-.165,thermos:-.055,bandage
     const vis=te&&!Tente.dodo||!!t||this.ou>.04;this.g.visible=vis;if(vis){this.g.position.copy(this.p);this.g.quaternion.copy(this.q);this.g.scale.setScalar(te||t?1:Math.max(.05,this.ou))}
     for(const n in this.X){const m=this.ob[n];m.visible=vis&&!t&&this.reste(n)>0;if(m.visible){this.place(n,m.position);m.quaternion.copy(this.q);m.scale.setScalar((this.vu?.n===n&&this.vu.t>0?1.22+.05*Math.sin(now*9):1)*Math.max(.05,te?1:this.ou))}}
     /* étiquette de l'objet sous la main */
-    if(this.vu){this.vu.t-=dt;const m=this.lab.m,on=this.vu.t>0&&vis;m.visible=on;if(on){if(this.vu.n!==this.ln||this.ls!==this.st[this.vu.n]){this.ln=this.vu.n;this.ls=this.st[this.ln];this.lab.d((g,w,h)=>{fond(g,w,h);tx(g,NOMS[this.ln],w/2,54,58,AMBRE,800,'center',w-40);tx(g,this.ln==='tente'?'accroche-la au mur':`il en reste ${this.ls}`,w/2,112,42,CLAIR,500,'center',w-40)})}this.place(this.ln,m.position);m.position.y+=.17;m.up.set(0,1,0);m.lookAt(tete.p)}}
+    if(this.vu){this.vu.t-=dt;const m=this.lab.m,on=this.vu.t>0&&vis;m.visible=on;if(on){if(this.vu.n!==this.ln||this.ls!==this.st[this.vu.n]){this.ln=this.vu.n;this.ls=this.st[this.ln];this.lab.d((g,w,h)=>{fond(g,w,h);tx(g,NOMS[this.ln],w/2,54,58,AMBRE,800,'center',w-40);tx(g,this.ln==='tente'?'accroche-la au mur':this.ln==='topo'?'toutes les voies connues':`il en reste ${this.ls}`,w/2,112,42,CLAIR,500,'center',w-40)})}this.place(this.ln,m.position);m.position.y+=.17;m.up.set(0,1,0);m.lookAt(tete.p)}}
     /* objets tenus */
-    for(const n in this.ma){const a=P.find(a=>a.oc?.k==='obj'&&a.oc.n===n),m=this.ma[n];m.visible=!!a;if(a){this.qObj(a,m.quaternion);m.position.copy(a.hp);const u=n==='barre'?1-.22*a.oc.u:1;m.scale.set(1,u,1);if(n==='casserole')m.position.add(tv.set(0,-.03,-.1).applyQuaternion(m.quaternion))}}}};
-{const L=[],b=(w,h,d,c,p,r)=>L.push([new T3.BoxGeometry(w,h,d),c,M4(p,r)]);b(.46,.03,.2,0x9c3d0f,[0,-.3,0]);b(.46,.3,.02,0xe8641e,[0,-.16,-.1]);b(.46,.3,.02,0xd4581c,[0,-.16,.1]);b(.02,.3,.2,0xc94f16,[-.23,-.16,0]);b(.02,.3,.2,0xc94f16,[.23,-.16,0]);b(.42,.004,.17,0x1a1210,[0,-.1,0]);
- for(const z of[-.1,.1])L.push([new T3.CylinderGeometry(.014,.014,.47,8),0xffb54d,M4([0,-.008,z],[0,0,Math.PI/2])]);b(.24,.13,.03,0x26343f,[0,-.2,.115]);b(.18,.012,.034,0xc3ced5,[0,-.145,.118]);for(const x of[-.12,.12])b(.035,.34,.02,0x26343f,[x,-.17,-.12]);L.push([new T3.TorusGeometry(.035,.007,6,14,Math.PI),0x26343f,M4([0,0,-.115])]);
+    for(const n in this.ma){const a=P.find(a=>a.oc?.k==='obj'&&a.oc.n===n),m=this.ma[n];m.visible=!!a&&n!=='topo';if(a){this.qObj(a,m.quaternion);m.position.copy(a.hp);const u=n==='barre'?1-.22*a.oc.u:1;m.scale.set(1,u,1);if(n==='casserole')m.position.add(tv.set(0,-.03,-.1).applyQuaternion(m.quaternion))}}}};
+{const L=[],b=(w,h,d,c,p,r)=>L.push([new T3.BoxGeometry(w,h,d),c,M4(p,r)]);b(.54,.03,.2,0x9c3d0f,[0,-.3,0]);b(.54,.3,.02,0xe8641e,[0,-.16,-.1]);b(.54,.3,.02,0xd4581c,[0,-.16,.1]);b(.02,.3,.2,0xc94f16,[-.27,-.16,0]);b(.02,.3,.2,0xc94f16,[.27,-.16,0]);b(.5,.004,.17,0x1a1210,[0,-.1,0]);
+ for(const z of[-.1,.1])L.push([new T3.CylinderGeometry(.014,.014,.55,8),0xffb54d,M4([0,-.008,z],[0,0,Math.PI/2])]);b(.24,.13,.03,0x26343f,[0,-.2,.115]);b(.18,.012,.034,0xc3ced5,[0,-.145,.118]);for(const x of[-.12,.12])b(.035,.34,.02,0x26343f,[x,-.17,-.12]);L.push([new T3.TorusGeometry(.035,.007,6,14,Math.PI),0x26343f,M4([0,0,-.115])]);
  Sac.g=new T3.Mesh(fusion(L),matDecor({lampe:true}));Sac.g.frustumCulled=false;Sac.g.visible=false;sc.add(Sac.g);Sac.ob={};Sac.ma={};
  for(const n in objG){if(n in VIVRES){const m=Sac.ob[n]=new T3.Mesh(objG[n],objM);m.frustumCulled=false;m.visible=false;sc.add(m)}const m=Sac.ma[n]=new T3.Mesh(objG[n],objM);m.frustumCulled=false;m.visible=false;sc.add(m)}
  {const s=new T3.Mesh(new T3.CircleGeometry(.056,18),new T3.MeshBasicMaterial({color:0x9c4a1c}));s.rotation.x=-Math.PI/2;s.position.y=.012;Sac.ma.casserole.add(s)}

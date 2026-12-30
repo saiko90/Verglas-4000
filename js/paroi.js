@@ -1,7 +1,7 @@
 /* ===================== Paroi =====================
    La glace est une surface z = F(x,y). Le relief décide de la qualité de la glace :
    creux = dense et sûr, bosse = cassant, zones blanches = pleines d'air, zones sombres = fine couche sur le rocher. */
-const HAUT=10, LARG=3.1;
+const LARG=3.1;
 const crateres=[], trous=[];
 const plis=(u,k)=>Math.pow(Math.abs(Math.sin(u)),k);                    /* colonnes rondes, sillons serrés */
 function relief(x,y){
@@ -29,7 +29,7 @@ function glace(x,y){
   return{creux,blanc,fin,casse,base,nom}}
 
 /* ----- Lumière commune : le jour se lève pendant la montée ----- */
-const U={uS:{value:V(.62,.2,.76).normalize()},uJ:{value:0},uL:{value:9.5},uT:{value:0},uN:{value:null},uM:{value:.62},
+const U={uS:{value:V(.62,.2,.76).normalize()},uJ:{value:0},uL:{value:9.5},uT:{value:0},uN:{value:null},uM:{value:.62},uMi:{value:.62},
   /* météo : uO ciel bouché, uK nuages noirs qui montent, uG épaisseur du brouillard, uC direction du Cervin, uMer mer de nuages ; uP : lampe de la tente (position, force) */
   uO:{value:0},uK:{value:0},uG:{value:0},uMer:{value:0},uC:{value:V(-.4,0,.92)},uP:{value:new T3.Vector4(0,-99,0,0)}};
 const GL=`uniform vec3 uS,uC;uniform float uJ,uL,uT,uO,uK,uG,uMer;uniform sampler2D uN;

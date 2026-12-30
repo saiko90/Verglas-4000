@@ -8,7 +8,7 @@ const teinteQ=q=>q>.65?EAU:q>.38?AMBRE:CORAIL;
 /* qualité d'un appui de pied, de 0 à 1 */
 const PRISE_PIED={bac:1,reglette:.86,plat:.72,fissure:.7,inversee:.5};
 function appui(x,y){
-  if(y<.1)return 1;
+  if(y<.1&&(LIEU!=='roche'||x>PLAT.pied.x0-.3))return 1;
   if(LIEU==='glace'){if(y>HAUT-.1)return .9;const g=glace(x,y),n=normale(x,y,.09);return clamp((g.fin>.5?.2:lerp(.9,.6,g.blanc)*(1-.45*g.casse))+.25*ss(.1,.4,n.y))}
   let q=.2+.75*ss(.08,.6,normale(x,y,.06).y);const h=sousPied(x,y);if(h)q=Math.max(q,PRISE_PIED[h.ty]);if(fissure(x,y).d<.07)q=Math.max(q,.7);return clamp(q)}
 const sousPied=(x,y)=>{let b=null,bd=.15;for(const h of prises){if(h.cassee||h.ty==='fissure')continue;const dx=Math.abs(h.x-x),dy=y-h.y-.04;if(dx<.14&&Math.abs(dy)<.11&&dx+Math.abs(dy)*.8<bd){bd=dx+Math.abs(dy)*.8;b=h}}return b};
@@ -20,7 +20,7 @@ for(const b of bottes)Object.assign(b,{q:1,man:false,act:false,pend:false,gl:0,t
 
 /* de bons pieds : les bras tiennent deux fois plus longtemps ; dans le vide : deux fois moins */
 function facteurPieds(){const q=(bottes[0].act?0:bottes[0].q)*.5+(bottes[1].act?0:bottes[1].q)*.5;return q>.55?lerp(1,.5,(q-.55)/.45):lerp(2.2,1,q/.55)}
-const limiter=b=>{b.tp.x=clamp(b.tp.x,tete.p.x+(b.k<0?-.6:-.28),tete.p.x+(b.k<0?.28:.6));b.tp.x=clamp(b.tp.x,-2.7,2.7);b.tp.y=clamp(b.tp.y,Math.max(.03,tete.p.y-1.86),tete.p.y-1.06)};
+const limiter=b=>{b.tp.x=clamp(b.tp.x,tete.p.x+(b.k<0?-.6:-.28),tete.p.x+(b.k<0?.28:.6));const f=solSous(tete.p.x,rig.position.y),bx=bordX()+.8;b.tp.x=clamp(b.tp.x,-bx,bx);b.tp.y=clamp(b.tp.y,Math.max(f+.03,tete.p.y-1.86),tete.p.y-1.06)};
 const aPortee=b=>{const h=tete.p.y-.84,dx=b.p.x-tete.p.x-b.k*.085,dy=h-(b.p.y+.31),dz=tete.p.z+.04-b.p.z-.075;return Math.hypot(dx,dy,dz)<.83&&b.p.y<tete.p.y-.92};
 
 function prendrePied(b){if(b.act)return;b.act=true;b.lache=0;b.cat=null;b.tp.copy(b.p);limiter(b);b.pend=false;S.pied(b.p)}
@@ -30,8 +30,8 @@ function poserPied(b){note('pied');
 function perdrePied(b,mot){b.man=false;b.q=hard()?0:.3;b.pend=hard();b.t=1;if(mot){S.glisse(b.p);S.pied(b.p);for(const a of P){hap(a,.6,110);a.force=clamp(a.force-.07)}(LIEU==='roche'?Eclats.pierre:Eclats.glace).call(Eclats,b.p.clone().add(V(0,0,-.12)),V(0,0,1),6);etiquette(tete.p.clone().add(V(b.k*.12,-.2,-.5)),'Ton pied glisse !',hard()?'repose-le':'mauvais appui',CORAIL,1.2)}}
 
 function pieds(dt){
-  const y=rig.position.y,sm=Jeu.etat==='sommet',vol=Jeu.etat==='chute'||Jeu.etat==='crev',sol=y<.08,bas=Jeu.vr?tete.f.y<-.56:Jeu.bas||tete.f.y<-.6;
-  Jeu.regarde=!facile()&&joue()&&!Jeu.intro&&bas;const q=V();
+  const y=rig.position.y,sm=Jeu.etat==='sommet',vol=Jeu.etat==='chute'||Jeu.etat==='crev',f=solSous(tete.p.x,y),bx=bordX()+.7,sol=y<f+.08&&Jeu.etat!=='corde',bas=Jeu.vr?tete.f.y<-.56:Jeu.bas||tete.f.y<-.6;
+  Jeu.regarde=!facile()&&joue()&&Jeu.etat!=='corde'&&!Jeu.intro&&bas;const q=V();
   for(const b of bottes){
     const a=P[b.k>0?1:0];
     /* joystick : il bouge le pied, on le lâche pour le poser */
@@ -40,14 +40,14 @@ function pieds(dt){
     if((vol||sm||Jeu.etat==='menu')&&b.act)b.act=false;
     if(b.act){poseP(b.tp.x,b.tp.y,q);q.z+=.085;b.p.lerp(q,1-Math.exp(-16*dt));b.t=1;const c=teinteQ(appui(b.tp.x,b.tp.y));if(b.cat&&c!==b.cat)hap(a,.25,22);b.cat=c}
     else if(sm){q.copy(cote(b.k*.13,0,.02)).add(tete.p);q.y=y+.03;b.p.lerp(q,1-Math.exp(-10*dt));b.man=false;b.q=1}
-    else if(vol){q.set(clamp(tete.p.x+b.k*.15,-2.6,2.6),y+.03,tete.p.z-.1);b.p.lerp(q,1-Math.exp(-14*dt));b.man=false;b.pend=false;b.t=1}
+    else if(vol){q.set(clamp(tete.p.x+b.k*.15,-bx,bx),y+.03,tete.p.z-.1);b.p.lerp(q,1-Math.exp(-14*dt));b.man=false;b.pend=false;b.t=1}
     else if(b.man){if(b.t>=1){if(!aPortee(b))perdrePied(b,false);else if(!sol&&b.gl<1e8&&(b.gl-=dt)<0)perdrePied(b,true)}}
     else if(sol){q.copy(cote(b.k*.15,0,-.05)).add(tete.p);q.y=y+.03;b.p.lerp(q,1-Math.exp(-10*dt));b.t=1;b.q=1;b.pend=false;b.sol=true}
     else if(hard()){ /* rien ne bouge tout seul : le pied reste où il est, puis pend dans le vide */
       if(b.sol){b.sol=false;b.man=true;b.q=.8;b.gl=1e9}
-      else{b.pend=true;b.q=0;q.set(tete.p.x+b.k*.12+.02*Math.sin(now*1.7+b.k),tete.p.y-1.78,Math.max(tete.p.z-.02,F(clamp(tete.p.x,-2.6,2.6),tete.p.y-1.7)+.3));b.p.lerp(q,1-Math.exp(-6*dt))}}
+      else{b.pend=true;b.q=0;q.set(tete.p.x+b.k*.12+.02*Math.sin(now*1.7+b.k),tete.p.y-1.78,Math.max(tete.p.z-.02,F(clamp(tete.p.x,-bx,bx),tete.p.y-1.7)+.3));b.p.lerp(q,1-Math.exp(-6*dt))}}
     else{ /* automatique : le pied suit le corps */
-      b.sol=false;const x=clamp(tete.p.x+b.k*.15,-2.6,2.6),y0=y+.03+(b.k>0?.05:0);q.set(x,y0,0);
+      b.sol=false;const x=clamp(tete.p.x+b.k*.15,-bx,bx),y0=y+.03+(b.k>0?.05:0);q.set(x,y0,0);
       if(b.t>=1){const o=bottes[b.k>0?0:1];if((Math.abs(q.y-b.p.y)>.27||Math.abs(q.x-b.p.x)>.27)&&(o.t>=1||o.man)){ /* il cherche autour de lui, sans génie */
         let m=null;for(let i=0;i<9;i++){const u=x+((i%3)-1)*.1,v=y0+(Math.floor(i/3)-1)*.09,s=appui(u,v)-.8*Math.hypot(u-x,v-y0);if(!m||s>m.s)m={u,v,s}}
         b.a.copy(b.p);poseP(m.u,m.v,b.b);b.t=0;b.q=facile()?.95:clamp(appui(m.u,m.v),.42,.55);b.dit=false}}}
@@ -64,5 +64,6 @@ const resetPieds=()=>{for(const b of bottes)Object.assign(b,{q:1,man:false,act:f
 function saisirPied(e,c){let b=null,bd=9;for(const o of bottes){const d=Math.hypot(c.x-o.p.x,(c.y-o.p.y)*.8)+(Math.sign(c.x-tete.p.x)===o.k?0:.12);if(d<bd){bd=d;b=o}}if(!b)return;prendrePied(b);b.tp.set(c.x,c.y,0);limiter(b);Jeu.gp={b,id:e.pointerId}}
 function glisserPied(e){const c=surGlace(e.clientX,e.clientY);if(c){const b=Jeu.gp.b;b.tp.set(c.x,c.y,0);limiter(b)}}
 function regarderPieds(v){Jeu.bas=v??!Jeu.bas;if(Jeu.bas)$('#aide').hidden=true;$('#bp').setAttribute('aria-pressed',String(!!Jeu.bas))}
-const magnesie=()=>{U.uM.value={facile:1.3,normal:.9,hardcore:0}[Jeu.niv]};magnesie();
+/* magnésie : en facile, elle montre la bonne voie ; en normal, elle est aussi dans les culs-de-sac, où d'autres se sont trompés */
+const magnesie=()=>{U.uM.value={facile:1.3,normal:.9,hardcore:0}[Jeu.niv];U.uMi.value={facile:0,normal:.85,hardcore:0}[Jeu.niv]};magnesie();
 function changerNiveau(n){Jeu.niv=n;magnesie();memo.ecrire({niv:n});dessineConsigne()}
