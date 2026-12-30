@@ -3,7 +3,7 @@
    te : force de la tempête, nu : avance des nuages, dp : variation de pression en hPa, raf : rafale du moment. Tout va de 0 à 1 sauf dp. */
 const pressionA=h=>1013.25*Math.pow(1-2.25577e-5*h,5.25588);
 const Meteo={ph:'beau',t:0,te:0,nu:0,dp:0,raf:0,hist:[],th:0,aube:0,bip:0,
-  neuf(){Object.assign(this,{ph:'beau',t:0,te:0,nu:0,dp:0,raf:0,aube:0,bip:0,eclat:false,tn:false});this.hist=[...Array(26)].map((_,i)=>.5*Math.sin(i*.9)*n2(i,4));U.uMer.value=0},
+  neuf(){Object.assign(this,{ph:'beau',t:0,te:0,nu:0,dp:0,raf:0,aube:0,bip:0,eclat:false,tn:false,plan:null});this.hist=[...Array(26)].map((_,i)=>.5*Math.sin(i*.9)*n2(i,4));U.uMer.value=0},
   /* altitude réelle du Cervin, au pied de l'arête */
   alt(){return(Jeu.glacier||LIEU==='glace'?3243:3253)+Math.max(-3,Jeu.etat==='tente'?Tente.y+.7:rig.position.y)},
   pression(){return pressionA(this.alt())+this.dp},
@@ -18,7 +18,10 @@ const Meteo={ph:'beau',t:0,te:0,nu:0,dp:0,raf:0,hist:[],th:0,aube:0,bip:0,
   /* le lendemain matin : ciel lavé, mer de nuages */
   matin(){this.ph='beau';this.te=this.nu=this.raf=0;this.dp=3;this.aube=.01;this.hist=[...Array(26)].map((_,i)=>lerp(-15,3,ss(0,17,i)));U.uMer.value=1;U.uJ.value=.07},
   get active(){return this.ph==='approche'||this.ph==='tempete'},
-  maj(dt){const v=facile()?.75:hard()?1.25:1,calme=['menu','sommet'].includes(Jeu.etat);
+  /* ----- Grande falaise : le temps qu'il fera est tiré au sort à chaque montée. Le baromètre baisse quatre mètres avant ; quand le front arrive, on s'abrite n'importe où, ou on fonce au sommet ----- */
+  tirer(){const m=memo.lire(),y=!m.orages?9.2:Math.random()<.2?null:[5,7.4,9.2,9.2,11.8,14.5][Math.floor(Math.random()*6)];this.plan=y===null?null:{y};this.battue=null},
+  suivre(){const p=this.plan;if(!p||LIEU!=='roche'||Jeu.aventure||Jeu.tempete||!['sol','grimpe','corde'].includes(Jeu.etat))return;const y=rig.position.y;if(this.ph==='beau'&&!Vie.dormi&&y>p.y-4)this.baisse();if(y>=p.y-.02){this.plan=null;const n=(memo.lire().orages||0)+1;memo.ecrire({orages:n});Jeu.biv=true;this.lancer();if(Tuto.on)Tuto.lancer(memo.lire().nuits?'orage':'bivouac');else etiquette(tete.p.clone().add(V(.05,.1,-.55)),'La tempête arrive','abrite-toi, ou fonce au sommet',CORAIL,4)}},
+  maj(dt){this.suivre();if(this.bip>0)this.bip-=dt;const v=facile()?.75:hard()?1.25:1,calme=['menu','sommet'].includes(Jeu.etat);
     if(!calme&&!Jeu.intro){this.t+=dt;if(this.aube)this.aube+=dt;
       if(this.ph==='baisse'){this.dp=Math.max(-5,this.dp-dt*.13);/* les premiers nuages pointent pendant qu'on monte vers la Grande Vire */if(LIEU==='roche')this.nu=Math.max(this.nu,.29*ss(0,9,rig.position.y))}
       else if(this.ph==='approche'){const t=this.t*v;this.nu=Math.min(1,Math.max(this.nu,.3+.7*ss(0,88,t)));this.dp=Math.max(-15,this.dp-dt*.2);this.te=ss(58,104,t);if(t>104){this.ph='tempete';this.t=0}}
