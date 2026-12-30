@@ -39,10 +39,10 @@ function pieds(dt){
     else if(Jeu.vr&&b.act)poserPied(b);
     if((vol||sm||Jeu.etat==='menu')&&b.act)b.act=false;
     if(b.act){poseP(b.tp.x,b.tp.y,q);q.z+=.085;b.p.lerp(q,1-Math.exp(-16*dt));b.t=1;const c=teinteQ(appui(b.tp.x,b.tp.y));if(b.cat&&c!==b.cat)hap(a,.25,22);b.cat=c}
-    else if(sm){q.set(tete.p.x-b.k*.13,y+.03,tete.p.z-.02);b.p.lerp(q,1-Math.exp(-10*dt));b.man=false;b.q=1}
+    else if(sm){q.copy(cote(b.k*.13,0,.02)).add(tete.p);q.y=y+.03;b.p.lerp(q,1-Math.exp(-10*dt));b.man=false;b.q=1}
     else if(vol){q.set(clamp(tete.p.x+b.k*.15,-2.6,2.6),y+.03,tete.p.z-.1);b.p.lerp(q,1-Math.exp(-14*dt));b.man=false;b.pend=false;b.t=1}
     else if(b.man){if(b.t>=1){if(!aPortee(b))perdrePied(b,false);else if(!sol&&b.gl<1e8&&(b.gl-=dt)<0)perdrePied(b,true)}}
-    else if(sol){q.set(clamp(tete.p.x+b.k*.15,-2.6,2.6),y+.03,tete.p.z-.05);b.p.lerp(q,1-Math.exp(-10*dt));b.t=1;b.q=1;b.pend=false;b.sol=true}
+    else if(sol){q.copy(cote(b.k*.15,0,-.05)).add(tete.p);q.y=y+.03;b.p.lerp(q,1-Math.exp(-10*dt));b.t=1;b.q=1;b.pend=false;b.sol=true}
     else if(hard()){ /* rien ne bouge tout seul : le pied reste où il est, puis pend dans le vide */
       if(b.sol){b.sol=false;b.man=true;b.q=.8;b.gl=1e9}
       else{b.pend=true;b.q=0;q.set(tete.p.x+b.k*.12+.02*Math.sin(now*1.7+b.k),tete.p.y-1.78,Math.max(tete.p.z-.02,F(clamp(tete.p.x,-2.6,2.6),tete.p.y-1.7)+.3));b.p.lerp(q,1-Math.exp(-6*dt))}}
@@ -54,7 +54,7 @@ function pieds(dt){
     if(b.t<1&&!b.act&&!vol){b.t=Math.min(1,b.t+dt/(b.dit?.16:.2));const k=doux(b.t);b.p.lerpVectors(b.a,b.b,k);b.p.z+=Math.sin(k*Math.PI)*(b.dit?.05:.12);
       if(b.t>=1){const pt=b.p.clone().add(V(0,.02,-.15));if(LIEU==='roche')S.pied(b.p);else{S.crampon(b.p);Eclats.glace(pt,V(0,0,1),b.dit?5:2,.6)}
         if(b.dit){b.dit=false;hap(a,.3+.5*b.q,40);etiquette(b.p.clone().add(V(b.k*.16,.22,.05)),`Pied ${Math.round(b.q*100)} %`,b.q>.65?'il soulage tes bras':b.q>.38?'':'il va glisser',teinteQ(b.q),1.1)}}}
-    b.m.position.copy(b.p);b.m.rotation.set(sol&&!b.act||sm?0:b.pend?.35:b.act?.12:-.12,(sm?Math.PI:0)-b.k*.09,0);
+    b.m.position.copy(b.p);b.m.rotation.set(sol&&!b.act||sm?0:b.pend?.35:b.act?.12:-.12,(sol||sm?Jeu.cap:0)-b.k*.09,0);
     /* anneau : sous le pied qu'on bouge, et discret sous l'autre quand on regarde en bas */
     const h=halos[b.k>0?1:0],voir=b.act||Jeu.regarde&&!sol&&!b.pend;h.visible=voir;if(voir){const x=b.act?b.tp.x:b.p.x,yy=(b.act?b.tp.y:b.p.y)+.03,n=normale(x,yy,.08),c=b.act?b.cat:teinteQ(b.q);h.position.set(x,yy,F(x,yy)).addScaledVector(n,.03);h.quaternion.setFromUnitVectors(V(0,0,1),n);h.scale.setScalar(b.act?1+.1*Math.sin(now*9):.72);for(const m of h.children)m.material.color.set(c);h.children[0].material.opacity=b.act?1:.7;h.children[1].material.opacity=b.act?.34:.12}}
 }
@@ -64,4 +64,5 @@ const resetPieds=()=>{for(const b of bottes)Object.assign(b,{q:1,man:false,act:f
 function saisirPied(e,c){let b=null,bd=9;for(const o of bottes){const d=Math.hypot(c.x-o.p.x,(c.y-o.p.y)*.8)+(Math.sign(c.x-tete.p.x)===o.k?0:.12);if(d<bd){bd=d;b=o}}if(!b)return;prendrePied(b);b.tp.set(c.x,c.y,0);limiter(b);Jeu.gp={b,id:e.pointerId}}
 function glisserPied(e){const c=surGlace(e.clientX,e.clientY);if(c){const b=Jeu.gp.b;b.tp.set(c.x,c.y,0);limiter(b)}}
 function regarderPieds(v){Jeu.bas=v??!Jeu.bas;if(Jeu.bas)$('#aide').hidden=true;$('#bp').setAttribute('aria-pressed',String(!!Jeu.bas))}
-function changerNiveau(n){Jeu.niv=n;memo.ecrire({niv:n});dessineConsigne()}
+const magnesie=()=>{U.uM.value={facile:1.3,normal:.9,hardcore:0}[Jeu.niv]};magnesie();
+function changerNiveau(n){Jeu.niv=n;magnesie();memo.ecrire({niv:n});dessineConsigne()}

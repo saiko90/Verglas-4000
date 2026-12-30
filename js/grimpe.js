@@ -7,7 +7,7 @@ Jeu.neuf();
 const cv=$('#c'),R=new T3.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'}),sc=new T3.Scene(),rig=new T3.Group(),cam=new T3.PerspectiveCamera(70,1,.04,2600);
 R.outputColorSpace=T3.SRGBColorSpace;rig.add(cam);sc.add(rig);U.uN.value=texBruit();
 mur.faire(sc);Decor.faire(sc);Eclats.faire(sc);Traces.faire(sc);
-const tete={l:V(0,1.62,0),q:Q(),p:V(),f:V(0,0,-1)};
+const tete={l:V(0,1.62,0),q:Q(),p:V(),f:V(0,0,-1),w:Q()};
 
 /* ----- Panneaux ----- */
 function panneau(w,h,pw,ph,par=sc,dessus=false){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),t=new T3.CanvasTexture(c);t.colorSpace=T3.SRGBColorSpace;t.anisotropy=4;
@@ -22,7 +22,7 @@ function poseConsigne(){const m=consigne.m,f=Jeu.intro;m.material.depthTest=!f;m
 bilan.m.visible=false;
 function dessineConsigne(){const M=MODES[Jeu.mode],ro=LIEU==='roche';consigne.d((g,w,h)=>{fond(g,w,h,'rgba(12,28,39,.94)',34);g.fillStyle=EAU;g.fillRect(60,146,w-120,4);tx(g,'VERGLAS 4000',60,88,92,CLAIR,900);tx(g,'A ou X : autre lieu',w-60,96,46,EAU,500,'right');
   const pi=facile()?['Pieds','ils se placent tout seuls.']:['Pieds',hard()?'regarde-les, un joystick chacun, lâche.':'regarde-les, joystick, lâche pour poser.'];
-  const L=Jeu.glacier?[['Bâtons','plante-les et pousse vers l\u2019arrière.'],['Marche','joystick gauche, si tu préfères.'],['Sonde','tape la neige devant toi avant de passer.'],['Creux','bruit sourd : le pont va céder, contourne.'],['Chute','frappe la glace tout de suite !']]:ro?[['Prends',M.auto?'une prise d\u2019un appui, lâche-la d\u2019un autre.':'une prise en serrant la poignée.'],['Tire','la main vers le bas pour monter.'],['Secoue','un bras relâché : il récupère.'],['Coinceur','à ta taille, puis dans la fissure noire.'],pi]:[['Frappe','du poignet, lame droite, dans le bleu foncé.'],['Tire','la main vers le bas pour monter.'],['Décoince','lève le manche et tire vers toi.'],['Broche',M.auto?'gâchette à ta taille, puis appuie sur la glace.':'main libre, à ta taille, puis appuie sur la glace.'],pi,...(M.auto?[]:[['Poignée','serrée : tu tiens le piolet.']])];
+  const L=Jeu.glacier?[['Bâtons','plante-les et pousse vers l\u2019arrière.'],['Joysticks','gauche pour marcher, droit pour tourner.'],['Sonde','tape la neige devant toi avant de passer.'],['Creux','bruit sourd, vibration molle : contourne.'],['Chute','frappe la glace tout de suite !']]:ro?[['Prends',M.auto?'une prise d\u2019un appui, lâche-la d\u2019un autre.':'une prise en serrant la poignée.'],['Tire','la main vers le bas pour monter.'],['Secoue','un bras relâché : il récupère.'],['Coinceur','à ta taille, puis dans la fissure noire.'],pi]:[['Frappe','du poignet, lame droite, dans le bleu foncé.'],['Tire','la main vers le bas pour monter.'],['Décoince','lève le manche et tire vers toi.'],['Broche',M.auto?'gâchette à ta taille, puis appuie sur la glace.':'main libre, à ta taille, puis appuie sur la glace.'],pi,...(M.auto?[]:[['Poignée','serrée : tu tiens le piolet.']])];
   L.forEach(([a,b],i)=>{const n=L.length,y=192+i*(n<6?68:57),f=n<6?.96:.88;tx(g,a,60,y,56*f,AMBRE,800);tx(g,b,290,y,50*f,CLAIR,500,'left',w-340)});
   if(Jeu.intro){g.fillStyle=AMBRE;g.beginPath();g.roundRect(40,h-312,w-80,84,18);g.fill();tx(g,'Gâchette pour commencer',w/2,h-268,56,ENCRE,800,'center')}
   g.fillStyle='rgba(127,227,230,.14)';g.beginPath();g.roundRect(40,h-216,w-80,184,22);g.fill();
@@ -54,6 +54,12 @@ const uA=voile.material.uniforms.uA,uV=voile.material.uniforms.uV;let vv=0;
 
 const hap=(a,f,ms)=>{try{const h=a.src?.gamepad?.hapticActuators?.[0];h?.pulse?.(clamp(f),ms)}catch(e){}};
 const M=()=>MODES[Jeu.mode],tenus=()=>P.filter(a=>a.etat==='plante'&&a.tenu),auSol=()=>Jeu.etat==='marche'||rig.position.y<=.002;
+/* « cap » : direction du corps. Libre au sol, sur le glacier et au sommet ; face au mur dès qu'on grimpe */
+const HAUTY=V(0,1,0),cote=(x,y,z)=>new T3.Vector3(x,y,z).applyAxisAngle(HAUTY,Jeu.cap);Jeu.cap=0;
+const libreCap=()=>['marche','sommet','sol'].includes(Jeu.etat)&&!P.some(a=>a.etat==='plante'&&a.tenu)||Jeu.etat==='corde';
+function majCap(dt){const f=tete.f,but=libreCap()&&Jeu.etat!=='corde'?(Math.hypot(f.x,f.z)>.3?Math.atan2(-f.x,-f.z):Jeu.cap):0;let d=but-Jeu.cap;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)>.5||Jeu.tourne>0||!libreCap()||Jeu.etat==='marche'){Jeu.cap+=d*(1-Math.exp(-7*dt))}Jeu.tourne=Math.max(0,(Jeu.tourne||0)-dt)}
+/* tourner autour de sa propre tête */
+function pivoter(da){rig.updateMatrixWorld();const o=tete.l.clone().applyQuaternion(rig.quaternion).add(rig.position);rig.quaternion.premultiply(tmpQ.setFromAxisAngle(HAUTY,da));const n=tete.l.clone().applyQuaternion(rig.quaternion).add(rig.position);rig.position.x+=o.x-n.x;rig.position.z+=o.z-n.z;Jeu.tourne=.6;rebase();for(const a of P)a.tl.length=0}
 const joue=()=>['sol','grimpe','corde'].includes(Jeu.etat);
 function rebase(){for(const a of P){a.r0.copy(rig.position);a.ref.copy(a.hl)}}
 
@@ -115,8 +121,10 @@ function mains(dt){
     if(Jeu.intro&&a.b.gach&&!a.pb.gach){Jeu.intro=false;poseConsigne();S.clic();hap(a,.4,40);Jeu.st.t0=now;a.pb=a.b}
     if((B[4]?.pressed)&&!a.pa&&auSol()){const l={glace:'roche',roche:'glacier',glacier:'glace'}[lieu()];fondu(1,.2).then(()=>{changerMur(l);depart();return fondu(0,.5)});S.clic()}a.pa=!!B[4]?.pressed;
     if(B[3]?.pressed&&!a.pc&&auSol()&&['sol','marche'].includes(Jeu.etat)){const L=Object.keys(NIVEAUX);changerNiveau(L[(L.indexOf(Jeu.niv)+1)%3]);S.clic();hap(a,.4,40)}a.pc=!!B[3]?.pressed;
-    if(auSol()&&Jeu.etat==='sol'&&!Jeu.regarde){if(LIEU==='glace'&&a.i&&Math.abs(a.b.sy)>.35){Jeu.tilt=clamp(Jeu.tilt-a.b.sy*dt*30,-40,50);if((Jeu.dt0=(Jeu.dt0||0)-dt)<0){Jeu.dt0=.12;dessineConsigne();memo.ecrire({tilt:Jeu.tilt})}}
-      if(!a.i&&!tenus().length&&(Math.abs(a.b.sy)>.3||Math.abs(a.b.sx)>.3)){rig.position.z=clamp(rig.position.z+a.b.sy*dt*.9,-1,LIEU==='roche'?1.7:4.5);rig.position.x=clamp(rig.position.x+a.b.sx*dt*.9,-2.5,2.5)}}
+    /* joystick droit : on tourne par crans de 30°, et ça répète si on le garde poussé */
+    if(a.i&&!Jeu.intro&&!Jeu.regarde&&libreCap()&&Jeu.etat!=='corde'){const x=a.b.sx;if(Math.abs(x)>.6&&Math.abs(x)>Math.abs(a.b.sy)){if((a.cran=(a.cran||0)-dt)<=0){pivoter(-Math.sign(x)*Math.PI/6);a.cran=a.cran<-9?0:.42;S.clic();hap(a,.15,15)}}else if(Math.abs(x)<.35)a.cran=0}
+    if(auSol()&&Jeu.etat==='sol'&&!Jeu.regarde){if(LIEU==='glace'&&a.i&&Math.abs(a.b.sy)>.35&&Math.abs(a.b.sy)>Math.abs(a.b.sx)*1.6){Jeu.tilt=clamp(Jeu.tilt-a.b.sy*dt*30,-40,50);if((Jeu.dt0=(Jeu.dt0||0)-dt)<0){Jeu.dt0=.12;dessineConsigne();memo.ecrire({tilt:Jeu.tilt})}}
+      if(!a.i&&!tenus().length&&(Math.abs(a.b.sy)>.3||Math.abs(a.b.sx)>.3)){const w=tv.set(a.b.sx,0,a.b.sy).applyAxisAngle(HAUTY,Math.atan2(-tete.f.x,-tete.f.z)).multiplyScalar(dt*.9),m=LIEU==='roche'?2.1:5.2;w.z=clamp(tete.p.z+w.z,-.4,m)-tete.p.z;w.x=clamp(tete.p.x+w.x,-2.6,2.6)-tete.p.x;rig.position.x+=w.x;rig.position.z+=w.z}}
   }}
 /* coude estimé entre la main et l'épaule, un peu plus bas */
 function brasDe(a){const po=t0.set(.008*a.k,-.006,.09).applyQuaternion(a.gant.quaternion).add(a.gant.position),ep=t1.set(a.k*.2,-.3,.03).applyQuaternion(rig.quaternion).add(tete.p);ep.lerp(po,.45);ep.y-=.17;ep.x+=a.k*.07;if(a.br&&!Jeu.vr)ep.copy(po).add(tv.set(a.k*.2,-.5,.16));a.bras.position.copy(po);a.bras.lookAt(ep)}

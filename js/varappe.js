@@ -13,7 +13,7 @@ Va.baud=new T3.Group();sc.add(Va.baud);
 /* jambes : hanche, genou, cheville */
 const jambeG=(()=>{const g=new T3.CylinderGeometry(.062,.07,1,10,1,true);g.translate(0,.5,0);return fusion([[g,0x26343f]])})(),genouG=fusion([[new T3.SphereGeometry(.066,10,8),0x26343f]]);
 Va.jambes=[0,1].map(()=>[jambeG,jambeG,genouG].map(g=>{const m=new T3.Mesh(g,mainMat);m.frustumCulled=false;sc.add(m);return m}));
-function jambes(vis){Va.jambes.forEach((J,i)=>{for(const m of J)m.visible=vis;if(!vis)return;const k=i?1:-1,b=bottes[i],h=V(tete.p.x+k*.085,tete.p.y-.84,tete.p.z+.04),c=b.p.clone().add(V(0,.31,.075)),d=c.clone().sub(h),l=d.length(),A=.4,B=.34,x=clamp((A*A-B*B+l*l)/(2*l),.05,l),y=Math.sqrt(Math.max(0,A*A-x*x)),g=h.clone().addScaledVector(d,x/l).add(V(k*.88,.12,-.25).normalize().multiplyScalar(y));
+function jambes(vis){Va.jambes.forEach((J,i)=>{for(const m of J)m.visible=vis;if(!vis)return;const k=i?1:-1,b=bottes[i],h=cote(k*.085,-.84,.04).add(tete.p),c=b.p.clone().add(cote(0,.31,.075)),d=c.clone().sub(h),l=d.length(),A=.4,B=.34,x=clamp((A*A-B*B+l*l)/(2*l),.05,l),y=Math.sqrt(Math.max(0,A*A-x*x)),g=h.clone().addScaledVector(d,x/l).add(cote(k*.88,.12,-.25).normalize().multiplyScalar(y));
   tendre(J[0],h,g);tendre(J[1],g,c);J[2].position.copy(g)})}
 const segs=[...Array(11)].map(()=>{const m=cordeM();m.visible=false;return m});
 for(const a of P){a.mains=mainG.map(g=>{const m=new T3.Mesh(g,mainMat);m.scale.x=a.k;m.frustumCulled=false;m.visible=false;sc.add(m);return m});a.cm=new T3.Mesh(coinG,coinMat);a.cm.visible=false;a.cm.frustumCulled=false;sc.add(a.cm);
@@ -65,7 +65,7 @@ const qualiteBroche=(x,y)=>{const g=glace(x,y);return clamp((g.fin>.5?.2:lerp(1,
 function poserBroche(c,n,q,a){const m=new T3.Group(),b=new T3.Mesh(brocheG,coinMat),d=new T3.Mesh(degaineG,coinMat);b.quaternion.setFromUnitVectors(V(0,0,1),n);b.position.copy(c).addScaledVector(n,.018);d.position.copy(c).addScaledVector(n,.034);m.add(b,d);sc.add(m);S.clac(c);Eclats.glace(c,n,6,.7);
   protege({x:c.x,y:c.y,p:c.clone().addScaledVector(n,.04).add(V(0,-.21,.01)),q,m,nom:'Broche',fem:'e'},'Broche',a,q<.45?(glace(c.x,c.y).fin>.5?'trop peu de glace ici':'mauvaise glace, elle tiendra mal'):'')}
 function viderCoins(){for(const c of Va.coins)sc.remove(c.m);Va.coins.length=0;Va.stock=STOCK[LIEU];Va.cailloux=false;for(const h of prises){h.cassee=false;h.usee=0;if(h.m)h.m.visible=true}for(const a of P){a.coin=false;a.br=null;a.h=null;a.sec=0}}
-function cordes(vis){for(const s of segs)s.visible=false;Va.pied.visible=Jeu.etat!=='sommet'&&!Jeu.glacier;Va.baud.visible=vis;jambes(vis);if(!vis)return;Va.baud.position.set(tete.p.x,tete.p.y-.7,tete.p.z+.03);for(const l in Va.rack){Va.rack[l].visible=l===LIEU;Va.rack[l].count=Math.max(0,Va.stock-P.filter(a=>a.coin||a.br).length)}const L=[...(Jeu.glacier?[]:[Va.base]),...[...Va.coins].sort((a,b)=>a.y-b.y).map(c=>c.p),V(tete.p.x,tete.p.y-.755,tete.p.z-.115)];for(let i=1;i<L.length;i++){segs[i].visible=true;tendre(segs[i],L[i-1],L[i])}}
+function cordes(vis){for(const s of segs)s.visible=false;Va.pied.visible=Jeu.etat!=='sommet'&&!Jeu.glacier;Va.baud.visible=vis;jambes(vis);if(!vis)return;Va.baud.position.copy(cote(0,-.7,.03)).add(tete.p);Va.baud.rotation.y=Jeu.cap;for(const l in Va.rack){Va.rack[l].visible=l===LIEU;Va.rack[l].count=Math.max(0,Va.stock-P.filter(a=>a.coin||a.br).length)}const L=[...(Jeu.glacier?[]:[Va.base]),...[...Va.coins].sort((a,b)=>a.y-b.y).map(c=>c.p),cote(0,-.755,-.115).add(tete.p)];for(let i=1;i<L.length;i++){segs[i].visible=true;tendre(segs[i],L[i-1],L[i])}}
 
 /* ----- Chute : on tombe sous la protection d'à peu près la corde donnée au-dessus. Trop long, elle s'arrache, freine un peu, et la suivante prend le choc ----- */
 const triees=()=>[...Va.coins].sort((a,b)=>b.y-a.y);
@@ -90,7 +90,7 @@ function balancer(dt){const e=Jeu.el,w=5.4;if(tenus().length){Jeu.el=null;return
    Gâchette avec le piolet en main ; ou, main libre (piolet laissé planté), en serrant la poignée comme pour tout le reste. */
 const axe=V();
 function broches(a,dt){
-  const libreM=a.etat==='plante',serre=libreM&&a.b.serre&&!a.pb.serre,on=a.b.gach||!!a.br?.poing,app=a.b.gach&&!a.pb.gach||serre,ceint=Jeu.vr&&a.hp.distanceTo(V(tete.p.x+a.k*.2,tete.p.y-.68,tete.p.z+.02))<.24;
+  const libreM=a.etat==='plante',serre=libreM&&a.b.serre&&!a.pb.serre,on=a.b.gach||!!a.br?.poing,app=a.b.gach&&!a.pb.gach||serre,ceint=Jeu.vr&&a.hp.distanceTo(cote(a.k*.2,-.68,.02).add(tete.p))<.24;
   if(!a.br){if(!Jeu.vr||!app||!ceint)return false;if(!Va.stock){etiquette(tete.p.clone().add(V(0,-.25,-.45)),'Plus de broche','',AMBRE,1);return false}a.br={v:0,c:null,d:V(),neuf:true,poing:serre};S.clic();hap(a,.4,40);return true}
   if(!Jeu.vr)return true;const b=a.br;if(b.poing&&!a.b.serre){a.br=null;S.clic();hap(a,.2,25);return true}axe.set(0,-.12,-1).normalize().applyQuaternion(a.hq);
   if(!b.c){b.d.copy(axe);const x=a.hp.x+axe.x*.2,y=a.hp.y+axe.y*.2,z=a.hp.z+axe.z*.2;
@@ -114,7 +114,7 @@ function mainsNues(dt){
       if(joue()&&!Jeu.intro){
         if(a.etat==='plante'){if(auto?appui:!on)lacherMain(a)}
         else{
-          const ceint=a.hp.distanceTo(V(tete.p.x+a.k*.2,tete.p.y-.68,tete.p.z+.02).applyAxisAngle(V(0,1,0),0))<.24;
+          const ceint=a.hp.distanceTo(cote(a.k*.2,-.68,.02).add(tete.p))<.24;
           if(a.coin){const f=fissure(a.pp.x,a.pp.y),pres=f.d<.12&&a.pp.z-F(f.x,f.y)<.17;if(pres&&!a.pr)hap(a,.25,25);a.pr=pres;
             if(auto?appui:relache){if(pres){const an=Math.acos(clamp(dgt.dot(V(0,.45,-.9).normalize()),-1,1))*DEG;poserCoin(f,lerp(1,.3,ss(22,75,an)),a);a.coin=false}else if(ceint||!auto){a.coin=false;S.clic()}}}
           else if(appui&&ceint){if(Va.stock>0){a.coin=true;S.clic();hap(a,.4,40)}else etiquette(tete.p.clone().add(V(0,-.25,-.45)),'Plus de coinceur','',AMBRE,1)}
@@ -131,7 +131,7 @@ function mainsNues(dt){
 /* ----- Mains : souris ou doigt ----- */
 const rq=[repere(V(-.12,.75,-.6),V(.75,-.1,-.5)),repere(V(.12,.75,-.6),V(-.75,-.1,-.5))];
 function platRoche(dt){
-  for(const a of P){const w=a.vise;pb.set(a.k*.25,-.4,-.52).applyQuaternion(cam.quaternion).add(tete.p);qb.copy(cam.quaternion).multiply(rq[a.i]);
+  for(const a of P){const w=a.vise;pb.set(a.k*.25,-.4,-.52).applyQuaternion(tete.w).add(tete.p);qb.copy(tete.w).multiply(rq[a.i]);
     if(a.sec){pb.y-=.16+.03*Math.sin(now*22);pb.x+=.02*Math.sin(now*19)}
     if(w){w.t+=dt;if(w.h){poseMain(w.h,a.k,pa,qa);const k=doux(clamp(w.t/.2));a.hp.lerpVectors(w.p0,pa,k);a.hp.z+=Math.sin(k*Math.PI)*.07;a.hq.copy(w.q0).slerp(qa,k);if(k>=1){a.vise=null;prendre(a,w.h);hisseR()}}
       else{const f=w.f,n=normale(f.x,f.y,.1);repere(V(0,.45,-.9),V(-a.k*.5,-.6,-.3),qa);pa.set(f.x,f.y-.02,F(f.x,f.y)).addScaledVector(n,.13);const k=doux(clamp(w.t/.35));a.hp.lerpVectors(w.p0,pa,k);a.hq.copy(w.q0).slerp(qa,k);if(w.t>.95){a.vise=null;a.coin=false;poserCoin(f,w.q,a)}}
