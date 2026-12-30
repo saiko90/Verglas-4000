@@ -34,7 +34,8 @@ const touches={};addEventListener('keydown',e=>{if(!hud.hidden){touches[e.code]=
 function tournerPlat(dt){const s=(touches.ArrowLeft?1:0)-(touches.ArrowRight?1:0);if(s&&libreCap()&&Jeu.etat!=='corde'&&!geste)pivoter(s*1.7*dt);else if(['grimpe','chute','crev'].includes(Jeu.etat)&&Math.abs(rig.rotation.y)>.002&&Jeu.etat!=='crev'){const y=Math.atan2(2*(rig.quaternion.w*rig.quaternion.y),1-2*rig.quaternion.y**2);pivoter(-y*(1-Math.exp(-6*dt)))}}
 /* ----- Boucle ----- */
 function image(t,fr_){
-  const dt=Math.min(.05,(t-dern)/1000||.016);dern=t;Jeu.tx=t;nb++;if(t-tnb>1000){Jeu.ips=Math.round(nb*1000/(t-tnb));nb=0;tnb=t;Flu.noter(Jeu.ips);
+  /* en passant du navigateur au casque, l'horloge peut reculer d'un rien : le temps, lui, n'avance que vers l'avant */
+  const dt=t>dern?Math.min(.05,(t-dern)/1000):.004;dern=t;Jeu.tx=t;nb++;if(t-tnb>1000){Jeu.ips=Math.round(nb*1000/(t-tnb));nb=0;tnb=t;Flu.noter(Jeu.ips);
     /* casque qui peine : on allège les matières, une fois pour toutes */
     if(Jeu.vr&&Jeu.etat!=='menu'){Jeu.lent=Jeu.ips<64?(Jeu.lent||0)+1:0;if(Jeu.lent>4&&!Jeu.leger){Jeu.leger=true;for(const m of[mur.mat,Decor.mat,falaise.mat,Vide.mat])if(m){m.defines.LEGER=1;m.needsUpdate=true}}}}
   if(Jeu.pause&&!Jeu.vr)return;horloge(dt);U.uT.value=now;
@@ -48,7 +49,7 @@ function image(t,fr_){
     if(Jeu.etat==='sol'&&LIEU==='roche'){const s=(touches.KeyD?1:0)-(touches.KeyA||touches.KeyQ?1:0),pl=platSous(tete.p.x,rig.position.y);if(s&&pl){Jeu.nh=(Jeu.nh||0)+1;note('pas',1.6*dt);rig.position.x=clamp(rig.position.x+s*1.6*dt,pl.x0+.1,pl.x1-.1)}}if(Jeu.etat==='corde'&&(touches.ArrowDown||touches.KeyX))Va.descendre(dt)}
   if(!Jeu.vr)tournerPlat(dt);
   const te=clos(),ma=!te&&Jeu.glacier&&(Jeu.etat==='marche'||Jeu.etat==='sommet');if(ma){tete.p.copy(tete.l).applyQuaternion(rig.quaternion).add(rig.position);tete.f.set(0,0,-1).applyQuaternion(tete.q).applyQuaternion(rig.quaternion);Glacier.marche(dt)}else if(!te)corps(dt);rig.updateMatrixWorld();tete.p.copy(tete.l).applyQuaternion(rig.quaternion).add(rig.position);tete.f.set(0,0,-1).applyQuaternion(tete.q).applyQuaternion(rig.quaternion);tete.w.copy(rig.quaternion).multiply(tete.q);majCap(dt);
-  if(te)(Jeu.etat==='four'?Four:Tente).vie(dt);else if(ma)Glacier.corps();else if(LIEU==='roche'){if(!Jeu.vr)platRoche(dt);mainsNues(dt)}else{if(!Jeu.vr)mainsPlat(dt);piolets(dt)}if(!ma&&!te)pieds(dt);Tente.outils();Va.maj(dt);Sac.maj(dt);Tente.maj(dt);Four.maj(dt);Meteo.maj(dt);Dangers.maj(dt);Choucas.maj(dt);Faune.maj(dt);Vie.maj(dt);Nuit.pose();
+  if(te)(Jeu.etat==='four'?Four:Tente).vie(dt);else if(ma)Glacier.corps();else if(LIEU==='roche'){if(!Jeu.vr)platRoche(dt);mainsNues(dt)}else{if(!Jeu.vr)mainsPlat(dt);piolets(dt)}if(!ma&&!te)pieds(dt);Tente.outils();Va.maj(dt);Sac.maj(dt);Tente.maj(dt);Four.maj(dt);Meteo.maj(dt);Dangers.maj(dt);Faune.vivre(Choucas,dt);Faune.vivre(Rapaces,dt);Faune.vivre(Bouquetins,dt);Vie.maj(dt);Nuit.pose();
   const alt=Math.max(0,rig.position.y),st=Jeu.st;st.haut=Math.max(st.haut,alt);
   if(joue()&&Jeu.etat!=='sol'){const T=tenus();if(LIEU==='roche'){if(T.length&&(tete.p.y>HAUT+.1||tete.p.y>HAUT-.4&&T.some(a=>a.h?.som)))arrivee()}else if(Jeu.glacier){if(tete.p.y>HAUT+.1&&T.length)Glacier.sortie()}else{if(!st.glacon&&alt>3.4)tombeGlacon();if(!st.coulee&&alt>6)coulee();if(Jeu.aventure&&alt>4.6)Meteo.baisse();if(tete.p.y>HAUT+.1&&T.length)arrivee()}}
   majGlacon(dt);majCoulee(dt);
