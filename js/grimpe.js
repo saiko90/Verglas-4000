@@ -60,7 +60,7 @@ function impact(a,c,n,v,lat,att){
     st.ok++;st.best=Math.max(st.best,r.tenue);const d=.016+.034*r.tenue;a.etat='plante';a.tenu=Jeu.vr?(M().auto||!!a.b.serre):true;a.grace=.5;a.tenue=r.tenue;a.coince=r.coince;a.dg=0;a.sol=.11;a.c.copy(c);
     a.q.copy(a.hq);a.p.copy(c).addScaledVector(LAME.clone().applyQuaternion(a.q),d).sub(POINTE.clone().applyQuaternion(a.q));a.s0=V(0,1,0).applyQuaternion(a.hq);
     S.tchok(pt,r.tenue);hap(a,.55+.45*r.tenue,45+45*r.tenue);Eclats.glace(pt,n,5+Math.round(7*(1-r.tenue)));Eclats.poudre(pt,5,.02,.5,.5,.45);Traces.une(pt,n,.085);trous.push({x:c.x,y:c.y});
-    etiquette(eq,`${r.msg} ${Math.round(r.tenue*100)} %`,petit,r.tenue>.56?EAU:r.tenue>.36?AMBRE:CORAIL);
+    etiquette(eq,`${r.msg} ${Math.round(r.tenue*100)} %`,petit,r.tenue>.6?EAU:r.tenue>.36?AMBRE:CORAIL);
     if(Jeu.etat!=='sol')Jeu.etat='grimpe';rebase();Jeu.lib=0;if(st.ok===2)$('#aide').hidden=true;
   }else{
     if(r.type==='casse'){const rr=rnd(.12,.19);cratere(c.x,c.y,rr,.035+.02*Math.random());S.casse(pt);hap(a,1,170);Eclats.plaque(pt,n,rr);Eclats.poudre(pt,16,.09,.8,.9,.6);
@@ -91,7 +91,7 @@ function corps(dt){
   if(Jeu.vr&&Jeu.etat!=='sommet'){tete.p.copy(tete.l).applyQuaternion(rig.quaternion).add(p);const e=tete.p.z-F(tete.p.x,tete.p.y);let d=0;if(e<.3)d=(.3-e)*Math.min(1,dt*14);else if(p.y>.05){if(e<.46)d=Math.min(.46-e,dt*.22);else if(e>.68)d=Math.max(.68-e,-dt*.3)}
     if(d){p.z+=d;for(const a of P)a.r0.z+=d}const dx=clamp(tete.p.x,-1.9,1.9)-tete.p.x;if(dx){p.x+=dx;for(const a of P)a.r0.x+=dx}}
   /* tenue : un mauvais coup glisse sous la charge */
-  if(p.y>.05)for(const a of T){const ch=T.length>1?.45:1;if(a.tenue<.56){a.tenue-=dt*ch*(.6-a.tenue)*.3;a.cr-=dt*ch;if(a.cr<0){a.cr=.35+a.tenue*1.9*Math.random()+.1;S.craque(a.c,clamp(.75-a.tenue));hap(a,.55-a.tenue*.5,70);Eclats.glace(a.c,V(0,0,1),2,.6);a.p.y-=.004}}
+  if(p.y>.05)for(const a of T){const ch=T.length>1?.45:1;if(a.tenue<.6){a.tenue-=dt*ch*(.68-a.tenue)*.3;a.cr-=dt*ch;if(a.cr<0){a.cr=.35+a.tenue*1.9*Math.random()+.1;S.craque(a.c,clamp(.75-a.tenue));hap(a,.55-a.tenue*.5,70);Eclats.glace(a.c,V(0,0,1),2,.6);a.p.y-=.004}}
     if(Jeu.vr&&Jeu.mode==='amples'&&a.s0){const s=V(0,1,0).applyQuaternion(a.hq),lv=Math.acos(clamp(s.dot(a.s0),-1,1))*DEG;if(lv>58){a.tenue-=dt*.45;a.lv=(a.lv||0)-dt;if(a.lv<0){a.lv=1;S.craque(a.c,.7);hap(a,.6,80);etiquette(a.c.clone().add(V(0,.1,.12)),'Tu fais levier','garde le manche contre la glace',AMBRE,1.1)}}}
     if(a.tenue<.14)arrache(a)}
 }
