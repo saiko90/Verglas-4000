@@ -46,7 +46,7 @@ const Rapaces={L:[],pret:false,tp:11,fois:0,
     /* un passage de temps en temps, le premier très vite ; jamais pendant une chute ou une rafale */
     if((this.tp-=dt)<0&&!this.L.some(e=>e.passe)&&['sol','grimpe','corde','marche'].includes(Jeu.etat)&&!Jeu.intro){this.tp=rnd(38,75);const e=this.L[this.fois++%3===1?1:0];Jeu.glacier&&LIEU==='glace'?this.passer(e,rnd(5,8),rnd(3,5)):this.passer(e)}
     for(const e of this.L){const m=e.m;m.visible=true;let bas=.0;
-      if(e.passe){const q=e.passe,v=(e.k==='aigle'?13:11.5)*lerp(1,.62,Math.exp(-(((q.pr-q.u)*q.l/6)**2)));q.u+=v*dt/q.l;if(q.u>=1){e.passe=null;e.a=Math.atan2(e.p.z-tete.p.z-22,e.p.x);continue}q.c.getPointAt(q.u,tv);/* le grimpeur a bougé depuis : la trajectoire glisse avec lui */tv.add(t0.copy(tete.p).sub(q.h0).multiplyScalar(ss(0,q.pr,q.u)*.8));e.v.copy(tv).sub(e.p).divideScalar(Math.max(dt,.004));if(e.v.length()>30)e.v.setLength(v);e.p.copy(tv);
+      if(e.passe){const q=e.passe,v=(e.k==='aigle'?13:11.5)*lerp(1,.62,Math.exp(-(((q.pr-q.u)*q.l/6)**2)));q.u=clamp(q.u+v*dt/q.l);if(q.u>=1||!(q.l>1)){e.passe=null;e.a=Math.atan2(e.p.z-tete.p.z-22,e.p.x);continue}q.c.getPointAt(q.u,tv);/* le grimpeur a bougé depuis : la trajectoire glisse avec lui */tv.add(t0.copy(tete.p).sub(q.h0).multiplyScalar(ss(0,q.pr,q.u)*.8));e.v.copy(tv).sub(e.p).divideScalar(Math.max(dt,.004));if(e.v.length()>30)e.v.setLength(v);e.p.copy(tv);
         const av=(q.pr-q.u)*q.l/v;if(!q.cri&&av<2.1){q.cri=true;e.k==='aigle'?S.aigle(e.p):S.gypaete(e.p)}if(!q.fait&&av<.32){q.fait=true;S.passage(e.p);note('rapace')}bas=Math.abs(av)<1.3?0:.9}
       else{e.a+=dt*(e.k==='aigle'?.62:.42)*e.s;const b=this.cible(e,.45),d=t0.copy(b).sub(e.p),l=d.length();d.multiplyScalar(Math.min(1,(e.k==='aigle'?10.5:9.5)/(l+.001))*Math.min(1,.4+l*.15));e.v.addScaledVector(d.multiplyScalar(1).sub(e.v),Math.min(1,dt*1.1));e.p.addScaledVector(e.v,dt);if(LIEU==='roche'&&e.p.z<4)e.v.z+=dt*14;e.t-=dt;if(e.t<0){e.bat=e.bat?0:1;e.t=e.bat?rnd(.9,1.8):rnd(4,9)}bas=e.bat*.8}
       e.am=damp(e.am,bas,3,dt);e.ph+=dt*(e.k==='aigle'?11:9);e.u.set(e.ph,e.am);
@@ -116,7 +116,9 @@ const Bouquetins={N:4,L:[],pret:false,
     this.m.instanceMatrix.needsUpdate=true;this.A.needsUpdate=true;this.B.needsUpdate=true}};
 /* hauteur de la neige du sommet, dans le repère du replat (voir decor.js) */
 const replatY=(x,z)=>10.62+(fb(x*.6,z*.6,3)-.5)*.3+ss(-3.5,-9,z)*3.6+ss(2.6,8,Math.abs(x))*1.5-ss(-2.1,-1.15,z)*.42;
-const Faune={neuf(){Rapaces.neuf();Bouquetins.neuf()},maj(dt){Rapaces.maj(dt);Bouquetins.maj(dt)},
+const Faune={neuf(){Rapaces.neuf();Bouquetins.neuf()},
+  /* un animal n'arrête jamais une ascension : en cas de pépin, il disparaît et le jeu continue */
+  vivre(o,dt){if(o.casse)return;try{o.maj(dt)}catch(e){o.casse=true;console.error(e);U.uAi.value.w=0;for(const m of[o.m,o.g2,...(o.L||[]).map(e=>e.m)])if(m?.isObject3D)m.visible=false}},
   /* au sommet, l'aigle vient saluer, à hauteur des yeux */
   sommet(){const e=Rapaces.L[0];if(e&&Meteo.te<.3)Rapaces.passer(e,4.6,.35,1)}};
 Object.assign(S,{
