@@ -36,6 +36,7 @@ legend{padding:0 0 7px;font-weight:700}
 .choix label:has(:checked){background:rgba(24,96,108,.86);box-shadow:inset 0 0 0 2px var(--eau)}
 .choix label:has(:focus-visible){outline:3px solid var(--eau);outline-offset:3px}
 #novr{margin-top:16px;font-size:18px;opacity:.88}
+#charge{font-weight:700;color:var(--eau)}
 #err,#gl{margin-top:16px;color:var(--corail);font-weight:700}
 #hud{position:fixed;inset:0;pointer-events:none;padding:max(16px,env(safe-area-inset-top)) 18px 18px}
 #hud .h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
@@ -63,6 +64,7 @@ legend{padding:0 0 7px;font-weight:700}
     <h1>Verglas <span>4000</span></h1>
     <p>Traverse le glacier, grimpe la cascade aux piolets, puis la falaise à mains nues. Ou entraîne-toi sur un seul terrain.</p>
     <div class="go"><button id="bvr" hidden>Grimper en VR</button><button id="bplat">Grimper ici</button></div>
+    <p id="charge">Je prépare la montagne, quelques secondes…</p>
     <p id="err" role="alert" hidden></p>
     <fieldset><legend>Ton parcours</legend><div class="choix">
       <label class="grand"><input type="radio" name="mur" value="aventure">Aventure complète<small>Le glacier, la cascade de glace, puis la falaise, d'une traite.</small></label>
@@ -111,5 +113,6 @@ if(!ok){const p=document.createElement('p');p.id='gl';p.textContent=window.THREE
 <script src="js/glacier.js"></script>
 <script src="js/tuto.js"></script>
 <script src="js/commandes.js"></script>
+<script>document.querySelector('#charge').remove()</script>
 </body>
 </html>
