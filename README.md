@@ -25,21 +25,31 @@ Réglages (m/s) : gestes doux 0,9 / 1,9 / 4,4 ; gestes amples 1,8 / 3,2 / 6,6 (m
 ## La grande falaise : le plan (`js/voies.js`)
 Tout ce qui décide du trajet est dans ce fichier : le relief, le topo et les prises en découlent.
 - **`PLATS`** : les vires où l'on tient debout, avec leur relais. Pied du mur, Vire aux choucas (6 m), Grande Vire (9,25 m), Vire du soleil (17,25 m).
-- **`VOIES`** : huit voies, leurs prises et leur couleur. `imp` marque un cul-de-sac : la magnésie de ses prises dépend du niveau (`U.uMi`), et le jeu ne le dit qu'à celui qui y reste bloqué (`CULS`).
-- **`FIS`** : les fissures, lignes brisées dans n'importe quelle direction. On y coince la main ou une protection partout.
+- **`VOIES`** : huit voies, leurs prises et leur couleur. `imp` marque un cul-de-sac : le jeu ne le dit qu'à celui qui y reste bloqué (`CULS`).
+- **`FIS`** : les fissures, lignes brisées dans n'importe quelle direction. `z` donne leur largeur par tronçon : main entière, `d` doigts seulement, `l` trop large, `g` bouchée par la glace (il faut passer à côté). Un coinceur n'est bon que dans la bonne largeur.
 - **`solSous(x, y)`** : hauteur du sol sous un corps, ou -400 au-dessus du vide. À gauche de `COUPE` (`js/vide.js`), il n'y a plus de terrasse.
 - **Vires** (`js/grimpe.js`, `Fc` et `Jeu.retab`) : le corps reste dehors tant que les jambes ne sont pas passées, puis le rétablissement se fait seul quand la poitrine dépasse le bord.
 - **`Topo`** (`js/topo.js`) : la feuille dessinée à la main dans le sac, avec une croix rouge là où l'on est. Presque vide en hardcore.
-- **`Choucas`** (`js/choucas.js`) : sept oiseaux qui volent plus bas que le grimpeur, un seul appel de dessin. L'un d'eux dort sur une vire.
+
+## Les animaux (`js/choucas.js`, `js/faune.js`)
+- **Choucas** : quinze, sur les trois terrains, en un seul appel de dessin. L'un d'eux dort sur la Vire aux choucas. Une barre en main, bras tendu : l'un d'eux vient la manger (`Choucas.mendier`), puis va se percher près du four à cristaux (`perchoir`). Un lagopède se cache sur la Vire du soleil.
+- **`Rapaces`** : un aigle royal et un gypaète barbu tournent dans le vide et longent parfois la paroi (`passer`). Leur ombre est calculée dans le shader de la roche (`uAi`, `uAa`, `uAb`), elle épouse donc le relief. L'aigle revient au sommet.
+- **`Bouquetins`** : un mâle au pied du mur, une femelle et son cabri sur leurs gradins (`GRADINS`, ajoutés à l'aile droite par `falaise.gradin`), un autre au sommet. Ils broutent, regardent le joueur, et fuient de gradin en gradin.
 
 ## Le rocher (`js/roche.js`, `js/varappe.js`)
 - **Relief** (`forme`, `carter`) : calculé une fois dans une carte de hauteurs, au pas de 6,25 cm. La paroi est découpée en trente morceaux, chacun en deux finesses (`falaise.affiner`) : 80 000 à 190 000 triangles par vue.
-- **Prises** (`falaise.sculpter`) : taillées dans le relief et de la même couleur que la paroi. La magnésie est un attribut des sommets ; `U.uM` règle sa quantité (facile 1,3, normal 0,9, hardcore 0). Formes : bac, réglette, plat, fissure, inversée, corde. La qualité dépend de la forme et de la position du corps. Les prises sombres cassent.
+- **Prises** (`falaise.sculpter`) : taillées dans le relief et de la même couleur que la paroi. Formes : bac, réglette, plat, fissure, inversée. La qualité dépend de la forme et de la position du corps.
+- **Une montée n'est jamais la même** (`falaise.tirer`) : à chaque départ, selon le niveau, des prises manquent (0, 20 ou 36 %) et d'autres sont fendues (elles sont craquelées et cassent en deux secondes). `passe` vérifie qu'on peut toujours aller d'une prise à la suivante. La magnésie (`craies`) est partout en facile, sur une prise sur deux en normal, nulle part en hardcore ; les mains du joueur en laissent là où il passe.
+- **Le déclic** (`verrou`) : une prise n'est sûre qu'une fois verrouillée, entre 0,2 et 0,5 s selon sa forme. La manette frémit, puis tape un coup. Lâcher l'autre main avant, c'est glisser.
+- **Le souffle** (`effort`) : hisser son poids coûte de la force, et grimper trop vite essouffle (`Jeu.ess`) ; les mains se verrouillent alors moins vite.
+- **Dangers** (`js/dangers.js`) : rafales au-dessus de sept mètres, annoncées par un sifflement (s'accrocher à deux mains), et pierres qui tombent (se coller au rocher). Sans effet en facile.
 - **Avant-bras** : ils se vident sur un seul bras, une mauvaise prise ou un surplomb, et récupèrent relâchés, plus vite en les secouant.
-- **Coinceurs** : huit, à poser dans les fissures. La chute s'arrête au dernier coinceur qui tient ; un coinceur mal orienté peut sauter.
+- **Coinceurs** : à poser dans les fissures. La chute s'arrête au dernier coinceur qui tient ; un coinceur mal orienté peut sauter. On peut s'accrocher à sa sangle, et le reprendre en tirant droit vers soi (`Va.tirerCoin`).
 
 ## En solo : protections et chutes (`js/varappe.js`)
-Personne n'assure. Huit broches à glace ou huit coinceurs, posés par le grimpeur, arrêtent la chute.
+Personne n'assure. Les broches à glace et les coinceurs posés par le grimpeur arrêtent la chute.
+- **Le matériel est compté** (`REGLES`, `js/corde.js`) : facile, dix protections et corde sans limite ; normal, cinq protections et treize mètres de corde ; hardcore, trois protections et dix mètres et demi. La corde part du dernier relais, passe par chaque protection (`Va.trace`) et retient le grimpeur quand il n'y a plus de mou (`Va.retenir`).
+- **S'en sortir** : redescendre au relais et remonter la corde, reprendre les coinceurs du bas, ou accrocher la tente en pleine paroi. Dedans, la boucle jaune en fait un relais : la corde et le matériel repartent de là. Évanoui, on s'y réveille. Elle remonte avec la corde au relais suivant (`Tente.remonter`). La cavité aux cristaux est un relais aussi.
 - On tombe d'un peu moins de deux fois la distance au-dessus de la dernière protection.
 - Une protection encaisse 1 m + 4,2 m × sa qualité (`capacite`). Au-delà, elle s'arrache, freine un peu la chute, et la suivante prend le choc.
 - En pratique : une bonne protection tous les deux mètres.
@@ -47,9 +57,10 @@ Personne n'assure. Huit broches à glace ou huit coinceurs, posés par le grimpe
 - **Pendu** : protection sur le côté, on part en pendule (`balancer`). Joystick gauche vers le bas pour descendre (`Va.descendre`), ou main sur main sur la corde pour remonter (`Va.brin`).
 
 ## Pieds et niveaux (`js/pieds.js`)
-On baisse la tête : chaque joystick bouge son pied, on le lâche pour poser. À la souris : `F`, puis on glisse le pied et on relâche. L'anneau sous le pied donne la couleur de l'appui.
+Accroché au mur, on baisse la tête : chaque joystick bouge son pied, on le lâche pour poser. À la souris : `F`, puis on glisse le pied et on relâche. L'anneau sous le pied donne la couleur de l'appui.
 - `facteurPieds` règle la fatigue des bras : × 0,5 avec deux bons pieds, × 1 avec des pieds automatiques, × 2,2 dans le vide. Un appui sous 38 % finit par glisser.
 - **Facile** : pieds automatiques, rien ne lâche. **Normal** : pieds automatiques mais moyens. **Hardcore** : pieds à la main, une chute au sol remet tout à zéro.
+- Debout sur le sol ou sur une vire, baisser la tête ne sélectionne pas les pieds.
 - Dans le casque, au sol, le clic du joystick droit change de niveau.
 
 ## Survie, sac et tente (`js/survie.js`, `js/tente.js`)
