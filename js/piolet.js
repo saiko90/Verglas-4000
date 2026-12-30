@@ -43,29 +43,31 @@ function geoGant(tint){
   L.push([new T3.CylinderGeometry(.044,.041,.05,12),tint,M4([.008,-.004,.066],[Math.PI/2,0,0])]);
   return fusion(L)}
 /* avant-bras : part du poignet vers le coude (+Z), il suit le bras */
-function geoManche(){const c=(a,b,h,z,k)=>[new T3.CylinderGeometry(a,b,h,12,1,true),k,M4([0,0,z],[Math.PI/2,0,0])];return fusion([c(.05,.043,.09,.045,0x33505f),c(.058,.05,.12,.15,0x2f4a58),[new T3.SphereGeometry(.058,12,8),0x2f4a58,M4([0,0,.21],[0,0,0],[1,1,1.1])],[new T3.TorusGeometry(.0505,.004,6,14),0xe8edf0,M4([0,0,.088])]])}
-function geoBotte(){
+function geoManche(){const c=(a,b,h,z,k)=>[new T3.CylinderGeometry(a,b,h,12,1,true),k,M4([0,0,z],[Math.PI/2,0,0])];return fusion([c(.05,.043,.09,.045,0x33505f),c(.06,.05,.19,.185,0x2f4a58),[new T3.SphereGeometry(.06,12,8),0x2f4a58,M4([0,0,.28],[0,0,0],[1,1,1.1])],[new T3.TorusGeometry(.0505,.004,6,14),0xe8edf0,M4([0,0,.088])]])}
+function geoBotte(cr=true){
   const L=[],b=(w,h,d,c,p,r)=>L.push([new T3.BoxGeometry(w,h,d),c,M4(p,r)]),s=new T3.SphereGeometry(1,10,8);
   b(.094,.022,.29,0x14181b,[0,.011,0]);L.push([s,0xd4581c,M4([0,.055,-.085],[0,0,0],[.049,.046,.066])],[s,0xd4581c,M4([0,.07,.04],[0,0,0],[.05,.066,.1])],[new T3.CylinderGeometry(.056,.05,.15,10),0x22292f,M4([0,.15,.055],[-.12,0,0])],[new T3.CylinderGeometry(.072,.058,.2,10),0x2f4c5b,M4([0,.31,.075],[-.12,0,0])]);
-  b(.1,.012,.2,0x9aa6ae,[0,-.006,-.02]);const c=new T3.ConeGeometry(.007,.042,5);
+  if(!cr)return fusion(L);b(.1,.012,.2,0x9aa6ae,[0,-.006,-.02]);const c=new T3.ConeGeometry(.007,.042,5);
   for(const x of[-.036,.036]){for(const z of[-.09,-.02,.06,.12])L.push([c,0xb4bfc6,M4([x,-.03,z],[Math.PI,0,0])]);L.push([c,0xc3ced5,M4([x*.6,-.004,-.162],[-Math.PI/2-.2,0,0],[1.1,1.35,1.1])])}
   return fusion(L)}
 
 /* ----- Éclats, étincelles, poudre ----- */
 const Eclats={L:[],
-  faire(sc){this.m=new T3.InstancedMesh(fusion([[new T3.TetrahedronGeometry(1),0xbfe6f0]]),matDecor({brille:true}),90);this.m.frustumCulled=false;this.m.count=0;sc.add(this.m);
+  faire(sc){this.m=new T3.InstancedMesh(fusion([[new T3.TetrahedronGeometry(1),0xbfe6f0]]),matDecor({brille:true}),90);this.m.frustumCulled=false;this.m.count=0;sc.add(this.m);this.m2=new T3.InstancedMesh(fusion([[new T3.DodecahedronGeometry(1),0x54483f]]),matDecor(),90);this.m2.frustumCulled=false;this.m2.count=0;sc.add(this.m2);
     const N=this.N=360,g=new T3.BufferGeometry();this.pp=new T3.Float32BufferAttribute(N*3,3);this.pa=new T3.Float32BufferAttribute(N*4,4);g.setAttribute('position',this.pp);g.setAttribute('aC',this.pa);this.P=[];
     this.pt=new T3.Points(g,new T3.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uH:{value:800}},vertexShader:`attribute vec4 aC;uniform float uH;varying vec4 vC;void main(){vC=aC;vec4 p=viewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;float s=fract(aC.a)*.1+.004;vC.a=floor(aC.a)/20.;gl_PointSize=clamp(uH*s/max(-p.z,.08),1.,90.);}`,
       fragmentShader:`varying vec4 vC;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vC.rgb,vC.a*smoothstep(1.,.25,d));
       #include <colorspace_fragment>
       }`}));this.pt.frustumCulled=false;this.pt.renderOrder=20;sc.add(this.pt);this.neige=[...Array(130)].map(()=>({o:V(rnd(-4,4),rnd(-3,3),rnd(-4,4)),s:rnd(.3,1)}));this.mt=new T3.Matrix4();this.v=V()},
   glace(p,n,k,f=1){for(let i=0;i<k;i++){if(this.L.length>=88)this.L.shift();const s=rnd(.004,.012)*f*(Math.random()<.2?2.1:1);this.L.push({p:p.clone(),v:V(rnd(-1.1,1.1)*f+n.x,rnd(-.4,1.7)*f,n.z*rnd(.5,1.7)*f),s:V(s*rnd(.7,1.8),s*rnd(.7,1.8),s*.6),r:new T3.Euler(rnd(6),rnd(6),0),w:rnd(-9,9),t:rnd(1.4,2.6)})}},
+  pierre(p,n,k,f=1){for(let i=0;i<k;i++){if(this.L.length>=88)this.L.shift();const s=rnd(.006,.017)*f;this.L.push({roc:1,p:p.clone(),v:V(rnd(-.7,.7)+n.x,rnd(-.5,.9),n.z*rnd(.4,1.4)),s:V(s*rnd(.7,1.6),s*rnd(.7,1.3),s),r:new T3.Euler(rnd(6),rnd(6),0),w:rnd(-8,8),t:rnd(1.8,2.8)})}},
   plaque(p,n,r){for(let i=0;i<9;i++){const a=i/9*6.28+rnd(.5),q=p.clone().add(V(Math.cos(a)*r*.55,Math.sin(a)*r*.55,.02));if(this.L.length>=88)this.L.shift();this.L.push({p:q,v:V(Math.cos(a)*.35,rnd(-.2,.5),rnd(.4,1.1)),s:V(r*rnd(.2,.4),r*rnd(.2,.4),.012),r:new T3.Euler(0,0,a),w:rnd(-4,4),t:3})}this.glace(p,n,18,1.25)},
   feu(p,n,k=16){for(let i=0;i<k;i++)this.pt1(p,V(rnd(-1.8,1.8),rnd(-1,2.2),n.z*rnd(.4,2.2)),rnd(.18,.4),.0045,[3,1.5,.4],1,5)},
   poudre(p,k,e=.05,v=.5,t=.8,a=.5){for(let i=0;i<k;i++)this.pt1(V(p.x+rnd(-e,e),p.y+rnd(-e,e),p.z+rnd(e)),V(rnd(-v,v),rnd(-v*.5,v),rnd(v)),t*rnd(.6,1.3),rnd(.015,.05),[.85,.92,1],a,.8)},
   pt1(p,v,t,s,c,a,g){if(this.P.length>=this.N-131)this.P.shift();this.P.push({p:p.clone(),v,t,T:t,s,c,a,g})},
-  maj(dt,tete){let k=0;const m=this.mt,q=Decor.q||(Decor.q=Q());
-    for(let i=this.L.length-1;i>=0;i--){const e=this.L[i];e.t-=dt;if(e.t<0){this.L.splice(i,1);continue}e.v.y-=9*dt;e.p.addScaledVector(e.v,dt);e.r.x+=e.w*dt;e.r.y+=e.w*.7*dt;const z=F(e.p.x,e.p.y);if(e.p.z<z&&Math.abs(e.p.x)<3){e.p.z=z;e.v.z=Math.abs(e.v.z)*.35+.15;e.v.x*=.7}if(e.p.y<.02){e.p.y=.02;e.v.set(0,0,0);e.w=0;e.t=Math.min(e.t,.6)}m.compose(e.p,q.setFromEuler(e.r),e.s);this.m.setMatrixAt(k++,m)}
+  maj(dt,tete){let k=0,kr=0;const m=this.mt,q=Decor.q||(Decor.q=Q());
+    for(let i=this.L.length-1;i>=0;i--){const e=this.L[i];e.t-=dt;if(e.t<0){this.L.splice(i,1);continue}e.v.y-=9*dt;e.p.addScaledVector(e.v,dt);e.r.x+=e.w*dt;e.r.y+=e.w*.7*dt;const z=F(e.p.x,e.p.y);if(e.p.z<z&&Math.abs(e.p.x)<3){e.p.z=z;e.v.z=Math.abs(e.v.z)*.35+.15;e.v.x*=.7}if(e.p.y<.02){e.p.y=.02;e.v.set(0,0,0);e.w=0;e.t=Math.min(e.t,.6)}m.compose(e.p,q.setFromEuler(e.r),e.s);e.roc?this.m2.setMatrixAt(kr++,m):this.m.setMatrixAt(k++,m)}
+    this.m2.count=kr;this.m2.instanceMatrix.needsUpdate=true;
     this.m.count=k;this.m.instanceMatrix.needsUpdate=true;
     let n=0;const w=(x,y,z,c,al,s)=>{this.pp.setXYZ(n,x,y,z);this.pa.setXYZW(n++,c[0],c[1],c[2],Math.round(clamp(al)*20)+clamp((s-.004)/.1,0,.98))};
     for(let i=this.P.length-1;i>=0;i--){const e=this.P[i];e.t-=dt;if(e.t<0){this.P.splice(i,1);continue}e.v.y-=e.g*dt;e.v.multiplyScalar(1-dt*(e.g>2?.5:2));e.p.addScaledVector(e.v,dt);w(e.p.x,e.p.y,e.p.z,e.c,e.a*Math.min(1,e.t/e.T*1.6),e.s)}
