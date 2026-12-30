@@ -2,7 +2,10 @@
    Rien ne s'affiche devant les yeux. Le givre gagne les bords de la vue et les mains tremblent quand on a froid ;
    on souffle et les bras se vident plus vite quand on a faim ; une main blessée fatigue plus vite. La montre donne les chiffres. */
 const Vie={ch:1,en:1,sa:1,bl:-1,page:0,dormi:false,ko:false,gi:0,so:0,bu:0,bandes:[0,0],
-  neuf(o={}){Object.assign(this,{ch:.95,en:.9,sa:1,bl:-1,dormi:false,ko:false,gi:0},o);this.bandes[0]=this.bandes[1]=0},
+  neuf(o={}){Object.assign(this,{ch:.95,en:.9,sa:1,bl:-1,dormi:false,ko:false,gi:0,av:{en:9,ch:9},mot:''},o);this.bandes[0]=this.bandes[1]=0},
+  /* la montre sonne quand il devient urgent de manger ou de se réchauffer */
+  av:{en:9,ch:9},mot:'',tm:0,
+  prevenir(dt){for(const[k,S1,n,p]of[['en',[.34,.16,.05],'MANGE','une barre dans ton sac'],['ch',[.36,.18,.06],'RÉCHAUFFE-TOI','thermos ou tente']]){const v=this[k],i=S1.filter(s=>v<s).length;if(i>(this.av[k]===9?0:this.av[k])){this.mot=n;this.tm=7;Meteo.bip=3.2;for(let j=0;j<2+i;j++)wait(j*.42).then(()=>{S.bip(P[0].hp);hap(P[0],.75,130)});if(k==='en')S.ventre();etiquette((this.pm||P[0].hp).clone().add(V(.02,.14,0)),k==='en'?i>1?'Tu meurs de faim':'Tu as faim':i>1?'Tu gèles':'Tu as froid',p,i>1?CORAIL:AMBRE,3.2)}this.av[k]=i}if(this.tm>0&&(this.tm-=dt)<=0)this.mot=''},
   get plancher(){return facile()?.3:0},
   /* un bras se vide plus ou moins vite, et récupère plus ou moins bien */
   cout(a){return(1+.8*ss(.42,0,this.en))*(1+.45*ss(.4,0,this.ch))*(a.i===this.bl?1.5:1)*(1+.35*Meteo.te)},
@@ -18,7 +21,7 @@ const Vie={ch:1,en:1,sa:1,bl:-1,page:0,dormi:false,ko:false,gi:0,so:0,bu:0,bande
       if(te){const f=Tente.porte;this.ch+=dt*(Tente.feu?.022:0)+dt*(f>.7?.011:-.0045*Meteo.te)}
       else if(E!=='four'){this.ch-=dt*k*guide*.0088*Meteo.te;if(Meteo.te<.2)this.ch+=(this.ch<.8?.0022:-.0007)*dt}
       if(this.ch<.02)this.sa-=dt*.022*k;if(this.en<.02)this.sa-=dt*.008*k;else if(this.ch>.5&&this.en>.5&&this.bl<0)this.sa+=dt*.0012;
-      const m=this.plancher;this.ch=clamp(this.ch,m);this.en=clamp(this.en,m);this.sa=clamp(this.sa,m);if(this.sa<=0)this.evanouir();
+      const m=this.plancher;this.ch=clamp(this.ch,m);this.en=clamp(this.en,m);this.sa=clamp(this.sa,m);if(this.sa<=0)this.evanouir();this.prevenir(dt);
       /* souffle court quand on a faim, buée quand il gèle */
       if((this.so-=dt)<0){const f=ss(.42,.05,this.en);this.so=f>.02?lerp(4.6,1.6,f):1;if(f>.02)S.souffle(.35+.65*f)}
       if((this.bu-=dt)<0){this.bu=3.4;if(Meteo.te>.3||te||Meteo.aube||E==='four'){const b=bouche(V());for(let i=0;i<7;i++)Eclats.pt1(b,tv.copy(tete.f).multiplyScalar(rnd(.12,.42)).add(V(rnd(-.05,.05),rnd(.02,.1),rnd(-.05,.05))),rnd(.5,1.1),rnd(.02,.045),[.85,.9,1],.12,-.05)}}}
@@ -49,7 +52,7 @@ const icone=(g,k,x,y,s,c)=>{g.save();g.translate(x,y);g.strokeStyle=g.fillStyle=
 function dessineMontre(alt,T){const ma=Jeu.etat==='marche';montre.d((g,w,h)=>{const al=Meteo.bip>0&&Math.floor(now*5)%2;fond(g,w,h,al?'#4a1c14':'#0b1a24',64);
   const barre=(k,n,v,y)=>{const c=teinteV(v);icone(g,k,64,y+14,58,c);tx(g,n,112,y-6,36,CLAIR,700);g.fillStyle='rgba(238,247,251,.18)';g.beginPath();g.roundRect(112,y+20,w-148,20,10);g.fill();if(v>.02){g.fillStyle=c;g.beginPath();g.roundRect(112,y+20,Math.max(20,(w-148)*v),20,10);g.fill()}};
   if(!Vie.page){const p=Meteo.pression(),td=Meteo.tendance(),bas=td==='chute rapide',c=bas?CORAIL:td==='en baisse'?AMBRE:EAU;
-    tx(g,`${Math.round(Meteo.alt()).toLocaleString('fr-CH').replace(/[’'\u202f\u00a0]/g,' ')} m`,34,66,84,CLAIR,800,'left',w-190);tx(g,`${Meteo.temp()}°`,w-30,66,72,CLAIR,700,'right');
+    if(Vie.mot&&Math.floor(now*3)%2){g.fillStyle=CORAIL;g.beginPath();g.roundRect(18,18,w-36,96,20);g.fill();tx(g,Vie.mot,w/2,68,66,ENCRE,900,'center',w-60)}else tx(g,`${Math.round(Meteo.alt()).toLocaleString('fr-CH').replace(/[’'\u202f\u00a0]/g,' ')} m`,34,66,84,CLAIR,800,'left',w-190);if(!(Vie.mot&&Math.floor(now*3)%2))tx(g,`${Meteo.temp()}°`,w-30,66,72,CLAIR,700,'right');
     g.fillStyle='rgba(238,247,251,.2)';g.fillRect(34,126,w-68,3);g.fillRect(34,252,w-68,3);
     const H=Meteo.hist,x0=36,x1=206,lo=Math.min(...H),hi=Math.max(...H),e=Math.max(3,hi-lo);g.strokeStyle=c;g.lineWidth=8;g.lineJoin=g.lineCap='round';g.beginPath();H.forEach((v,i)=>{const x=lerp(x0,x1,i/(H.length-1)),y=190-((v-(hi+lo)/2)/e)*74;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();
     tx(g,`${bas?'↓ ':td==='remonte'?'↑ ':''}${Math.round(p)} hPa`,228,170,58,c,800,'left',w-250);tx(g,td,228,220,40,CLAIR,500,'left',w-250);
@@ -152,3 +155,6 @@ const Sac={ouvert:false,ou:0,st:{...VIVRES},X:{barre:-.205,thermos:-.108,bandage
  for(const n in objG){if(n in VIVRES){const m=Sac.ob[n]=new T3.Mesh(objG[n],objM);m.frustumCulled=false;m.visible=false;sc.add(m)}const m=Sac.ma[n]=new T3.Mesh(objG[n],objM);m.frustumCulled=false;m.visible=false;sc.add(m)}
  {const s=new T3.Mesh(new T3.CircleGeometry(.056,18),new T3.MeshBasicMaterial({color:0x9c4a1c}));s.rotation.x=-Math.PI/2;s.position.y=.012;Sac.ma.casserole.add(s)}
  Sac.lab=panneau(560,150,.2,.0536,sc,true);Sac.lab.m.visible=false}
+Object.assign(S,{
+  /* le ventre qui gargouille */
+  ventre(){if(!this.x)return;const o=this.ou(null,0),t=this.x.currentTime+.15;for(let i=0;i<6;i++)this.to(o,t+i*.12+rnd(.05),.16,.17,70+rnd(60),105+rnd(80),'triangle',.03)}});

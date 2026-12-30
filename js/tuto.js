@@ -135,6 +135,20 @@ const ETAPES={
     {t:'Cul-de-sac',s:'Rien ne passe au-dessus. Il faut redescendre et chercher une autre voie.',info:4.2},
     {t:'Coince une protection',s:Jeu.vr?'Dans la fente noire, le plus haut possible. C\u2019est elle qui va te porter.':'Touche C près de la fente noire. C\u2019est elle qui va te porter.',b:'grip',k:e=>e.prot,saut:()=>facile()||Jeu.etat!=='grimpe'||Va.coins.some(c=>!c.fixe&&c.y>tete.p.y-1)},
     {t:'Lâche tout, puis descends',s:Jeu.vr?'La corde te retient. Joystick gauche vers le bas, jusqu\u2019à la vire.':'La corde te retient. Garde la flèche du bas, jusqu\u2019à la vire.',b:'stickG',k:e=>e.descend/2.2,saut:()=>Jeu.etat==='sol',su:'descend'}],
+  /* tempête sur la grande falaise, quand on sait déjà se servir de la tente */
+  orage:()=>[
+    {t:'La tempête arrive',s:Jeu.vr?'Une minute et demie. Accroche ta tente là où tu es, n\u2019importe où sur le mur, ou fonce au sommet.':'Une minute et demie. Sors ta tente du sac (B), ou fonce au sommet.',info:8},
+    {t:'À l\u2019abri',s:'Ferme la porte, mange chaud, puis dors. Demain il fera beau.',info:6,siT:()=>Jeu.etat==='tente'}],
+  /* au matin, selon l'endroit où l'on a dormi */
+  matin:()=>[{t:'Replie ta tente',s:Jeu.vr?'Serre une des poignées jaunes sur le côté, et garde la main fermée. Elle retourne dans ton sac.':'Dans ton sac, choisis « Replier la tente ».',b:'grip',k:()=>Tente.phase==='sac'?1:.02,saut:()=>Tente.phase==='sac'},{t:'Repars',s:'Le ciel est lavé. Attrape une prise ou la corde, et continue vers la Grande Vire.',info:6}],
+  fin:()=>[{t:'Replie ta tente',s:Jeu.vr?'Serre une des poignées jaunes sur le côté, et garde la main fermée. Elle retourne dans ton sac.':'Dans ton sac, choisis « Replier la tente ».',b:'grip',k:()=>Tente.phase==='sac'?1:.02,saut:()=>Tente.phase==='sac'},{t:'Le sommet est là',s:'La dalle à gauche, le dièdre à droite. Encore sept mètres.',info:6}],
+  /* dans le four : comment prendre les cristaux */
+  cristaux:()=>[
+    {t:'Trois cristaux à prendre',s:'Ceux qui luisent et scintillent se détachent. Regarde partout, même au plafond.',info:5},
+    {t:'Attrape celui d\u2019en face',s:poing()?'Pose ta main dessus, serre la poignée et garde-la serrée. Joystick gauche pour avancer.':'Pose ta main dessus et appuie sur la poignée. Joystick gauche pour avancer.',b:'grip',k:e=>e.cristal||P.some(a=>a.oc?.k==='tresor')?1:0},
+    {t:'Tourne ton poignet',s:'D\u2019un côté, puis de l\u2019autre, comme pour dévisser une ampoule. Il va se décrocher.',b:'visse',k:e=>e.cristal?1:Math.max(0,...P.map(a=>a.oc?.k==='tresor'?a.oc.libre?1:a.oc.e.u*.98:0))},
+    {t:'Range-le dans ton sac',s:poing()?'Desserre la poignée. Il est à toi, tu le retrouveras au sommet.':'Appuie encore sur la poignée. Il est à toi, tu le retrouveras au sommet.',b:'grip',k:e=>e.cristal},
+    {t:'Encore deux',s:'Avance au joystick gauche pour atteindre les autres. Pour sortir, pose ta main au bord du trou et serre.',b:'stickG',k:()=>Four.pris.length/3}],
   /* le lendemain de la tempête, sur la Grande Vire */
   haut:()=>[
     {t:'Replie ta tente',s:Jeu.vr?'Serre une des poignées jaunes sur le côté, et garde la main fermée. Elle retourne dans ton sac.':'Dans ton sac, choisis « Replier la tente ».',b:'grip',k:()=>Tente.phase==='sac'?1:.02,saut:()=>Tente.phase==='sac'},
@@ -150,13 +164,16 @@ function dessineManette(g,x,y,b,pu,k=1){const vif=c=>b===c||b==='stick2'&&c==='s
   g.fillStyle=cl('grip');g.beginPath();g.roundRect(-52,24,26,58,11);g.fill();g.stroke();
   const st=vif('stick')||b==='stickG'||b==='stickD';g.fillStyle=st?`rgba(255,181,77,${.72+.28*pu})`:'rgba(238,247,251,.26)';const dx=st?9*Math.sin(pu*3):0;g.beginPath();g.arc(-8+dx,-38,19,0,7);g.fill();g.stroke();
   g.fillStyle='rgba(238,247,251,.2)';for(const[a,c]of[[32,-52],[38,-24]]){g.beginPath();g.arc(a,c,9,0,7);g.fill();g.stroke()}g.restore()}
-const NOMB={grip:['Poignée','majeur'],gach:['Gâchette','index'],stickD:['Joystick droit','pouce'],stickG:['Joystick gauche','pouce'],stick2:['Joystick','pouce'],leve:['Le geste','']};
+const NOMB={grip:['Poignée','majeur'],gach:['Gâchette','index'],stickD:['Joystick droit','pouce'],stickG:['Joystick gauche','pouce'],stick2:['Joystick','pouce'],leve:['Le geste',''],visse:['Ton poignet','']};
 function dessineGeste(g,x,y,pu){g.save();g.translate(x,y);g.lineCap='round';g.strokeStyle='rgba(238,247,251,.7)';g.lineWidth=9;const a=-.55*pu;g.save();g.translate(-58,-18);g.rotate(a);g.beginPath();g.moveTo(0,0);g.lineTo(18,96);g.stroke();g.lineWidth=12;g.beginPath();g.moveTo(-26,8);g.lineTo(22,-6);g.stroke();g.restore();
   g.strokeStyle=AMBRE;g.fillStyle=AMBRE;g.lineWidth=9;g.beginPath();g.moveTo(-6,64);g.quadraticCurveTo(16,14,72,2);g.stroke();g.beginPath();g.moveTo(94,-2);g.lineTo(64,-18);g.lineTo(68,20);g.closePath();g.fill();g.restore()}
+function dessineVisse(g,x,y,pu,t){const a=.75*Math.sin(t*3.2);g.save();g.translate(x,y);g.save();g.rotate(a);g.fillStyle='rgba(199,166,255,.9)';g.beginPath();g.moveTo(0,-104);g.lineTo(26,-66);g.lineTo(22,6);g.lineTo(-22,6);g.lineTo(-26,-66);g.closePath();g.fill();g.fillStyle='rgba(238,247,251,.85)';g.beginPath();g.roundRect(-44,-14,88,66,26);g.fill();g.fillStyle='rgba(238,247,251,.45)';g.beginPath();g.roundRect(-30,50,60,58,14);g.fill();g.restore();
+  g.strokeStyle=AMBRE;g.fillStyle=AMBRE;g.lineWidth=9;g.lineCap='round';for(const s of[-1,1]){g.beginPath();g.arc(0,0,92,s>0?-.62:Math.PI-.62+1.24-.0,s>0?.50:Math.PI+.62-1.12+1.1,s<0);g.stroke()}for(const[u,v,r]of[[82,48,2.2],[-82,48,.95]]){g.save();g.translate(u,v);g.rotate(r);g.beginPath();g.moveTo(20,0);g.lineTo(-10,-15);g.lineTo(-10,15);g.closePath();g.fill();g.restore()}g.restore()}
 const plier=(g,t,x,y,mw,s,ih,c,w,max=2)=>{g.font=`${w} ${s}px ${FN}`;const L=[];let l='';for(const m of t.split(' ')){const e=l?l+' '+m:m;if(g.measureText(e).width>mw&&l){L.push(l);l=m}else l=e}L.push(l);L.slice(0,max+1).forEach((a,i)=>tx(g,a,x,y+i*ih,s,c,w,'left',mw));return L.length};
 const Tuto={on:reg.tuto!=='non',pile:[],su:new Set(),dits:new Set(),p:panneau(1000,380,.5,.19,sc,true),dir:null,
   lancer(ep){this.pile.length=0;this.ajouter(ep)},
-  ajouter(ep){let L=ETAPES[ep]();if(!this.on)L=ep==='crevasse'?[]:L.slice(0,1);L=L.filter(e=>(!e.si||e.si())&&!(e.su&&this.su.has(e.su)));if(!L.length)return;const u=this.pile[this.pile.length-1];if(u)u.deb=null;this.pile.push({ep,L,i:0,n:L.filter(e=>!e.info).length,deb:null,ok:0});this.redessine=true},
+  retirer(ep){const i=this.pile.findIndex(c=>c.ep===ep);if(i<0)return;this.pile.splice(i,1);this.redessine=true;if(!this.pile.length)this.fermer()},
+  ajouter(ep,force){let L=ETAPES[ep]();if(!this.on&&!force)L=ep==='crevasse'?[]:L.slice(0,1);L=L.filter(e=>(!e.si||e.si())&&!(e.su&&this.su.has(e.su)));if(!L.length)return;const u=this.pile[this.pile.length-1];if(u)u.deb=null;this.pile.push({ep,L,i:0,n:L.filter(e=>!e.info).length,deb:null,ok:0});this.redessine=true},
   /* un petit tuto au bon moment, une seule fois. cle : le geste qu'il apprend */
   proposer(ep,cle){if(ep==='corde'&&this.pile.some(c=>c.ep==='descente'))return false;if(!this.on||this.su.has(cle)||this.dits.has(ep)||this.pile.some(c=>c.ep===ep))return false;this.dits.add(ep);this.ajouter(ep);return true},
   get cour(){return this.pile[this.pile.length-1]},get actif(){return!!this.cour&&!Jeu.intro},
@@ -164,10 +181,10 @@ const Tuto={on:reg.tuto!=='non',pile:[],su:new Set(),dits:new Set(),p:panneau(10
   partir(c){c.deb={ev:{...EV},y:rig.position.y,t:0,h:0};c.a=0},
   suivante(c){c.i++;this.partir(c);c.ok=0;this.redessine=true;if(c.i>=c.L.length){this.pile.splice(this.pile.indexOf(c),1);if(!this.pile.length)this.fermer()}},
   fermer(){this.p.m.visible=false;if(!Jeu.vr){const a=$('#aide');a.hidden=true;a.dataset.k=''}},
-  maj(dt){const c=this.cour,cache=['menu','chute','sommet','four'].includes(Jeu.etat)||c?.ep==='glacier'&&Jeu.etat!=='marche';if(!c||Jeu.intro||cache){this.p.m.visible=false;if(cache&&c)$('#aide').hidden=true;return}
+  maj(dt){const c=this.cour,cache=['menu','chute','sommet'].includes(Jeu.etat)||(Jeu.etat==='four')!==(c?.ep==='cristaux')||c?.ep==='glacier'&&Jeu.etat!=='marche';if(!c||Jeu.intro||cache){this.p.m.visible=false;if(cache&&c)$('#aide').hidden=true;return}
     /* le tuto de la crevasse s'en va quand on est sorti */
     if(c.ep==='crevasse'&&Jeu.etat==='marche'){this.pile.pop();this.redessine=true;return}
-    const e=c.L[c.i];if(!c.ok&&e.saut?.()){this.suivante(c);return}if(!c.deb)this.partir(c);c.deb.t+=dt;let k;
+    const e=c.L[c.i];if(!c.ok&&e.siT&&!e.siT()){this.p.m.visible=false;$('#aide').hidden=true;if(!Meteo.active&&Jeu.etat!=='tente'){this.pile.splice(this.pile.indexOf(c),1);this.redessine=true}return}if(!c.ok&&e.saut?.()){this.suivante(c);return}if(!c.deb)this.partir(c);c.deb.t+=dt;let k;
     if(e.info)k=c.deb.t/(e.info*(e.sf?.()?2.2:1));else{const d=new Proxy({},{get:(_,n)=>(EV[n]||0)-(c.deb.ev[n]||0)});k=clamp(+e.k(d,c.deb)||0);if(rig.position.y<c.deb.y)c.deb.y=rig.position.y;if(e.tenir){c.deb.h=k>=1?c.deb.h+dt:0;if(k>=1&&c.deb.h<e.tenir)k=.98}}
     if(!c.ok&&k>=1){if(e.su)this.su.add(e.su);if(e.info){this.suivante(c);return}c.ok=.85;S.bravo?.();for(const a of P)hap(a,.35,60);this.redessine=true}
     if(c.ok){c.ok-=dt;if(c.ok<=0){this.suivante(c);return}}c.a=c.ok?1:k;
@@ -180,7 +197,7 @@ const Tuto={on:reg.tuto!=='non',pile:[],su:new Set(),dits:new Set(),p:panneau(10
     const cr=Jeu.etat==='crev',d=ma?1.25:.56,ty=D.t+(ma?.16:cr?.22:.1),lx=ma||cr?0:-.27;tv.set(lx,Math.sin(ty)*d,-Math.cos(ty)*d).applyAxisAngle(HAUTY,D.y).add(tete.p);if(p.m.position.distanceTo(tv)>1.5)p.m.position.copy(tv);else p.m.position.lerp(tv,1-Math.exp(-11*dt));p.m.up.set(0,1,0);p.m.lookAt(tete.p);p.m.scale.setScalar(ma?1.75:.66);
     p.t-=dt;if(p.t>0&&!this.redessine)return;p.t=.11;this.redessine=false;const pu=.5+.5*Math.sin(now*5),n=c.L.slice(0,c.i+1).filter(x=>!x.info).length;
     p.d((g,w,h)=>{fond(g,w,h,c.ok?'rgba(16,82,76,.95)':'rgba(12,28,39,.93)',34);const img=!e.info&&e.b,x=img?300:54;
-      if(img){if(e.b==='leve')dessineGeste(g,150,150,pu);else dessineManette(g,e.b==='stickD'||e.b==='stick2'?150:158,150,e.b,pu,e.b==='stickG'?-1:1);const[a,b]=NOMB[e.b];tx(g,a,150,304,36,AMBRE,800,'center',270);if(b)tx(g,b,150,342,30,CLAIR,500,'center',260)}
+      if(img){if(e.b==='leve')dessineGeste(g,150,150,pu);else if(e.b==='visse')dessineVisse(g,150,158,pu,now);else dessineManette(g,e.b==='stickD'||e.b==='stick2'?150:158,150,e.b,pu,e.b==='stickG'?-1:1);const[a,b]=NOMB[e.b];tx(g,a,150,304,36,AMBRE,800,'center',270);if(b)tx(g,b,150,342,30,CLAIR,500,'center',260)}
       tx(g,e.info?'':c.ok?'Bravo !':`Étape ${n} sur ${c.n}`,x,46,34,c.ok?CLAIR:EAU,700);if(!e.info&&!c.ok)tx(g,'A ou X : passer',w-44,46,30,'rgba(238,247,251,.75)',500,'right');
       tx(g,e.t,x,e.info?110:112,72,c.ok?CLAIR:AMBRE,900,'left',w-x-44);plier(g,e.s,x,e.info?196:188,w-x-44,46,54,CLAIR,500,2);
       if(!e.info){g.fillStyle='rgba(238,247,251,.16)';g.beginPath();g.roundRect(x,h-40,w-x-44,12,6);g.fill();if(c.a>.01){g.fillStyle=EAU;g.beginPath();g.roundRect(x,h-40,Math.max(12,(w-x-44)*c.a),12,6);g.fill()}}})}};
