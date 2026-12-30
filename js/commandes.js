@@ -10,7 +10,7 @@ function commence(e){
   if(dy>1.08||dy<-.55||Math.abs(dx)>1){etiquette(tete.p.clone().add(V(clamp(dx,-.5,.5),clamp(dy,-.3,.45),-.62)),'Hors de portée',dy>0?'vise un peu plus bas':'vise plus près de toi',AMBRE,1);return}
   const L=P.filter(a=>a.etat==='main');let a=L.length===2?P[dx<0?0:1]:L[0];if(!a){a=P[0].c.y<P[1].c.y?P[0]:P[1];degager(a)}
   a.vise={c,ph:'arme',t:0};geste={a,id:e.pointerId,h:[[e.clientX,e.clientY,e.timeStamp]]};cv.setPointerCapture?.(e.pointerId)}
-function bouge(e){souris.x=e.clientX/innerWidth*2-1;souris.y=e.clientY/innerHeight*2-1;if(!geste||geste.id!==e.pointerId)return;const h=geste.h;for(const k of e.getCoalescedEvents?.()||[e])h.push([k.clientX,k.clientY,k.timeStamp]);if(h.length>60)h.splice(1,h.length-60);if(e.clientY-Math.min(...h.map(k=>k[1]))>innerHeight*.3)lache(e)}
+function bouge(e){souris.x=e.clientX/innerWidth*2-1;souris.y=e.clientY/innerHeight*2-1;if(!geste||geste.id!==e.pointerId)return;const h=geste.h,ce=e.getCoalescedEvents?.();for(const k of ce?.length?ce:[e])h.push([k.clientX,k.clientY,k.timeStamp]);if(h.length>60)h.splice(1,h.length-60);if(e.clientY-Math.min(...h.map(k=>k[1]))>innerHeight*.3)lache(e)}
 function lache(e){if(!geste||geste.id!==e.pointerId)return;const{a,h}=geste,H=innerHeight;geste=null;let v=0,lat=0,sg=0;
   for(let i=0;i<h.length;i++)for(let j=i+1;j<h.length;j++){const d=h[j][2]-h[i][2];if(d<22||d>320)continue;const x=h[j][0]-h[i][0],y=h[j][1]-h[i][1];if(y<=0)continue;const w=Math.hypot(x,y)/d*1000/H*1.5;if(w>v){v=w;lat=Math.atan2(Math.abs(x),y)*DEG;sg=Math.sign(x)}}
   a.vise.ph='part';a.vise.t=0;Object.assign(a.vise,{v,lat,sg})}
