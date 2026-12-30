@@ -22,7 +22,7 @@ function normaleCoup(x,y){const n=normale(x,y,.13);n.x*=.4;n.y=Math.min(n.y,.22)
 function glace(x,y){
   const e=.095,c0=relief(x,y),creux=clamp(((relief(x+e,y)+relief(x-e,y)+relief(x,y+e)+relief(x,y-e))/4-c0)/.03,-1,1);
   let blanc=ss(.6,.74,n2(x*.95+40,y*.6+9)),fin=ss(.63,.76,n2(x*.85+80,y*.55+33))*ss(1.6,2.8,y)*(1-ss(9,9.8,y));if(fin>blanc)blanc=0;else fin=0;
-  let casse=ss(-.1,.75,-creux)*(1-blanc)*(1-fin),base=lerp(lerp(.93,1,clamp(creux)),.78,clamp(-creux));base=lerp(base,.56,blanc);base=lerp(base,.3,fin);
+  let casse=ss(-.1,.75,-creux)*(1-blanc)*(1-fin),base=lerp(lerp(.93,1,clamp(creux)),.78,clamp(-creux));base=lerp(base,.47,blanc);base=lerp(base,.3,fin);
   for(const c of crateres)if(Math.hypot(x-c.x,y-c.y)<c.r*.95){casse=.08;base=Math.max(base,.95);blanc=fin=0}
   if(y>HAUT-.12){casse=blanc=fin=0;base=.86;return{creux,blanc,fin,casse,base,nom:'neige dure'}}
   const nom=fin>.5?'fine couche sur le rocher':blanc>.5?'glace blanche':creux>.2?'creux':casse>.5?'bosse':'glace bleue';
