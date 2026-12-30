@@ -35,7 +35,7 @@ const Vide={sol:{},
     /* neige de la terrasse, qui s'arrondit au bord */
     for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=(i/nx*2-1)*FLANC,e=bord(x,l),v=j/nz,z=lerp(-.8,e,1-Math.pow(1-v,1.5)),d=e-z;P.push(x,terrain(x,z)+.13*Math.exp(-d*1.6)*(.5+n2(x*.9,1))-.2*Math.exp(-d*9),z);C.push(.80,.87,.95)}
     for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+1,d=a+nx+1,e=d+1;I.push(a,d,b,b,d,e)}
-    const s=new T3.Mesh(maille(P,C,I),matDecor());s.frustumCulled=false;G.add(s);
+    const s=new T3.Mesh(maille(P,C,I),matDecor({neige:true}));s.frustumCulled=false;G.add(s);
     /* la paroi sous nos pieds : une corniche, un creux, puis des ressauts qui s'élargissent jusqu'en bas */
     const L=[],pas=.42;for(let z=-6;z<bord(-FLANC,l);z+=pas*1.6)L.push([-FLANC-.05,z,-1,0]);const n=Math.round(FLANC*2/pas);
     for(let i=0;i<=n;i++){const x=(i/n*2-1)*FLANC,k=(bord(x+.3,l)-bord(x-.3,l))/.6,q=Math.hypot(k,1),co=ss(FLANC-1.2,FLANC,Math.abs(x))*Math.sign(x);let a=-k/q+co,b=1/q;const w=Math.hypot(a,b);L.push([x,bord(x,l),a/w,b/w])}
@@ -47,6 +47,7 @@ const Vide={sol:{},
     const r=new T3.Mesh(maille(p,k,t,true),mR);r.frustumCulled=false;G.add(r);return G},
   faire(sc){const c=new T3.Color(),v=V(),mR=this.mat=matRoche();mR.defines.SOCLE=1;
     for(const l of['glace','roche'])sc.add(this.sol[l]=this.terrasse(l,mR));
+    sc.add(this.loin=new T3.Group());sc=this.loin;
     /* fond de vallée, flancs et chaîne d'en face, en un seul maillage polaire */
     {const na=172,nr=80,P=[],C=[],I=[],A=2.75;for(let j=0;j<=nr;j++){const r=12*Math.pow(215,Math.pow(j/nr,.96));for(let i=0;i<=na;i++){const a=(i/na*2-1)*A,x=Math.sin(a)*r,z=Math.cos(a)*r+.2;P.push(x,vallee(x,z),z)}}
      for(let j=0;j<nr;j++)for(let i=0;i<na;i++){const a=j*(na+1)+i,b=a+1,d=a+na+1,e=d+1;I.push(a,d,b,b,d,e)}

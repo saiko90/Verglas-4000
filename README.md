@@ -1,9 +1,9 @@
 # Verglas 4000
 
-Jeu d'alpinisme en VR. Ce dépôt contient deux murs d'essai de 10 mètres, à grimper dans le navigateur d'un casque Meta Quest ou à la souris.
+Jeu d'alpinisme en VR. Ce dépôt contient trois terrains d'essai (une cascade de glace et une falaise de 10 mètres, un glacier de 70 mètres), à parcourir dans le navigateur d'un casque Meta Quest ou à la souris.
 
 ## Jouer
-- **Casque** : ouvrir la page dans le navigateur du casque, puis « Grimper en VR ». A ou X change de mur, B ou Y change les gestes.
+- **Casque** : ouvrir la page dans le navigateur du casque, puis « Grimper en VR ». A ou X change de terrain, B ou Y change les gestes.
 - **Cascade de glace, souris** : appuyer sur la glace au-dessus de soi, puis glisser vers le bas, sec et droit. `C` visse une broche.
 - **Falaise de pierre, souris** : cliquer sur les prises. `C` pose un coinceur, `S` relâche et secoue le bras le plus fatigué.
 
@@ -32,6 +32,12 @@ On baisse la tête : chaque joystick bouge son pied, on le lâche pour poser. À
 - `facteurPieds` règle la fatigue des bras : × 0,5 avec deux bons pieds, × 1 avec des pieds automatiques, × 2,2 dans le vide. Un appui sous 38 % finit par glisser.
 - **Facile** : pieds automatiques, rien ne lâche. **Normal** : pieds automatiques mais moyens. **Hardcore** : pieds à la main, une chute au sol remet tout à zéro.
 - Dans le casque, au sol, le clic du joystick change de niveau.
+
+## Le glacier (`js/glacier.js`)
+On avance avec les bâtons (ou le joystick gauche) et on sonde la neige. Quatre crevasses barrent le passage ; chacune n'a qu'un pont solide (`Glacier.C` : position, largeur, centre et demi-largeur du pont).
+- Neige pleine : bruit sec et vibration courte. Creux : bruit sourd et vibration molle.
+- Sur un pont creux, ça craque, puis il cède. On tombe dans une vraie paroi de glace : un coup de piolet arrête la chute, puis on remonte.
+- À la souris : Z ou flèche du haut pour avancer, clic sur la neige pour sonder.
 
 ## Autres fichiers
 - `js/outils.js` : maths, bruit, textures

@@ -7,11 +7,11 @@ Decor.faire=function(sc){
       let z=-.32-y*.03+facettes(w,v,2.1,1.35,90,.8)+facettes(w+3+v*.3,v,.8,.6,140,.2);z-=1.25*(1-ss(1.9,3.4,a));z+=ss(4,13,a)*2.6;const top=10.35+fb(x*.4,2,3)*1.9+ss(5,14,a)*3.4;if(y>top)z-=(y-top)*2.2;return z};Decor.roc=R;
    for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const x=(i/nx*2-1)*15,y=-.8+j/ny*15.6;P.push(x,y,R(x,y));falaise.teinte(x,y,c);C.push(c.r,c.g,c.b)}
    for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+1,d=a+nx+1,e=d+1;if(Math.abs((i+.5)/nx*2-1)*15<1.3)continue;I.push(a,b,d,b,e,d)}
-   const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(P,3));g.setAttribute('color',new T3.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();const m=new T3.Mesh(g,Decor.mat=matRoche());m.frustumCulled=false;sc.add(m);Vide.faire(sc)}
+   const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(P,3));g.setAttribute('color',new T3.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();const m=new T3.Mesh(g,Decor.mat=matRoche());m.frustumCulled=false;sc.add(Decor.cotes=m);Vide.faire(sc)}
   /* replat du sommet */
   {const n=34,P=[],C=[],I=[];for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const x=(i/n*2-1)*9,z=-1.15-j/n*8;P.push(x,HAUT+.62+(fb(x*.6,z*.6,3)-.5)*.3+ss(-3.5,-9,z)*3.6+ss(2.6,8,Math.abs(x))*1.5-ss(-2.1,-1.15,z)*.42,z);C.push(.84,.9,.96)}
    for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i,b=a+1,d=a+n+1,e=d+1;I.push(a,b,d,b,e,d)}
-   const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(P,3));g.setAttribute('color',new T3.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();sc.add(new T3.Mesh(g,matDecor()))}
+   const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(P,3));g.setAttribute('color',new T3.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();sc.add(Decor.replat=new T3.Mesh(g,matDecor()))}
   /* mélèzes et arolles */
   {const L=[[new T3.CylinderGeometry(.09,.17,1.3,5),0x3a2a22,M4([0,.6,0])]];for(let k=0;k<5;k++){const r=1.25-k*.23,y=1.25+k*.82;L.push([new T3.ConeGeometry(r,1.35,7),0x1c3a35,M4([0,y,0],[.05*k,k,0])]);L.push([new T3.ConeGeometry(r*.82,.62,7),0xdfeaf5,M4([0,y+.42,0],[.05*k,k,0])])}
    const A=[[-9.6,4.4,.8],[-12.2,5,1],[-7.6,5.7,.55],[10.4,4.7,.9],[12.6,5,.7],[8,6.1,.5]],m=new T3.InstancedMesh(fusion(L),matDecor(),A.length);m.frustumCulled=false;A.forEach(([x,z,s],i)=>m.setMatrixAt(i,new T3.Matrix4().compose(V(x,terrain(x,z)-.12,z),Q().setFromAxisAngle(V(0,1,0),i*1.7),V(s,s*1.1,s))));Decor.camp=new T3.Group();Decor.camp.add(m);sc.add(Decor.camp)}

@@ -30,7 +30,7 @@ function poserPied(b){
 function perdrePied(b,mot){b.man=false;b.q=hard()?0:.3;b.pend=hard();b.t=1;if(mot){S.glisse(b.p);S.pied(b.p);for(const a of P){hap(a,.6,110);a.force=clamp(a.force-.07)}(LIEU==='roche'?Eclats.pierre:Eclats.glace).call(Eclats,b.p.clone().add(V(0,0,-.12)),V(0,0,1),6);etiquette(tete.p.clone().add(V(b.k*.12,-.2,-.5)),'Ton pied glisse !',hard()?'repose-le':'mauvais appui',CORAIL,1.2)}}
 
 function pieds(dt){
-  const y=rig.position.y,sm=Jeu.etat==='sommet',vol=Jeu.etat==='chute',sol=y<.08,bas=Jeu.vr?tete.f.y<-.56:Jeu.bas||tete.f.y<-.6;
+  const y=rig.position.y,sm=Jeu.etat==='sommet',vol=Jeu.etat==='chute'||Jeu.etat==='crev',sol=y<.08,bas=Jeu.vr?tete.f.y<-.56:Jeu.bas||tete.f.y<-.6;
   Jeu.regarde=!facile()&&joue()&&!Jeu.intro&&bas;const q=V();
   for(const b of bottes){
     const a=P[b.k>0?1:0];

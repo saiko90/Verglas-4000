@@ -38,8 +38,8 @@ vec3 soleil(){return mix(vec3(2.1,.85,.5),vec3(2.4,1.7,1.02),uJ);}
 vec3 fin(vec3 c){return 1.-exp(-c*1.3);}
 vec3 brumeB(vec3 d){vec3 c=cielB(normalize(vec3(d.x,max(d.y,.015),d.z)));return mix(c,mix(vec3(.10,.15,.31),vec3(.30,.44,.68),uJ),smoothstep(-.02,-.42,d.y)*.92);}`;
 /* décor et objets : couleurs aux sommets, deux bandes de lumière au bord irrégulier, comme une gouache */
-function matDecor({loin=false,brille=false,vallee=false,brume=.0011}={}){
-  return new T3.ShaderMaterial({uniforms:{...U,uB:{value:brume}},vertexColors:true,defines:{...(loin?{LOIN:1}:{}),...(brille?{BRILLE:1}:{}),...(vallee?{VALLEE:1}:{})},
+function matDecor({loin=false,brille=false,vallee=false,neige=false,brume=.0011}={}){
+  return new T3.ShaderMaterial({uniforms:{...U,uB:{value:brume}},vertexColors:true,defines:{...(loin?{LOIN:1}:{}),...(brille?{BRILLE:1}:{}),...(vallee?{VALLEE:1}:{}),...(neige?{NEIGE:1}:{})},
   vertexShader:GL+`uniform float uB;varying vec3 vW,vN,vC;varying vec4 vF;
   void main(){vec3 p=position;vec3 n=normal;
   #ifdef USE_INSTANCING
@@ -53,6 +53,9 @@ function matDecor({loin=false,brille=false,vallee=false,brume=.0011}={}){
     float n=texture2D(uN,vW.xz*.006+vW.y*.009).r;float o=smoothstep(-34.,34.,vW.y-mix(330.,-190.,uJ)+(n-.5)*60.);
   #else
     float n=texture2D(uN,vW.xz*.21+vW.y*.17).r;float o=smoothstep(-.7,.7,vW.y-uL+(n-.5)*1.4);
+  #endif
+  #ifdef NEIGE                                               /* vaguelettes creusées par le vent, étirées en travers */
+    {float ds=length(cameraPosition-vW),f=1.-smoothstep(6.,34.,ds);vec2 r=(texture2D(uN,vW.xz*vec2(.16,.42)).ba-.5)*1.1+(texture2D(uN,vW.xz*vec2(.55,1.3)+.4).ba-.5)*.7*f;N=normalize(N+vec3(r.x*.7,0.,r.y));}
   #endif
   float l=dot(N,uS);float b=smoothstep(.0,.1,l+(n-.5)*.3)*.55+smoothstep(.38,.5,l+(n-.5)*.28)*.45;
   vec3 amb=mix(mix(vec3(.13,.15,.24),vec3(.30,.30,.36),uJ),mix(vec3(.24,.34,.56),vec3(.50,.68,.92),uJ),N.y*.5+.5);
