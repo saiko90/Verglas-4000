@@ -39,8 +39,10 @@ legend{padding:0 0 7px;font-weight:700}
 #err,#gl{margin-top:16px;color:var(--corail);font-weight:700}
 #hud{position:fixed;inset:0;pointer-events:none;padding:max(16px,env(safe-area-inset-top)) 18px 18px}
 #hud .h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-#alt{font-weight:900;font-size:56px;line-height:.9;font-variant-numeric:tabular-nums;text-shadow:0 1px 10px rgba(12,28,39,.6)}
+#alt{font-weight:900;font-size:50px;line-height:.9;font-variant-numeric:tabular-nums;text-shadow:0 1px 10px rgba(12,28,39,.6)}
 #tps{font-weight:700;font-size:22px;font-variant-numeric:tabular-nums;text-shadow:0 1px 8px rgba(12,28,39,.7)}
+#hud .g{background:rgba(12,28,39,.66);border-radius:8px;padding:11px 15px 10px}
+#ris{font-weight:700;font-size:20px;line-height:1.2;margin-top:4px}
 #hud button{pointer-events:auto;border:0;border-radius:6px;padding:13px 15px;background:rgba(12,28,39,.76);font-size:18px}
 .bt{display:flex;gap:8px}
 #bas{position:absolute;left:18px;right:18px;bottom:max(16px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
@@ -48,7 +50,7 @@ legend{padding:0 0 7px;font-weight:700}
 #aide{position:absolute;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 72px);transform:translateX(-50%);width:min(92%,560px);background:rgba(12,28,39,.86);padding:15px 19px;border-radius:8px;font-size:20px}
 #aide b{color:var(--ambre)}
 @media(min-width:820px){h1{font-size:clamp(60px,min(8.4vw,15vh),104px);white-space:nowrap}h1 span{display:inline}}
-@media(max-width:600px){#menu{background:linear-gradient(0deg,rgba(12,28,39,.92),rgba(12,28,39,.6) 60%,rgba(12,28,39,.05))}.bloc>p{margin:14px 0 16px;font-size:19px}fieldset{margin-top:16px}#bas .bt{flex-direction:column-reverse}#hud .bt button{font-size:17px;padding:12px}.bras{font-size:15px}}
+@media(max-width:600px){#menu{background:linear-gradient(0deg,rgba(12,28,39,.92),rgba(12,28,39,.6) 60%,rgba(12,28,39,.05))}.bloc>p{margin:14px 0 16px;font-size:19px}fieldset{margin-top:16px}#bas .bt{flex-direction:column-reverse}#aide{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 124px);font-size:18px}#hud .bt button{font-size:17px;padding:12px}.bras{font-size:15px}}
 </style>
 </head>
 <body>
@@ -60,7 +62,7 @@ legend{padding:0 0 7px;font-weight:700}
     <div class="go"><button id="bvr" hidden>Grimper en VR</button><button id="bplat">Grimper ici</button></div>
     <p id="err" role="alert" hidden></p>
     <fieldset><legend>Ton mur</legend><div class="choix">
-      <label><input type="radio" name="mur" value="glace">Cascade de glace<small>Deux piolets, une corde qui vient d'en haut.</small></label>
+      <label><input type="radio" name="mur" value="glace">Cascade de glace<small>Deux piolets, et tes broches pour t'assurer.</small></label>
       <label><input type="radio" name="mur" value="roche">Falaise de pierre<small>À mains nues, tu poses tes coinceurs.</small></label>
     </div></fieldset>
     <fieldset><legend>Tes gestes</legend><div class="choix">
@@ -71,8 +73,8 @@ legend{padding:0 0 7px;font-weight:700}
   </div>
 </main>
 <div id="hud" hidden>
-  <div class="h"><div><div id="alt">0,0 m</div><div id="tps">0 s</div></div><div class="bt"><button id="bson" aria-pressed="true">Son activé</button><button id="bq">Quitter</button></div></div>
-  <div id="bas"><div class="bras"><span>Bras gauche</span><i><b id="fg"></b></i></div><div class="bt"><button id="br">Secouer un bras</button><button id="bc" hidden>Coinceur</button></div><div class="bras d"><span>Bras droit</span><i><b id="fd"></b></i></div></div>
+  <div class="h"><div class="g"><div id="alt">0,0 m</div><div id="tps">0 s</div><div id="ris" hidden></div></div><div class="bt"><button id="bson" aria-pressed="true">Son activé</button><button id="bq">Quitter</button></div></div>
+  <div id="bas"><div class="bras"><span>Bras gauche</span><i><b id="fg"></b></i></div><div class="bt"><button id="br">Secouer un bras</button><button id="bc">Broche</button></div><div class="bras d"><span>Bras droit</span><i><b id="fd"></b></i></div></div>
   <div id="aide" hidden></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>

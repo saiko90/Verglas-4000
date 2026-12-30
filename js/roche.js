@@ -1,6 +1,6 @@
 /* ===================== Falaise de pierre =====================
    On grimpe à mains nues. Chaque prise a une forme, donc une qualité, et la position du corps compte autant que la prise.
-   La corde part d'en bas : c'est le dernier coinceur posé qui décide de la longueur de la chute. */
+   Seuls les coinceurs posés arrêtent une chute. */
 let LIEU='glace';
 const FIS=[{a:1.1,b:9.35,X:y=>.62+.3*Math.sin(y*.62+.4)+.11*Math.sin(y*1.9)},{a:3.9,b:8.5,X:y=>-1.28+.2*Math.sin(y*.8+2)}];
 function facettes(x,y,sx,sy,g,pl){ /* blocs taillés : le plus haut de plusieurs plans inclinés */
@@ -113,3 +113,10 @@ function poseMain(h,k,p,q){ /* main posée sur la prise h */
 
 /* ----- Coinceurs ----- */
 function geoCoinceur(){const c=(r,h,k,p,o)=>[new T3.CylinderGeometry(r,r,h,9),k,M4(p,o)],Z=[0,0,Math.PI/2];return fusion([[new T3.CylinderGeometry(.021,.021,.007,10,1,false,0,3.9),0xc6d0d6,M4([-.011,.012,0],[0,0,Math.PI/2])],[new T3.CylinderGeometry(.021,.021,.007,10,1,false,2.6,3.9),0xb3bec5,M4([-.003,.012,0],Z)],[new T3.CylinderGeometry(.021,.021,.007,10,1,false,0,3.9),0xc6d0d6,M4([.006,.012,0],Z)],[new T3.CylinderGeometry(.021,.021,.007,10,1,false,2.6,3.9),0xb3bec5,M4([.014,.012,0],Z)],c(.0035,.036,0x3a444c,[0,.012,0],Z),c(.0045,.09,0x5a666e,[0,-.036,0]),[new T3.BoxGeometry(.036,.01,.012),0xf0b429,M4([0,-.045,0])],[new T3.TorusGeometry(.013,.0035,6,12),0x3a444c,M4([0,-.09,0])],[new T3.BoxGeometry(.012,.07,.003),0xd8432b,M4([0,-.135,0])],[new T3.TorusGeometry(.015,.004,6,12),0xc3ced5,M4([0,-.183,0],[0,0,0],[.8,1.3,1])]])}
+/* broche à glace : tube fileté, la pointe vers -Z, la tête à l'origine */
+function geoBroche(){const X=[Math.PI/2,0,0],L=[[new T3.CylinderGeometry(.0085,.0085,.165,10,1,true),0xb9c5cc,M4([0,0,-.084],X)],[new T3.CylinderGeometry(.0088,.0055,.012,8,1,true),0xdfe7ea,M4([0,0,-.171],[-Math.PI/2,0,0])]];
+  for(let i=0;i<9;i++)L.push([new T3.TorusGeometry(.0098,.0016,4,10),0xe3eaee,M4([0,0,-.045-i*.0135],[.16,.1,0])]);
+  L.push([new T3.CylinderGeometry(.015,.015,.012,8),0x8b969e,M4([0,0,.004],X)],[new T3.BoxGeometry(.03,.062,.004),0xc3ced5,M4([0,-.022,.012])],[new T3.BoxGeometry(.012,.052,.006),0xf0b429,M4([.012,.026,.018],[0,0,-.5])],[new T3.CylinderGeometry(.007,.007,.024,8),0xf0b429,M4([.026,.047,.028],X)]);return fusion(L)}
+function geoDegaine(){return fusion([[new T3.TorusGeometry(.017,.0042,6,14),0xc3ced5,M4([0,-.055,0],[0,.4,0],[.8,1.35,1])],[new T3.BoxGeometry(.014,.085,.004),0x18a0a8,M4([0,-.118,.004])],[new T3.TorusGeometry(.017,.0042,6,14),0xe8641e,M4([0,-.182,.006],[0,-.4,0],[.8,1.35,1])]])}
+/* relais du bas : deux points, une sangle, un anneau */
+function geoRelais(){const L=[];for(const x of[-.12,.12])L.push([new T3.BoxGeometry(.045,.06,.008),0x9aa6ae,M4([x,.06,.0])],[new T3.TorusGeometry(.018,.005,6,12),0xc3ced5,M4([x,.03,.015])]);for(const k of[-1,1])L.push([new T3.BoxGeometry(.014,.145,.004),0xf0b429,M4([k*.06,-.03,.02],[0,0,k*-1.05])]);L.push([new T3.TorusGeometry(.024,.006,7,14),0xe8641e,M4([0,-.085,.03],[0,0,0],[.85,1.25,1])]);return fusion(L)}

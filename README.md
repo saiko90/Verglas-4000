@@ -4,7 +4,7 @@ Jeu d'alpinisme en VR. Ce dépôt contient deux murs d'essai de 10 mètres, à g
 
 ## Jouer
 - **Casque** : ouvrir la page dans le navigateur du casque, puis « Grimper en VR ». A ou X change de mur, B ou Y change les gestes.
-- **Cascade de glace, souris** : appuyer sur la glace au-dessus de soi, puis glisser vers le bas, sec et droit.
+- **Cascade de glace, souris** : appuyer sur la glace au-dessus de soi, puis glisser vers le bas, sec et droit. `C` visse une broche.
 - **Falaise de pierre, souris** : cliquer sur les prises. `C` pose un coinceur, `S` relâche et secoue le bras le plus fatigué.
 
 ## La glace (`js/piolet.js`)
@@ -16,6 +16,12 @@ Réglages (m/s) : gestes doux 0,9 / 1,9 / 4,4 ; gestes amples 1,8 / 3,2 / 6,6 (m
 - **Prises** : bac, réglette, plat, fissure, inversée. La qualité dépend de la forme et de la position du corps. Trois prises sombres cassent.
 - **Avant-bras** : ils se vident sur un seul bras ou une mauvaise prise, et récupèrent relâchés, plus vite en les secouant.
 - **Coinceurs** : six, à poser dans les fissures. La chute s'arrête au dernier coinceur qui tient ; un coinceur mal orienté peut sauter.
+
+## En solo : protections et chutes (`js/varappe.js`)
+Personne n'assure. Huit broches à glace ou six coinceurs, posés par le grimpeur, arrêtent la chute.
+- On tombe d'un peu moins de deux fois la distance au-dessus de la dernière protection.
+- Une protection encaisse 1 m + 4,2 m × sa qualité (`capacite`). Au-delà, elle s'arrache, freine un peu la chute, et la suivante prend le choc.
+- En pratique : une bonne protection tous les deux mètres.
 
 ## Autres fichiers
 - `js/outils.js` : maths, bruit, textures
