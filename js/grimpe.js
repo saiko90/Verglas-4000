@@ -106,11 +106,13 @@ function corps(dt){
     if(c.y<f){const e=f-c.y;c.y=f;for(const a of T)a.r0.y+=e}p.copy(c);
     if(p.y>f+.03&&Jeu.etat==='sol'){Jeu.etat='grimpe';if(!Jeu.st.parti){Jeu.st.parti=true;Jeu.st.t0=now}}
   }else if(Jeu.etat==='sol'&&p.y>f+.03)Jeu.etat='grimpe';
+  /* pendu juste devant une vire, la poitrine plus haut que le bord : on n'y reste pas coincé, on monte dessus */
+  if(Jeu.etat==='corde'&&!Jeu.el&&!T.length){const q=bordVire(tete.p.x,p.y,p.y+tete.l.y);if(q&&p.y+tete.l.y>q.y+.45&&tete.p.x>q.x0&&tete.p.x<q.x1){Jeu.pv=(Jeu.pv||0)+dt;if(Jeu.pv>1.2){Jeu.pv=0;Jeu.etat='grimpe';Jeu.retab=q;Jeu.rv=0;Jeu.nh=(Jeu.nh||0)+1;S.pied(tete.p);for(const a of P)hap(a,.35,90)}}else Jeu.pv=0}
   /* rétablissement : la poitrine passe le bord d'une vire, on pousse sur les bras, les jambes suivent toutes seules */
   if(Jeu.etat==='grimpe'){if(!Jeu.retab&&T.length){const y=p.y+tete.l.y,q=bordVire(tete.p.x,p.y,y);
     /* on voit le dessus de la vire mais on reste pendu au bord : dire comment finir */
     if(q&&y>q.y-.1&&!hard()){Jeu.bord=(Jeu.bord||0)+dt;if(Jeu.bord>2.6&&Jeu.vr&&Va.dit!==q.id){Va.dit=q.id;etiquette(tete.p.clone().add(V(.05,.12,-.5)),'Encore un effort',M().auto?'tire vers le bas, tu passes sur la vire':'tire tes mains jusqu\u2019à la taille',EAU,2.6)}}else Jeu.bord=0;
-    if(q&&y>q.y+.62&&tete.p.x>q.x0&&tete.p.x<q.x1){Jeu.retab=q;Jeu.rv=0;Jeu.nh=(Jeu.nh||0)+1;S.pied(tete.p);for(const a of P)hap(a,.35,90)}}
+    if(q&&y>q.y+.5&&tete.p.x>q.x0&&tete.p.x<q.x1){Jeu.retab=q;Jeu.rv=0;Jeu.nh=(Jeu.nh||0)+1;S.pied(tete.p);for(const a of P)hap(a,.35,90)}}
     if(Jeu.retab){const q=Jeu.retab;Jeu.rv=Math.min(1.15,(Jeu.rv||0)+2.6*dt);const d=Math.min(Jeu.rv*dt,q.y-p.y);p.y+=d;for(const a of P)a.r0.y+=d;if(p.y>=q.y-.001){p.y=q.y;Jeu.retab=null;S.neige(p)}}}else Jeu.retab=null;
   if(!T.length&&p.y>f+.002&&Jeu.etat==='grimpe'&&!Jeu.retab){Jeu.lib+=dt;if(Jeu.lib>.35)chuter()}else Jeu.lib=0;
   if(Jeu.etat==='grimpe'&&p.y<=f+.002){p.y=f;Jeu.etat='sol'}if(Jeu.etat==='sol'&&LIEU==='roche')Va.arrive(platSous(tete.p.x,p.y));

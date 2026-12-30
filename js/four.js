@@ -109,7 +109,7 @@ const Four={ouvert:false,coups:0,pret:false,o:V(),L:[],pris:[],occupe:false,av:n
   arme(a){return!this.ouvert&&this.pres(a,.8)&&['grimpe','corde','sol'].includes(Jeu.etat)&&a.etat==='main'&&!a.oc},
   main(a,dt,app){if(LIEU!=='roche'||!this.pret)return false;if(this.arme(a)){a.mar=true;const r=frapperVers(a,dt,[{p:this.cb,d:V(0,0,-1),r:.42,f:v=>this.coup(v,a)}]);
       /* mais on peut toujours attraper une prise */
-      return r||!(app&&(a.vs||0)<.5)}
+      return r||!(app&&((a.vs||0)<.5||!!trouver(a.pp.x,a.pp.y,a.pp.z,.15)))}
     if(this.ouvert&&this.pres(a,.42)&&['grimpe','corde'].includes(Jeu.etat)){Tente.montrer('Une cavité','serre pour entrer',this.cb.clone().add(V(0,.12,.1)));if(app&&!trouver(a.pp.x,a.pp.y,a.pp.z,.1)){this.entrer();return true}}return false},
   coup(v,a){const f=v/(Jeu.mode==='doux'?1.25:2.5);if(f<.42){S.ting(this.cb,true);if(a)hap(a,.3,30);etiquette(this.cb.clone().add(V(0,.1,.16)),'Ça sonne creux','frappe plus fort',AMBRE,1.3);return}this.coups++;S.quartz(this.cb,this.coups);if(a)hap(a,.9,90);Eclats.glace(this.cb,V(0,0,1),12,1.3);Eclats.poudre(this.cb,10,.2,.6,.8,.5);
     if(this.coups===1)etiquette(this.cb.clone().add(V(0,.1,.16)),'Du quartz !','il y a du vide derrière',EAU,1.8);if(this.coups>=3)this.ouvrir()},
