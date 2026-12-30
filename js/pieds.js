@@ -1,7 +1,7 @@
 /* ===================== Pieds et niveaux =====================
    On baisse la tête, chaque joystick bouge son pied, on lâche pour le poser. La couleur dit si l'appui est bon.
    De bons pieds soulagent les avant-bras ; de mauvais pieds les brûlent, et peuvent glisser. */
-const NIVEAUX={facile:{nom:'Facile',dit:'pieds automatiques, rien ne lâche'},normal:{nom:'Normal',dit:'pieds automatiques mais moyens'},hardcore:{nom:'Hardcore',dit:'tout à la main, une seule vie'}};
+const NIVEAUX={facile:{nom:'Facile',dit:'pieds automatiques, rien ne lâche'},normal:{nom:'Normal',dit:'5 protections, 13 m de corde'},hardcore:{nom:'Hardcore',dit:'3 protections, une seule vie'}};
 const facile=()=>Jeu.niv==='facile',hard=()=>Jeu.niv==='hardcore';
 const teinteQ=q=>q>.65?EAU:q>.38?AMBRE:CORAIL;
 
@@ -66,5 +66,4 @@ function saisirPied(e,c){let b=null,bd=9;for(const o of bottes){const d=Math.hyp
 function glisserPied(e){const c=surGlace(e.clientX,e.clientY);if(c){const b=Jeu.gp.b;b.tp.set(c.x,c.y,0);limiter(b)}}
 function regarderPieds(v){Jeu.bas=v??!Jeu.bas;if(Jeu.bas)$('#aide').hidden=true;$('#bp').setAttribute('aria-pressed',String(!!Jeu.bas))}
 /* magnésie : en facile, elle montre la bonne voie ; en normal, elle est aussi dans les culs-de-sac, où d'autres se sont trompés */
-const magnesie=()=>{U.uM.value={facile:1.3,normal:.9,hardcore:0}[Jeu.niv];U.uMi.value={facile:0,normal:.85,hardcore:0}[Jeu.niv]};magnesie();
-function changerNiveau(n){Jeu.niv=n;magnesie();memo.ecrire({niv:n});dessineConsigne()}
+function changerNiveau(n){Jeu.niv=n;if(!Va.coins.length)Va.stock=dot();if(falaise.g)P.some(a=>a.etat==='plante')?falaise.craies():falaise.tirer();memo.ecrire({niv:n});dessineConsigne()}

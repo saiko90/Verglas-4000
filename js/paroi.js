@@ -29,9 +29,11 @@ function glace(x,y){
   return{creux,blanc,fin,casse,base,nom}}
 
 /* ----- Lumière commune : le jour se lève pendant la montée ----- */
-const U={uS:{value:V(.62,.2,.76).normalize()},uJ:{value:0},uL:{value:9.5},uT:{value:0},uN:{value:null},uM:{value:.62},uMi:{value:.62},
+const U={uS:{value:V(.62,.2,.76).normalize()},uJ:{value:0},uL:{value:9.5},uT:{value:0},uN:{value:null},
   /* météo : uO ciel bouché, uK nuages noirs qui montent, uG épaisseur du brouillard, uC direction du Cervin, uMer mer de nuages ; uP : lampe de la tente (position, force) */
-  uO:{value:0},uK:{value:0},uG:{value:0},uMer:{value:0},uC:{value:V(-.4,0,.92)},uP:{value:new T3.Vector4(0,-99,0,0)}};
+  uO:{value:0},uK:{value:0},uG:{value:0},uMer:{value:0},uC:{value:V(-.4,0,.92)},uP:{value:new T3.Vector4(0,-99,0,0)},
+  /* ombre d'un rapace sur la falaise : position et force, puis de quoi retrouver l'aile et le corps le long d'un rayon (voir faune.js) */
+  uAi:{value:new T3.Vector4(0,0,0,0)},uAa:{value:V(1,0,0)},uAb:{value:V(0,0,1)}};
 const GL=`uniform vec3 uS,uC;uniform float uJ,uL,uT,uO,uK,uG,uMer;uniform sampler2D uN;
 vec3 orage(vec3 d){return mix(vec3(.026,.038,.062),vec3(.40,.46,.54),uJ)*(.74+.38*smoothstep(-.3,.8,d.y));}
 vec3 cielB(vec3 d){float h=max(d.y,0.);

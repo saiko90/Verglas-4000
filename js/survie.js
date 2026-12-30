@@ -14,7 +14,7 @@ const Vie={ch:1,en:1,sa:1,bl:-1,page:0,dormi:false,ko:false,gi:0,so:0,bu:0,bande
   soigner(i){this.sa=Math.min(1,this.sa+.45);if(this.bl===i||this.bl<0)this.bl=-1;this.bandes[i]=1;note('soin');etiquette(P[i].hp.clone().add(V(0,.16,0)),'Main bandée','tu peux serrer de nouveau',EAU,1.8)},
   chauffer(q){this.ch=Math.min(1,this.ch+q)},nourrir(q){this.en=Math.min(1,this.en+q)},
   async evanouir(){if(this.ko)return;this.ko=true;for(const a of P)hap(a,1,400);Nuit.dire('Tu perds connaissance',this.ch<.1?'le froid a gagné':this.en<.1?'plus rien dans le ventre':'trop de blessures');await noir(1,1.1);await wait(1.9);
-    if(hard()){depart();Tuto.lancer(epreuve())}else{Sac.lacher();Tente.annuler();Object.assign(this,{ch:.6,en:Math.max(.45,this.en),sa:.5});if(Jeu.etat==='marche')rebase();else if(Jeu.glacier)await Glacier.sortie();else{depart(true);if(Jeu.biv){if(!Jeu.tempete)bivouac();Tuto.lancer('bivouac')}}}
+    if(hard()){depart();Tuto.lancer(epreuve())}else{Sac.lacher();const base=LIEU==='roche'&&Va.baseId==='tente'&&Tente.enParoi();if(!base)Tente.annuler();Object.assign(this,{ch:.6,en:Math.max(.45,this.en),sa:.5});if(base)Va.reveil();else if(Jeu.etat==='marche')rebase();else if(Jeu.glacier)await Glacier.sortie();else{depart(true);if(Jeu.biv){if(!Jeu.tempete)bivouac();Tuto.lancer('bivouac')}}}
     Nuit.dire('');this.ko=false;await noir(0,1.2)},
   maj(dt){const E=Jeu.etat,vit=['sol','grimpe','corde','marche','tente','crev','four'].includes(E)&&!Jeu.intro;
     if(vit&&!this.ko){const k=facile()?.5:hard()?1.3:1,te=E==='tente',eff=E==='grimpe'?.0016:E==='marche'?.0009:0,guide=Tuto.actif?.65:1;this.en-=dt*k*(te?.0005:.0010+eff);
@@ -60,7 +60,7 @@ function dessineMontre(alt,T){const ma=Jeu.etat==='marche';montre.d((g,w,h)=>{co
   else{const r=expose()?risque():null,dist=ma?Math.max(0,Math.round(Glacier.zl()-(Jeu.aventure?ZM+1.4:FINZ))):0;
     tx(g,ma?`${dist} m à faire`:`${fr(alt)} m`,34,66,80,CLAIR,800,'left',w-60);tx(g,r?(r.sol?'chute au sol':`chute ${fr(r.d)} m`):chrono(T),34,140,48,r?(r.sol||r.arr?CORAIL:r.d>4?AMBRE:CLAIR):CLAIR,700,'left',w-190);tx(g,`${Jeu.ips} i/s`,w-30,140,48,AMBRE,700,'right');g.fillStyle='rgba(238,247,251,.2)';g.fillRect(34,188,w-68,3);
     P.forEach((a,i)=>{const x=34+i*212,q=bottes[i].act?0:bottes[i].q,L=200;tx(g,i?'Droite':'Gauche',x+(i?L:0),228,38,CLAIR,700,i?'right':'left');for(const[v,y,e,c]of[[a.force,290,44,teinteV(a.force)],[q,418,28,teinteQ(q)]]){g.fillStyle='rgba(238,247,251,.18)';g.beginPath();g.roundRect(x,y,L,e,10);g.fill();if(v>.03){g.fillStyle=c;g.beginPath();g.roundRect(x+(i?0:L*(1-v)),y,L*v,e,10);g.fill()}}});
-    tx(g,'bras',w/2,262,36,CLAIR,500,'center');tx(g,'pieds',w/2,388,36,CLAIR,500,'center');tx(g,`protections : ${Va.stock}`,w/2,494,40,CLAIR,500,'center')}})}
+    tx(g,'bras',w/2,262,36,CLAIR,500,'center');tx(g,'pieds',w/2,388,36,CLAIR,500,'center');if(LIEU==='roche'&&!ma&&Va.mou<50){const m=Math.max(0,Va.mou);tx(g,`coinceurs ${Va.stock}`,34,494,42,Va.stock>1?CLAIR:Va.stock?AMBRE:CORAIL,700);tx(g,`corde ${Math.floor(m)} m`,w-34,494,42,m>3.5?CLAIR:m>1?AMBRE:CORAIL,700,'right')}else tx(g,`protections : ${Va.stock}`,w/2,494,40,CLAIR,500,'center')}})}
 
 /* boîtier, plaies et bandes : tout est accroché aux avant-bras */
 {const L=[[new T3.CylinderGeometry(.5,.54,1,4,1),0x1a242b,M4([0,.053,.122],[0,Math.PI/4,0],[.142,.017,.156])],[new T3.TorusGeometry(.0535,.0055,6,22),0x26343f,M4([0,.001,.122],[0,0,0],[1,1,2.6])],[new T3.CylinderGeometry(.006,.006,.012,8),0x9aa6ae,M4([.052,.052,.122],[0,0,Math.PI/2])]],m=new T3.Mesh(fusion(L),matDecor());m.frustumCulled=false;P[0].bras.add(m);montre.m.position.set(0,.0632,.122);montre.m.renderOrder=13;
@@ -113,7 +113,7 @@ const Sac={ouvert:false,ou:0,st:{...VIVRES},X:{barre:-.205,thermos:-.108,bandage
     const arme=LIEU==='glace'&&Jeu.etat!=='marche'&&Jeu.etat!=='tente'&&a.etat==='main';
     if(der&&a.dr-dt<=0)hap(a,.18,18);
     /* dans une cheminée, on a des prises à hauteur d'épaule : elles passent avant le sac */
-    if(der&&app&&Jeu.etat!=='tente'&&!(LIEU==='roche'&&Jeu.etat!=='sol'&&trouver(a.pp.x,a.pp.y,a.pp.z,.14))&&(g||!arme||a.vs<.6&&a.dr>.18)){if(this.ouvert){this.ouvert=false;S.zip();hap(a,.4,40);return true}a.oc={k:'tire',par:g?'gach':'serre',t:0};S.toile(.6);hap(a,.7,80);return true}
+    if(der&&app&&Jeu.etat!=='tente'&&!(LIEU==='roche'&&trouver(a.pp.x,a.pp.y,a.pp.z,Jeu.etat==='sol'?.10:.14))&&(g||!arme||a.vs<.6&&a.dr>.18)){if(this.ouvert){this.ouvert=false;S.zip();hap(a,.4,40);return true}a.oc={k:'tire',par:g?'gach':'serre',t:0};S.toile(.6);hap(a,.7,80);return true}
     if(this.ouvert){const n=this.proche(a.hp);if(n!==a.vuO){a.vuO=n;if(n)hap(a,.2,18)}if(n){this.vu={n,t:.15};if(app){this.prendre(a,n,g?'gach':'serre');return true}}else if(app&&a.hp.distanceTo(this.p)<.24)return true}
     const par=g?'gach':'serre';a.mar=false;if(Jeu.etat==='four')return Four.mainDedans(a,dt,app,par);
     return Four.main(a,dt,app,par)||Va.main(a,dt,app,par)||!a.mar&&Tente.main(a,dt,app,par)},

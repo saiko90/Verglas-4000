@@ -11,24 +11,30 @@ const PLATS=[
   {id:'soleil',nom:'Vire du soleil',y:17.25,x0:-3.6,x1:.5,d:.9,rx:-3.2,ry:18.25}];
 const PLAT={};for(const p of PLATS)PLAT[p.id]=p;
 
+/* z : largeur de la fente par tronçon, en mètres depuis son début. Sans indication, la main entière y tient.
+   d : les doigts seulement, l : trop large, la main flotte, g : bouchée par la glace, il faut passer à côté */
 const FIS=[
-  {pts:[[.55,1.1],[.74,2.6],[.36,4.2],[.64,5.8],[.22,7.3],[.36,8.85]]},      /* 2 : la grande fissure */
+  {pts:[[.55,1.1],[.74,2.6],[.36,4.2],[.64,5.8],[.22,7.3],[.36,8.85]],z:[[1.5,2.5,'d'],[2.5,3.3,'g'],[4.3,5.4,'l'],[6.1,6.9,'g'],[6.9,8,'d']]},      /* 2 : la grande fissure */
   {pts:[[-2.75,2.55],[-3.3,3.0]]},{pts:[[-3.75,3.75],[-4.25,4.3]]},{pts:[[-4.35,5.0],[-4.2,5.75]]},   /* 1 : la rampe */
   {pts:[[-2.15,6.9],[-1.95,7.7],[-1.6,8.6]]},
-  {pts:[[4.72,3.6],[4.95,5.0],[4.84,6.2],[4.95,7.35]]},                      /* 3 : les grandes prises */
-  {pts:[[.78,10.7],[.95,12.5]]},{pts:[[-.42,13.85],[-.82,15.3],[-.72,16.75]]},                        /* 4 : le toit */
+  {pts:[[4.72,3.6],[4.95,5.0],[4.84,6.2],[4.95,7.35]],z:[[.9,1.9,'l'],[1.9,2.6,'g']]},                      /* 3 : les grandes prises */
+  {pts:[[.78,10.7],[.95,12.5]],z:[[.7,1.9,'d']]},{pts:[[-.42,13.85],[-.82,15.3],[-.72,16.75]],z:[[.8,1.5,'g'],[1.5,2.3,'d']]},                        /* 4 : le toit */
   {pts:[[-2.5,11.55],[-3.55,11.62]]},{pts:[[-4.15,11.6],[-5.05,11.72]]},     /* 5 : la traversée */
-  {pts:[[-5.95,12.0],[-5.66,13.6],[-5.88,15.2],[-5.6,16.7]]},                /* 5 : la cheminée */
-  {pts:[[1.78,10.7],[2.42,12.6],[3.06,14.55]]},                              /* 6 : l'écaille */
-  {pts:[[-2.42,20.2],[-2.25,21.1]]},                                         /* 7 : la dalle */
-  {pts:[[-.12,18.25],[-.06,19.8],[-.15,21.4],[-.06,23.45]]}];                     /* 8 : le dièdre */
+  {pts:[[-5.95,12.0],[-5.66,13.6],[-5.88,15.2],[-5.6,16.7]],z:[[.8,2.1,'l'],[2.1,2.8,'g'],[3.7,4.8,'d']]},                /* 5 : la cheminée */
+  {pts:[[1.78,10.7],[2.42,12.6],[3.06,14.55]],z:[[1.1,2.4,'l'],[2.4,3.3,'d']]},                              /* 6 : l'écaille */
+  {pts:[[-2.42,20.2],[-2.25,21.1]],z:[[0,.9,'d']]},                                         /* 7 : la dalle */
+  {pts:[[-.12,18.25],[-.06,19.8],[-.15,21.4],[-.06,23.45]],z:[[.9,1.9,'d'],[1.9,2.6,'g'],[3.4,4.4,'l']]}];                     /* 8 : le dièdre */
+/* demi-largeur du trait noir, largeur et profondeur du sillon, pour chaque sorte de fente */
+const OUVERT={m:[.017,.078,.10],d:[.0055,.055,.065],l:[.046,.125,.15],g:[.032,.085,.035]},FENTE={m:{nom:'Fissure',q:1},d:{nom:'Fissure à doigts',q:.68},l:{nom:'Fissure trop large',q:.54},g:{nom:'Glace',q:.72}};
 /* longueur, encadrement, et l'ancienne lecture « x à la hauteur y » pour les fissures qui montent */
 for(const f of FIS){f.S=[];f.l=0;f.b=[9,9,-9,-9];f.pts.forEach(([x,y],i)=>{f.b=[Math.min(f.b[0],x),Math.min(f.b[1],y),Math.max(f.b[2],x),Math.max(f.b[3],y)];if(!i)return;const[u,v]=f.pts[i-1],l=Math.hypot(x-u,y-v);f.S.push({x:u,y:v,tx:(x-u)/l,ty:(y-v)/l,l,s:f.l});f.l+=l});
   f.a=f.pts[0][1];f.h=f.pts[f.pts.length-1][1];f.X=y=>{const s=f.S.find(s=>y<=s.y+s.ty*s.l)||f.S[f.S.length-1];return s.x+s.tx*(y-s.y)/(s.ty||1)};
-  f.en=t=>{const s=f.S.find(s=>t<=s.s+s.l)||f.S[f.S.length-1],k=t-s.s;return{x:s.x+s.tx*k,y:s.y+s.ty*k,tx:s.tx,ty:s.ty}}}
+  f.en=t=>{const s=f.S.find(s=>t<=s.s+s.l)||f.S[f.S.length-1],k=t-s.s;return{x:s.x+s.tx*k,y:s.y+s.ty*k,tx:s.tx,ty:s.ty}};
+  f.z0=t=>{for(const[a,b,k]of f.z||[])if(t>=a&&t<b)return k;return'm'};f.lg=t=>{const o=[0,0,0];for(const e of[-.07,0,.07]){const q=OUVERT[f.z0(clamp(t+e,0,f.l))];for(let i=0;i<3;i++)o[i]+=q[i]/3}return o}}
 /* point le plus proche sur une fissure : distance, position, et direction de la fente à cet endroit */
-function fissure(x,y,r=9){let b=null,bd=r;for(const f of FIS){const B=f.b;if(x<B[0]-bd||x>B[2]+bd||y<B[1]-bd||y>B[3]+bd)continue;for(const s of f.S){const k=clamp((x-s.x)*s.tx+(y-s.y)*s.ty,0,s.l),px=s.x+s.tx*k,py=s.y+s.ty*k,d=Math.hypot(px-x,py-y);if(d<bd){bd=d;b={d,x:px,y:py,tx:s.tx,ty:s.ty}}}}
-  return b||{d:9,x:99,y:99,tx:0,ty:1}}
+function fissure(x,y,r=9){let b=null,bd=r;for(const f of FIS){const B=f.b;if(x<B[0]-bd||x>B[2]+bd||y<B[1]-bd||y>B[3]+bd)continue;for(const s of f.S){const k=clamp((x-s.x)*s.tx+(y-s.y)*s.ty,0,s.l),px=s.x+s.tx*k,py=s.y+s.ty*k,d=Math.hypot(px-x,py-y);if(d<bd){bd=d;b={d,x:px,y:py,tx:s.tx,ty:s.ty,f,t:s.s+k}}}}
+  if(b){b.z=b.f.z0(b.t);return b}
+  return{d:9,x:99,y:99,tx:0,ty:1,z:'m'}}
 
 /* ----- Les voies -----
    pts : le trajet, pas : écart entre les prises, amp : décalage gauche-droite d'une main à l'autre. imp : cul-de-sac.

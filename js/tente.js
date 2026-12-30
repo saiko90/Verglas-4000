@@ -47,10 +47,17 @@ const Tente={phase:'sac',rot:0,o:V(),c:V(),k:[0,0],pit:[],ouv:0,porte:0,feu:fals
     if(Vie.dormi&&!this.suite&&LIEU==='roche'){this.suite=true;Tuto.lancer(rig.position.y>PLAT.soleil.y-.5?'fin':rig.position.y>PLAT.grande.y-.6?'haut':'matin')}},
   dehors(){const v=this.av||{y:0,e:'sol',x:0,z:1};if(this.feu){this.feu=false;S.rechaud(false)}Sac.ouvert=false;for(const a of P)for(const m of a.mains)m.visible=false;
     if(v.e==='marche'){Jeu.etat='marche';placer(v.x,v.y,v.z,false);for(const b of Glacier.b){b.pl=false;b.t=0}Glacier.voir();return}
+    /* en pleine paroi, on ressort debout sur le toit, vaché aux pitons, si des prises sont à portée de là ; sinon à côté */
+    if(LIEU==='roche'&&this.mur&&v.e!=='sol'){const x=clamp(this.c.x,-bordX(),bordX()),y=this.o.y+1.52;let z=-9;for(let u=.3;u<2;u+=.12)z=Math.max(z,F(x,y+u));if(z-F(x,y+.2)<.6&&prises.some(h=>!h.off&&!h.cassee&&!h.fragile&&h.z!=='g'&&Math.abs(h.x-x)<.68&&h.y-y>1.1&&h.y-y<2)){Jeu.etat='corde';Jeu.el=null;resetPieds();placer(x,y,F(x,y+1.6)+(Jeu.vr?.62:.86),false);for(const b of bottes)b.p.set(x+b.k*.14,y,F(x,y+.1)+.3);for(const a of P)a.hp.copy(tete.p).add(V(a.k*.3,-.5,-.3));wait(.7).then(()=>etiquette(tete.p.clone().add(V(0,.02,-.5)),'Debout sur ta tente','ta base : la corde repart d\u2019ici',EAU,2.6));return}}
     /* on ressort à côté de la tente, sur la vire s'il y a la place, sinon pendu à la corde */
     const bx=bordX(),pl=v.e==='sol'&&LIEU==='roche'?platSous(v.x,v.y):null,a=pl?pl.x0+.12:-bx,b=pl?pl.x1-.12:bx,g=this.c.x-1.36,d=this.c.x+1.36,x=d<=b&&(g<a||Math.abs(d)<=Math.abs(g)||pl&&b-d>g-a)?d:g>=a?g:clamp(this.c.x>(a+b)/2?a:b,a,b);Jeu.etat=v.e;Jeu.el=null;resetPieds();placer(x,v.y,F(x,v.y+1.6)+(Jeu.vr?.62:.86),false);for(const b of bottes)b.p.set(x+b.k*.14,rig.position.y,F(x,v.y+.1)+.3);for(const a of P)a.hp.copy(tete.p).add(V(a.k*.3,-.5,-.3))},
   /* replier : on garde la main serrée sur un piton */
-  plier(a,o,dt,rel){o.n=(o.n||0)-dt;if(o.n<0){o.n=.14;hap(a,.35,30);S.toile(.35)}this.ouv=1-.5*clamp(o.t/.9);if(o.t>.9){a.oc=null;this.phase='sac';this.ouv=0;Sac.st.tente=1;S.toile(1);this.dit(a.hp,'Tente repliée','elle est dans ton sac')}else if(rel){a.oc=null;this.ouv=1}return true},
+  plier(a,o,dt,rel){o.n=(o.n||0)-dt;if(o.n<0){o.n=.14;hap(a,.35,30);S.toile(.35)}this.ouv=1-.5*clamp(o.t/.9);if(o.t>.9){a.oc=null;if(!Va.quitterTente()){this.ouv=1;return true}this.phase='sac';this.ouv=0;Sac.st.tente=1;S.toile(1);this.dit(a.hp,'Tente repliée','elle est dans ton sac')}else if(rel){a.oc=null;this.ouv=1}return true},
+
+  /* accrochée en pleine paroi, loin de toute vire : elle sert de relais */
+  enParoi(){if(!this.mur||this.phase!=='ouverte'||LIEU!=='roche')return false;const p=platSous(this.c.x,this.o.y+.3);return!p||this.o.y-p.y>1.2},
+  /* une fois la corde rappelée depuis plus haut, la tente suit */
+  remonter(){this.neuf();Sac.st.tente=1;S.toile(1);wait(.5).then(()=>etiquette(tete.p.clone().add(V(-.05,.05,-.5)),'La tente remonte avec','elle est dans ton sac',EAU,2.4))},
 
   /* ----- Mains, dehors ----- */
   main(a,dt,app,par){a.mar=false;
