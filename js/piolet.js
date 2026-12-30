@@ -2,8 +2,8 @@
    Repère du piolet : +Y = le manche vers la tête, -Z = la lame, X = le côté. L'origine est dans la main. */
 const POINTE=V(0,.398,-.192), LAME=V(0,-.28,-.96).normalize();
 const MODES={
-  doux:{nom:'Gestes doux',vmin:.9,vopt:1.9,vmax:4.4,tol:1.3,gain:1.7,auto:true,chute:.8},
-  amples:{nom:'Gestes amples',vmin:1.8,vopt:3.2,vmax:6.6,tol:1,gain:1,auto:false,chute:1.4}};
+  doux:{nom:'Gestes doux',vmin:.9,vopt:1.9,vmax:4.4,tol:1.3,gain:1.7,auto:true},
+  amples:{nom:'Gestes amples',vmin:1.8,vopt:3.2,vmax:6.6,tol:1,gain:1,auto:false}};
 
 /* ----- Le coup : vitesse (m/s), lame de travers (degrés), plongée (degrés), glace touchée -> résultat ----- */
 function frappe({x,y,v,lat,att,mode}){
