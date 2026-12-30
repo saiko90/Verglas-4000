@@ -69,9 +69,13 @@ const Vide={sol:{},
        vertexShader:`uniform float uH;void main(){vec4 p=viewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=clamp(uH*1.7/-p.z,2.,14.);}`,
        fragmentShader:`uniform float uJ;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.0,d);gl_FragColor=vec4(vec3(1.,.62,.24)*a*a*1.7*(1.-smoothstep(.25,.8,uJ)),1.);}`}));pt.frustumCulled=false;pt.renderOrder=6;this.bas.push(pt);sc.add(pt)}
     /* nappes de brume, loin sous les pieds : elles défilent quand on monte */
-    {const g=new T3.RingGeometry(40,780,40,3);g.rotateX(-Math.PI/2);const m=this.brume=new T3.Mesh(g,new T3.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,
+    {const g=new T3.RingGeometry(9,780,48,5);g.rotateX(-Math.PI/2);const m=this.brume=new T3.Mesh(g,new T3.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,
        vertexShader:`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-       fragmentShader:GL+`varying vec3 vW;void main(){float r=length(vW.xz);float n=texture2D(uN,vW.xz*.0021+uT*.0006).r*.62+texture2D(uN,vW.xz*.0074-uT*.0011).r*.38;float a=smoothstep(.47,.72,n)*smoothstep(55.,190.,r)*smoothstep(.17,.42,(cameraPosition.y-vW.y)/length(cameraPosition-vW))*.78;gl_FragColor=vec4(fin(mix(vec3(.26,.33,.55),vec3(.80,.82,.95),uJ)*(.8+.5*n)),a);
+       fragmentShader:GL+`varying vec3 vW;void main(){float r=length(vW.xz);float n=texture2D(uN,vW.xz*.0021+uT*.0006).r*.62+texture2D(uN,vW.xz*.0074-uT*.0011).r*.38;float a=smoothstep(.47,.72,n)*smoothstep(55.,190.,r)*smoothstep(.17,.42,(cameraPosition.y-vW.y)/length(cameraPosition-vW))*.78;
+         /* après la tempête : une mer de nuages remplit la vallée, éclairée par le soleil rasant */
+         float m=texture2D(uN,vW.xz*.0034+uT*.0004).r*.55+texture2D(uN,vW.xz*.013-uT*.0007).r*.3+texture2D(uN,vW.xz*.041).r*.15;a=mix(a,smoothstep(.16,.3,m+uMer*.2)*smoothstep(9.,34.,r),uMer);
+         float g2=texture2D(uN,vW.xz*.021+uT*.0009).r,l=smoothstep(.30,.52,m*.8+g2*.22)*.55+smoothstep(.44,.66,m*.72+g2*.3)*.45;vec3 k=mix(mix(vec3(.26,.33,.55),vec3(.80,.82,.95),uJ)*(.8+.5*n),mix(vec3(.42,.43,.62),vec3(.74,.80,.96),uJ)+soleil()*l*vec3(.30,.25,.23),uMer);
+         k=mix(k,brumeB(normalize(vW-cameraPosition)),max(smoothstep(300.,780.,r)*uMer*.75,uO));gl_FragColor=vec4(fin(k),a*(1.-uO));
        #include <colorspace_fragment>
        }`}));m.position.y=-128;m.renderOrder=4;m.frustumCulled=false;this.bas.push(m);sc.add(m)}},
   foret(x,y,z){return ss(.44,.56,fb(x*.016+7,z*.016+1,3)+.12*ss(70,20,Math.hypot(x,z)))*ss(FOND+115,FOND+60,y+(n2(x*.03,z*.03)-.5)*50)*ss(16,30,Math.hypot(x,z))*(1-lac(x,z))*ss(22,40,Math.hypot((x-HAMEAU.x)*.9,z-HAMEAU.z))},
