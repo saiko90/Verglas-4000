@@ -43,7 +43,7 @@ const Glacier={pret:false,L:26,k:{},
   /* ce qu'on voit : le glacier seul, ou sa crevasse avec la paroi grimpable */
   voir(){const on=Jeu.glacier,av=Jeu.aventure,marche=['marche','sommet','menu'].includes(Jeu.etat),fente=on&&!marche,gla=on||av&&LIEU==='glace',murs=!on||av&&marche;
     if(this.g)this.g.visible=!!gla;for(const m of Vide.bas)m.visible=!gla;Vide.loin.rotation.y=gla?(this.dos?.31:Math.PI+.31):0;if(!gla)U.uS.value.copy(SUD);
-    Decor.cotes.visible=Decor.replat.visible=murs;Decor.sac.visible=false;if(gla){mur.m.visible=murs||fente;Vide.sol.glace.visible=Vide.sol.roche.visible=Decor.camp.visible=false;Decor.stalac.visible=murs;Decor.glacon.visible=murs&&!Jeu.st.glacon;Va.pied.visible=false}
+    Decor.cotes.visible=murs&&LIEU!=='roche';Decor.replat.visible=murs;Decor.replat.position.copy(sommet());Vide.gv?.setDrawRange(0,gla?Infinity:Vide.devant);Decor.sac.visible=false;if(gla){mur.m.visible=murs||fente;Vide.sol.glace.visible=Vide.sol.roche.visible=Decor.camp.visible=false;Decor.stalac.visible=murs;Decor.glacon.visible=murs&&!Jeu.st.glacon;Va.pied.visible=false}
     if(this.b)for(const b of this.b)b.m.visible=!!on&&Jeu.etat==='marche'},
   /* retire la neige au-dessus d'une fente, colonne i */
   percer(k,i){const I=this.n.g.index;I.array.fill(0,k.o+i*30,k.o+i*30+30);k.tombe[i]=1;k.lis[i]=0;I.needsUpdate=true},
