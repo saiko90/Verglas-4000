@@ -29,8 +29,8 @@ button,.choix label{font:700 21px/1 "Saira Condensed","Arial Narrow",sans-serif;
 :focus-visible{outline:3px solid var(--eau);outline-offset:3px}
 fieldset{border:0;padding:0;margin:18px 0 0}
 legend{padding:0 0 7px;font-weight:700}
-.choix{display:flex;gap:8px}
-.choix label{flex:1;padding:11px 14px;border-radius:6px;background:rgba(12,28,39,.66);box-shadow:inset 0 0 0 1px rgba(238,247,251,.28);display:block}
+.choix{display:flex;flex-wrap:wrap;gap:8px}
+.choix label{flex:1 1 128px;padding:11px 14px;border-radius:6px;background:rgba(12,28,39,.66);box-shadow:inset 0 0 0 1px rgba(238,247,251,.28);display:block}
 .choix small{display:block;font-weight:500;font-size:17px;line-height:1.25;margin-top:6px;opacity:.86}
 .choix input{position:absolute;opacity:0}
 .choix label:has(:checked){background:rgba(24,96,108,.86);box-shadow:inset 0 0 0 2px var(--eau)}
@@ -60,12 +60,13 @@ legend{padding:0 0 7px;font-weight:700}
 <main id="menu">
   <div class="bloc">
     <h1>Verglas <span>4000</span></h1>
-    <p>Deux murs d'essai de dix mètres. Sur la glace, l'angle et la vitesse du piolet décident. Sur le rocher, ce sont tes avant-bras.</p>
+    <p>Trois terrains d'essai. Sur la glace, l'angle et la vitesse du piolet décident. Sur le rocher, ce sont tes avant-bras. Sur le glacier, c'est ta prudence.</p>
     <div class="go"><button id="bvr" hidden>Grimper en VR</button><button id="bplat">Grimper ici</button></div>
     <p id="err" role="alert" hidden></p>
-    <fieldset><legend>Ton mur</legend><div class="choix">
+    <fieldset><legend>Ton terrain</legend><div class="choix">
       <label><input type="radio" name="mur" value="glace">Cascade de glace<small>Deux piolets, et tes broches pour t'assurer.</small></label>
       <label><input type="radio" name="mur" value="roche">Falaise de pierre<small>À mains nues, tu poses tes coinceurs.</small></label>
+      <label><input type="radio" name="mur" value="glacier">Glacier<small>Tes bâtons sondent la neige. Dessous, des crevasses.</small></label>
     </div></fieldset>
     <fieldset><legend>Tes gestes</legend><div class="choix">
       <label><input type="radio" name="mode" value="doux">Gestes doux<small>Petits mouvements. Rien à serrer.</small></label>
@@ -99,6 +100,7 @@ if(!ok){const p=document.createElement('p');p.id='gl';p.textContent=window.THREE
 <script src="js/grimpe.js"></script>
 <script src="js/varappe.js"></script>
 <script src="js/pieds.js"></script>
+<script src="js/glacier.js"></script>
 <script src="js/commandes.js"></script>
 </body>
 </html>
