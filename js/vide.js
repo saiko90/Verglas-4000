@@ -1,7 +1,7 @@
 /* ===================== Le vide =====================
    Les deux murs partent d'une terrasse de neige au bord d'un à-pic de deux cents mètres :
    large sous la cascade, réduite à une vire étroite sous la falaise. Tout en bas, la forêt, un lac gelé et un hameau donnent l'échelle. */
-const FOND=-205,BORD={glace:7.4,roche:2.5},FLANC=15.3;
+const FOND=-205,BORD={glace:7.4,roche:2.5},FLANC=15.3,COUPE=-3.15;          /* COUPE : à gauche de cette abscisse, la falaise plonge droit dans le vide */
 /* bord de la terrasse, à l'abscisse x : jamais plus court que les rochers des côtés */
 const bord=(x,l)=>{const a=Math.abs(x),u=BORD[l]+(l==='roche'?.4:.9)*(n2(x*.42+3,l==='roche'?7:2)*2-1),v=ss(3.6,13,a)*2.9+1.75+.5*n2(x*.8,5),h=clamp(.5+.5*(u-v)/1.4);return lerp(v,u,h)+1.4*h*(1-h)};
 const terrain=(x,z)=>(n2(x*.7,z*.7)-.5)*.16*ss(1.5,5,Math.hypot(x,z))+(n2(x*2.1,z*2.1)-.5)*.05*ss(1.2,2.4,Math.hypot(x,z));
@@ -31,18 +31,18 @@ function vallee(x,z){
   return y}
 const maille=(P,C,I,ex)=>{const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(P,3));g.setAttribute('color',new T3.Float32BufferAttribute(C,3));if(ex)g.setAttribute('aE',new T3.Float32BufferAttribute(new Float32Array(P.length/3),1));g.setIndex(I);g.computeVertexNormals();return g};
 const Vide={sol:{},
-  terrasse(l,mR){const G=new T3.Group(),c=new T3.Color(),nx=112,nz=20,P=[],C=[],I=[];
+  terrasse(l,mR){const G=new T3.Group(),c=new T3.Color(),ro=l==='roche',nx=ro?84:112,nz=20,P=[],C=[],I=[],xg=ro?COUPE:-FLANC;
     /* neige de la terrasse, qui s'arrondit au bord */
-    for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=(i/nx*2-1)*FLANC,e=bord(x,l),v=j/nz,z=lerp(-.8,e,1-Math.pow(1-v,1.5)),d=e-z;P.push(x,terrain(x,z)+.13*Math.exp(-d*1.6)*(.5+n2(x*.9,1))-.2*Math.exp(-d*9),z);C.push(.80,.87,.95)}
+    for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=ro?lerp(xg,FLANC,Math.pow(i/nx,1.12)):(i/nx*2-1)*FLANC,e=bord(x,l)*(ro?ss(xg-.6,xg+.75,x+.3*n2(x*3,4)):1),v=j/nz,z=lerp(-.8,e,1-Math.pow(1-v,1.5)),d=Math.min(e-z,ro?(x-xg)*1.2+.02:9);P.push(x,terrain(x,z)+.13*Math.exp(-d*1.6)*(.5+n2(x*.9,1))-.2*Math.exp(-d*9),z);C.push(.80,.87,.95)}
     for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+1,d=a+nx+1,e=d+1;I.push(a,d,b,b,d,e)}
     const s=new T3.Mesh(maille(P,C,I),matDecor({neige:true}));s.frustumCulled=false;G.add(s);
     /* la paroi sous nos pieds : une corniche, un creux, puis des ressauts qui s'élargissent jusqu'en bas */
-    const L=[],pas=.42;for(let z=-6;z<bord(-FLANC,l);z+=pas*1.6)L.push([-FLANC-.05,z,-1,0]);const n=Math.round(FLANC*2/pas);
-    for(let i=0;i<=n;i++){const x=(i/n*2-1)*FLANC,k=(bord(x+.3,l)-bord(x-.3,l))/.6,q=Math.hypot(k,1),co=ss(FLANC-1.2,FLANC,Math.abs(x))*Math.sign(x);let a=-k/q+co,b=1/q;const w=Math.hypot(a,b);L.push([x,bord(x,l),a/w,b/w])}
+    const L=[],pas=.42;if(ro){for(let x=-FLANC-2;x<xg-.2;x+=pas*1.3)L.push([x,-2.1-.5*n2(x*.6,2),0,1]);for(let z=-1.9;z<bord(xg+.3,l)*.72;z+=pas)L.push([xg+.02+.16*n2(z*1.7,3),z,-1,.15])}else for(let z=-6;z<bord(-FLANC,l);z+=pas*1.6)L.push([-FLANC-.05,z,-1,0]);const n=Math.round((FLANC-xg)/pas);
+    for(let i=ro?1:0;i<=n;i++){const x=lerp(xg,FLANC,i/n),k=(bord(x+.3,l)-bord(x-.3,l))/.6,q=Math.hypot(k,1),co=ss(FLANC-1.2,FLANC,Math.abs(x))*Math.sign(x);let a=-k/q+co,b=1/q;const w=Math.hypot(a,b);L.push([x,bord(x,l)*(ro?ss(xg-.6,xg+.75,x+.3*n2(x*3,4)):1),a/w,b/w])}
     for(let z=bord(FLANC,l);z>-6;z-=pas*1.6)L.push([FLANC+.05,z,1,0]);
     const m=L.length,K=46,p=[],k=[],t=[],Y=j=>j===0?-.06:j===1?-.22:j===2?-.55:-.55-(Math.exp((j-2)/(K-2)*3.6)-1)/(Math.exp(3.6)-1)*(-FOND+24);
     for(let j=0;j<=K;j++)L.forEach(([x,z,a,b],i)=>{const y=Y(j),h=-y,s=i*pas;let o=j===0?-.02:j===1?.16:j===2?.1:-.25*ss(.5,3,h)+h*.15+(facettes(s,y,2.6,2.2,91,.9)*1.1-.3)*ss(.4,3,h)+(facettes(s*.22,y*.2,2.6,2.2,17,.9)*7-2)*ss(6,40,h);
-      p.push(x+a*o,j===0?terrain(x,z)-.06:y+(h<1?.1*(n2(s*.8,3)-.5):0),z+b*o);if(h<.6)c.setRGB(.8,.87,.95);else falaise.teinte(s*.6,y*.5,c);k.push(c.r,c.g,c.b)});
+      p.push(x+a*o,j===0?terrain(x,z)-.06:y+(h<1?.1*(n2(s*.8,3)-.5):0),z+b*o);if(h<.6&&!(ro&&x<xg-.1))c.setRGB(.8,.87,.95);else falaise.teinte(s*.6,y*.5,c);k.push(c.r,c.g,c.b)});
     for(let j=0;j<K;j++)for(let i=0;i<m-1;i++){const a=j*m+i,b=a+1,d=a+m,e=d+1;(i+j)%2?t.push(a,d,b,b,d,e):t.push(a,d,e,a,e,b)}
     const r=new T3.Mesh(maille(p,k,t,true),mR);r.frustumCulled=false;G.add(r);return G},
   faire(sc){const c=new T3.Color(),v=V(),mR=this.mat=matRoche();mR.defines.SOCLE=1;
@@ -50,8 +50,8 @@ const Vide={sol:{},
     sc.add(this.loin=new T3.Group());sc=this.loin;
     /* fond de vallée, flancs et chaîne d'en face, en un seul maillage polaire */
     {const na=196,nr=80,P=[],C=[],I=[],A=Math.PI;for(let j=0;j<=nr;j++){const r=12*Math.pow(215,Math.pow(j/nr,.96));for(let i=0;i<=na;i++){const a=(i/na*2-1)*A,x=Math.sin(a)*r,z=Math.cos(a)*r+.2;P.push(x,vallee(x,z),z)}}
-     for(let j=0;j<nr;j++)for(let i=0;i<na;i++){const a=j*(na+1)+i,b=a+1,d=a+na+1,e=d+1;I.push(a,d,b,b,d,e)}
-     const g=maille(P,new Float32Array(P.length),I),n=g.attributes.normal,k=g.attributes.color;
+     const Ar=[];for(let j=0;j<nr;j++)for(let i=0;i<na;i++){const a=j*(na+1)+i,b=a+1,d=a+na+1,e=d+1;(Math.abs(i/na*2-1)<.56?I:Ar).push(a,d,b,b,d,e)}this.devant=I.length;for(const i of Ar)I.push(i);
+     const g=this.gv=maille(P,new Float32Array(P.length),I),n=g.attributes.normal,k=g.attributes.color;
      for(let i=0;i<P.length/3;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2],ny=n.getY(i),q=fb(x*.02,z*.02,3),la=lac(x,z);
        const roc=ss(.80,.62,ny+(q-.5)*.22),foret=this.foret(x,y,z)*(1-roc);
        k.setXYZ(i,roc,foret,la)}
