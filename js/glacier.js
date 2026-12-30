@@ -2,7 +2,7 @@
    On avance avec les bâtons et on sonde la neige : elle cache des crevasses. Un pont creux cède sous les pieds.
    Il faut alors planter un piolet pendant la chute : plus on tarde, plus on remonte.
    Dans la crevasse, tout le moteur de la cascade sert tel quel : c'est le glacier qui se déplace pour présenter sa paroi devant la glace grimpable. */
-const lieu=()=>Jeu.aventure?'aventure':Jeu.glacier?'glacier':LIEU,epreuve=()=>Jeu.glacier?'glacier':LIEU;
+const lieu=()=>Jeu.aventure?'aventure':Jeu.glacier?'glacier':Jeu.tempete?'bivouac':LIEU,epreuve=()=>Jeu.glacier?'glacier':Jeu.biv?'bivouac':LIEU;
 const SAUT=HAUT+.45,FINZ=-66,ZM=-70.6,YM=(6-ZM)*.035,SUD=U.uS.value.clone();
 const Glacier={pret:false,L:26,k:{},
   /* sept fentes possibles ; à chaque partie, quatre ou cinq seulement s'ouvrent sous la neige, avec un pont solide tiré au sort */
@@ -43,7 +43,7 @@ const Glacier={pret:false,L:26,k:{},
   /* ce qu'on voit : le glacier seul, ou sa crevasse avec la paroi grimpable */
   voir(){const on=Jeu.glacier,av=Jeu.aventure,marche=['marche','sommet','menu'].includes(Jeu.etat),fente=on&&!marche,gla=on||av&&LIEU==='glace',murs=!on||av&&marche;
     if(this.g)this.g.visible=!!gla;for(const m of Vide.bas)m.visible=!gla;Vide.loin.rotation.y=gla?(this.dos?.31:Math.PI+.31):0;if(!gla)U.uS.value.copy(SUD);
-    Decor.cotes.visible=Decor.replat.visible=murs;Decor.sac.visible=!gla;if(gla){mur.m.visible=murs||fente;Vide.sol.glace.visible=Vide.sol.roche.visible=Decor.camp.visible=false;Decor.stalac.visible=murs;Decor.glacon.visible=murs&&!Jeu.st.glacon;Va.pied.visible=false}
+    Decor.cotes.visible=Decor.replat.visible=murs;Decor.sac.visible=false;if(gla){mur.m.visible=murs||fente;Vide.sol.glace.visible=Vide.sol.roche.visible=Decor.camp.visible=false;Decor.stalac.visible=murs;Decor.glacon.visible=murs&&!Jeu.st.glacon;Va.pied.visible=false}
     if(this.b)for(const b of this.b)b.m.visible=!!on&&Jeu.etat==='marche'},
   /* retire la neige au-dessus d'une fente, colonne i */
   percer(k,i){const I=this.n.g.index;I.array.fill(0,k.o+i*30,k.o+i*30+30);k.tombe[i]=1;k.lis[i]=0;I.needsUpdate=true},
@@ -86,7 +86,7 @@ dechirer(k,a,b){this.pointe(k,a-1,-1);this.pointe(k,b+1,1)},
   allonger(dt){this.tb+=dt;this.b.forEach((b,i)=>{b.L??=1.17;let but=1.17;if(Pos.assis){const d=-t1.set(0,-1,0).applyQuaternion(b.q).y,h=P[i].hp.y-this.haut(P[i].hp.x,P[i].hp.z);but=d>.35?clamp((h-.03)/d,1.17,2.1):b.L}
     b.L+=(but-b.L)*(1-Math.exp(-dt/(this.tb<2.5||!Pos.assis?.35:4)));b.m.scale.y=b.L/1.17})},
   batons(dt){let dx=0,dz=0,n=0;this.allonger(dt);
-    this.b.forEach((b,i)=>{const a=P[i];a.hp.copy(a.hl).applyQuaternion(rig.quaternion).add(rig.position);this.tenir(b,a);const Lb=b.L,dir=t1.set(0,-1,0).applyQuaternion(b.q),tip=t0.copy(a.hp).addScaledVector(dir,Lb),g=this.haut(tip.x,tip.z);b.t+=dt;
+    this.b.forEach((b,i)=>{const a=P[i];a.hp.copy(a.hl).applyQuaternion(rig.quaternion).add(rig.position);this.tenir(b,a);if(Sac.main(a,dt)){b.pl=false;b.t=0;b.m.visible=false;return}b.m.visible=true;const Lb=b.L,dir=t1.set(0,-1,0).applyQuaternion(b.q),tip=t0.copy(a.hp).addScaledVector(dir,Lb),g=this.haut(tip.x,tip.z);b.t+=dt;
       const serre=M().auto||a.b.serre,ty=tip.y;b.p.copy(tip);
       if(!b.pl&&tip.y<g&&dir.y<-.25&&serre){const t=clamp((a.hp.y-this.haut(tip.x,tip.z))/-dir.y,.3,Lb);b.a.copy(a.hp).addScaledVector(dir,t);b.a.y=this.haut(b.a.x,b.a.z);b.pl=true;if(b.t>.12)b.e=this.sonde(b.a.clone(),a);b.t=0;b.ref.copy(a.hl)}
       else if(b.pl&&(ty>g+.035||!serre)){b.pl=false;b.t=0}
@@ -110,7 +110,7 @@ dechirer(k,a,b){this.pointe(k,a-1,-1);this.pointe(k,b+1,1)},
     for(let i=0;i<3;i++)Eclats.poudre(V(tete.p.x,rig.position.y,tete.p.z),26,.6,1.1,1.2,.7);Eclats.plaque(V(tete.p.x,rig.position.y,tete.p.z),V(0,0,1),.4);S.casse(V(tete.p.x,rig.position.y,tete.p.z),1);S.chute(1);for(const a of P)hap(a,1,260);
     Jeu.etat='crev';Jeu.vy=.4;Jeu.st.chutes++;this.y0=rig.position.y;this.mal=0;Va.base.set(0,0,F(0,.3)+.05);this.voir();note('chute');Tuto.ajouter('crevasse');etiquette(tete.p.clone().add(V(0,.05,-.62)),'Plante tes piolets !',Jeu.vr?'frappe la glace devant toi':'glisse vers le bas sur la glace',CORAIL,1.6)},
   tombe(dt){const p=rig.position;Jeu.vy=Math.min(7.5,Jeu.vy+(facile()?2.6:3.6)*dt);p.y-=Jeu.vy*dt;tete.p.y=p.y+tete.l.y;const e=tete.p.z-F(clamp(tete.p.x,-2,2),tete.p.y);p.z+=clamp((Jeu.vr?.58:.8)-e,-2.2*dt,2.2*dt);const dx=clamp(tete.p.x,-1.4,1.4)-tete.p.x;p.x+=dx*Math.min(1,dt*3);if(Jeu.vr&&Math.random()<dt*20)for(const a of P)hap(a,.15+.05*Jeu.vy,25);
-    if(p.y<=0){p.y=0;Jeu.st.vol=Math.max(Jeu.st.vol,this.y0);Jeu.etat='sol';S.impact();S.neige(p);for(const a of P)hap(a,1,220);Eclats.poudre(V(tete.p.x,.1,tete.p.z),30,.4,1.2,1,.6);etiquette(tete.p.clone().add(V(0,0,-.6)),'Tout au fond',`${fr(this.y0)} m à remonter`,CORAIL,2.2);rebase();if(hard()){wait(1.2).then(()=>{if(Jeu.glacier&&Jeu.etat==='sol')recommencer()})}}},
+    if(p.y<=0){p.y=0;Jeu.st.vol=Math.max(Jeu.st.vol,this.y0);Jeu.etat='sol';S.impact();S.neige(p);Vie.blesser(Math.min(.4,.06*this.y0),Math.random()<.5?0:1);for(const a of P)hap(a,1,220);Eclats.poudre(V(tete.p.x,.1,tete.p.z),30,.4,1.2,1,.6);etiquette(tete.p.clone().add(V(0,0,-.6)),'Tout au fond',`${fr(this.y0)} m à remonter`,CORAIL,2.2);rebase();if(hard()){wait(1.2).then(()=>{if(Jeu.glacier&&Jeu.etat==='sol')recommencer()})}}},
   arret(a){const D=this.y0-rig.position.y;Jeu.st.vol=Math.max(Jeu.st.vol,D);a.tenue=clamp(a.tenue-.035*Jeu.vy,.3,1);S.corde();for(const b of P)hap(b,1,240);Jeu.vy=0;etiquette(tete.p.clone().add(V(0,-.2,-.55)),`Arrêté en ${fr(D)} m`,'remonte, le bord est là-haut',EAU,2.2)},
   async sortie(){if(Jeu.etat==='sommet')return;Jeu.etat='sommet';S.neige(tete.p);await fondu(1,.35);for(const a of P){a.etat='main';a.tenu=false;a.tr=0;a.vise=null;a.br=null}reparer();Traces.vide();viderCoins();const dos=this.dos,z=this.sz;this.poser0();Jeu.el=null;Jeu.etat='marche';const o=this.o;placer(this.x0+o.x,this.sol(this.x0,z)+o.y,z+o.z,dos);for(const b of this.b){b.pl=false;b.t=0}this.voir();etiquette(V(this.x0+o.x,rig.position.y+1.5,z+o.z+(dos?.8:-.8)),'Sorti !','reprends tes bâtons',EAU,1.8);await fondu(0,.5)},
   async fin(){$('#aide').hidden=true;Jeu.etat='sommet';Jeu.st.t=now-Jeu.st.t0;const s=Jeu.st,k='G'+Jeu.niv+'T',old=memo.lire()[k],neuf=!old||s.t<old;if(neuf)memo.ecrire({[k]:s.t});
