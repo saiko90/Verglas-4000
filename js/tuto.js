@@ -1,0 +1,130 @@
+/* ===================== Position de jeu, aventure et tuto ===================== */
+
+/* ----- Assis ou debout -----
+   Le monde est réglé pour des yeux à 1,66 m. Assis, on décale l'espace du casque de ce qu'il manque : la tête, les mains et l'image montent ensemble. */
+const Pos={mode:['assis','debout'].includes(reg.pos)?reg.pos:'auto',assis:false,dy:0,ref:null,sol:true,YEUX:1.66,
+  regler(){if(!Jeu.vr||!this.ref)return;const h=tete.l.y-this.dy;if(!(h>-.6&&h<2.4))return;                      /* h : hauteur réelle des yeux */
+    this.assis=this.mode==='assis'||this.mode==='auto'&&this.sol&&h<1.36;const dy=this.assis||!this.sol?this.YEUX-h:0;
+    if(Math.abs(dy-this.dy)>.004){try{R.xr.setReferenceSpace(this.ref.getOffsetReferenceSpace(new XRRigidTransform({x:0,y:-dy,z:0})));const d=dy-this.dy;this.dy=dy;tete.l.y+=d;for(const a of P){a.hl.y+=d;if(a.grip)a.grip.position.y+=d}rebase()}catch(e){}}dessineConsigne()},
+  suivant(){this.mode=this.assis?'debout':'assis';memo.ecrire({pos:this.mode});this.regler();S.clic()},
+  nom(){return this.assis?'Assis':'Debout'}};
+
+/* ----- L'aventure : glacier, cascade, falaise, d'une traite ----- */
+const Av={t:[],s:null,occupe:false,
+  debut(){this.t=[];this.occupe=false;this.s={coups:0,ok:0,chutes:0,vol:0,coins:0,prises:0,sondes:0};Jeu.glacier=true;LIEU='glace';appliquerMur()},
+  noter(){const s=Jeu.st;this.t.push(now-s.t0);for(const k of['coups','ok','chutes','coins'])this.s[k]+=s[k]||0;this.s.prises+=s.prises||0;this.s.vol=Math.max(this.s.vol,s.vol||0);if(Jeu.glacier)this.s.sondes+=Glacier.sondes},
+  libres(){for(const a of P){a.etat='main';a.tenu=false;a.tr=0;a.vise=null;a.br=null;a.h=null;a.coin=false;a.force=1;a.tl.length=0}},
+  /* au pied de la cascade : on range les bâtons, le glacier reste derrière nous */
+  async cascade(){if(this.occupe)return;this.occupe=true;this.noter();S.clic();await fondu(1,.28);this.libres();Jeu.glacier=false;viderCoins();Traces.vide();Jeu.neuf();Jeu.el=null;resetPieds();const x=clamp(tete.p.x,-1.1,1.1);Jeu.etat='sol';placer(x,0,F(x,1.6)+(Jeu.vr?.62:.86),false);appliquerMur();for(const b of bottes)b.p.set(x+b.k*.14,0,1);poseConsigne();await fondu(0,.5);this.occupe=false;Tuto.lancer('glace')},
+  /* en haut de la cascade : la vire contourne l'arête et débouche au-dessus du vide */
+  async falaise(){if(this.occupe)return;this.occupe=true;this.noter();Jeu.etat='sommet';S.neige(tete.p);await fondu(1,.5);this.libres();LIEU='roche';appliquerMur();depart(true);await fondu(0,.9);this.occupe=false;Tuto.lancer('roche')},
+  bilan(g,w,h){const s=this.s,T=this.t.reduce((a,b)=>a+b,0),k='A'+Jeu.mode+Jeu.niv+'T',old=memo.lire()[k],neuf=!old||T<old;if(neuf)memo.ecrire({[k]:T});fond(g,w,h,'rgba(12,28,39,.92)',34);tx(g,'SOMMET !',60,96,116,CLAIR,900);tx(g,NIVEAUX[Jeu.niv].nom,w-60,104,58,AMBRE,800,'right');g.fillStyle=EAU;g.fillRect(60,168,w-120,4);
+    [['Temps total',chrono(T)+(neuf&&old?'  (record)':'')],['Étapes',`glacier ${chrono(this.t[0]||0)}, glace ${chrono(this.t[1]||0)}, roche ${chrono(this.t[2]||0)}`],['Grimpe',`${s.ok} coups de piolet, ${s.prises} prises`],['Protections',`${s.coins} posées`],['Chutes',s.chutes?`${s.chutes}, la plus longue ${fr(s.vol)} m`:'aucune']].forEach(([a,b],i)=>{tx(g,a,60,226+i*74,46,AMBRE,700);tx(g,b,360,226+i*74,i===1?42:50,CLAIR,700,'left',w-420)});tx(g,Jeu.vr?'Gâchette pour recommencer':'Clique pour recommencer',60,h-56,46,EAU,500)}};
+
+/* ----- Le tuto : une étape à la fois, validée quand le geste est fait ----- */
+const EV={},note=(k,n=1)=>{EV[k]=(EV[k]||0)+n};
+const poing=()=>!M().auto,plantes=()=>P.filter(a=>a.etat==='plante').length;
+/* t : titre, s : explication, b : bouton à allumer, k : avancement de 0 à 1, si : condition, su : à ne montrer qu'une fois, info : durée d'un simple message */
+const ETAPES={
+  glacier:()=>Jeu.vr?[
+    {t:'Le glacier',s:Jeu.aventure?'Rejoins la cascade de glace, tout au fond. Méfie-toi de la neige.':'Rejoins les drapeaux au fond. Méfie-toi de la neige.',info:4},
+    {t:'Tourne sur toi-même',s:'Pousse le joystick droit d\u2019un côté, puis de l\u2019autre.',b:'stickD',k:e=>e.tourne/2,su:'tourne'},
+    {t:'Tiens tes bâtons',s:'Serre les deux poignées avec tes majeurs, et garde-les serrées.',b:'grip',si:poing,k:()=>P.filter(a=>a.b.serre).length/2,tenir:.4},
+    {t:'Plante et pousse',s:'Pique un bâton devant toi, puis ramène ta main vers l\u2019arrière. L\u2019un après l\u2019autre.',b:poing()?'grip':'',k:e=>e.pousse/3},
+    {t:'Ou marche au joystick',s:'Le joystick gauche te fait avancer aussi, en secours.',b:'stickG',k:e=>e.marche/1.2,su:'marche'},
+    {t:'Sonde la neige',s:'Tape la neige devant toi. Un bruit sec : c\u2019est solide.',k:e=>e.sec/2,b:poing()?'grip':''},
+    {t:'Repère la crevasse',s:'Approche-toi du trou bleu et tape la neige juste à côté. Bruit sourd : c\u2019est creux !',k:e=>e.creux},
+    {t:'Trouve le pont solide',s:'Avance en tapant devant toi. Passe seulement là où ça sonne sec.',k:()=>{const c=Glacier.C.find(c=>c.on);return Glacier.zl()<c.z-1.7?1:0}},
+    {t:'À toi de jouer',s:'Les prochaines crevasses sont souvent cachées. Tape avant chaque pas.',info:5}]
+  :[{t:'Le glacier',s:Jeu.aventure?'Rejoins la cascade de glace, tout au fond.':'Rejoins les drapeaux, tout au fond.',info:3},
+    {t:'Avance',s:'Maintiens Z ou la flèche du haut, ou garde le doigt appuyé au loin.',k:e=>e.marche/3},
+    {t:'Tourne',s:'Flèches gauche et droite.',k:e=>e.tourne/.6,si:()=>!('ontouchstart'in window),su:'tourne'},
+    {t:'Sonde la neige',s:'Clique la neige devant toi. Un bruit sec : c\u2019est solide.',k:e=>e.sec/2},
+    {t:'Repère la crevasse',s:'Approche-toi du trou bleu et clique la neige juste à côté. Un bruit sourd : c\u2019est creux.',k:e=>e.creux},
+    {t:'Trouve le pont solide',s:'Sonde, puis passe là où ça sonne sec.',k:()=>{const c=Glacier.C.find(c=>c.on);return Glacier.zl()<c.z-1.7?1:0}},
+    {t:'À toi de jouer',s:'Les prochaines crevasses sont souvent cachées. Sonde avant chaque pas.',info:5}],
+  crevasse:()=>Jeu.vr?[
+    {t:'Frappe la glace !',s:'Coup sec du poignet, droit devant toi. Vite !',b:poing()?'grip':'',k:()=>Jeu.etat!=='crev'?1:0},
+    {t:'Tire vers le bas',s:'Ta main descend, ton corps monte.',k:(e,b)=>(rig.position.y-b.y)/.3,su:'tire'},
+    {t:'Décoince, replante plus haut',s:'Lève le manche et tire vers toi pour le décoincer. Puis recommence jusqu\u2019au bord.',b:'leve',k:e=>e.degage,su:'degage'}]
+  :[{t:'Frappe la glace !',s:'Appuie sur la glace et glisse vers le bas, vite !',k:()=>Jeu.etat!=='crev'?1:0},{t:'Remonte',s:'Frappe plus haut, encore et encore, jusqu\u2019au bord.',k:(e,b)=>(rig.position.y-b.y)/1.2,su:'tire'}],
+  glace:()=>Jeu.vr?[
+    {t:'La cascade de glace',s:'Dix mètres à grimper avec tes deux piolets.',info:3.5},
+    {t:'Tiens tes piolets',s:'Serre les deux poignées avec tes majeurs, et garde-les serrées.',b:'grip',si:poing,k:()=>P.filter(a=>a.b.serre).length/2,tenir:.4},
+    {t:'Plante un piolet',s:'Au-dessus de toi, un coup sec du poignet, lame bien droite, dans la glace bleu foncé.',b:poing()?'grip':'',k:e=>Math.max(e.plante,plantes())},
+    {t:'Tire vers le bas',s:'Ta main descend, ton corps monte.',b:poing()?'grip':'',k:(e,b)=>(rig.position.y-b.y)/.25,su:'tire'},
+    {t:'Plante l\u2019autre plus haut',s:'Garde le premier bien tenu, frappe avec l\u2019autre main.',b:poing()?'grip':'',k:()=>plantes()/2},
+    {t:'Décoince celui du bas',s:'Lève le manche et tire vers toi, d\u2019un seul geste. La gâchette marche aussi.',b:'leve',k:e=>e.degage,su:'degage'},
+    {t:'Continue',s:'Plante, tire, décoince. Monte à deux mètres.',k:()=>rig.position.y/1.7},
+    {t:'Lâche un piolet planté',s:'Plante les deux, puis desserre une seule poignée. Il reste dans la glace.',b:'grip',si:poing,k:()=>P.some(a=>a.etat==='plante'&&!a.tenu)&&tenus().length?1:P.some(a=>a.br)?1:0,tenir:.35},
+    {t:'Prends une broche',s:poing()?'Ta main libre à ta taille, serre la poignée et garde-la serrée.':'Décoince un piolet, mets cette main à ta taille et appuie sur la gâchette.',b:poing()?'grip':'gach',k:e=>e.prot||P.some(a=>a.br)?1:0},
+    {t:'Visse-la dans la glace',s:poing()?'Appuie la pointe contre la glace, garde serré jusqu\u2019au clac.':'Appuie la pointe contre la glace, gâchette tenue jusqu\u2019au clac.',b:poing()?'grip':'gach',k:e=>e.prot||Math.max(0,...P.map(a=>a.br?.v*.95||0))},
+    {t:'Reprends ton piolet',s:'Remets ta main sur le manche et serre la poignée.',b:'grip',si:poing,k:()=>P.some(a=>a.etat==='plante'&&!a.tenu)?0:1},
+    {t:'Place un pied',s:'Baisse la tête vers tes pieds, pousse un joystick, puis lâche-le pour poser.',b:'stick2',si:()=>!facile(),k:e=>e.pied,su:'pied'},
+    {t:'Jusqu\u2019en haut !',s:'Une broche tous les deux mètres : c\u2019est elle qui arrête ta chute.',info:5}]
+  :[{t:'La cascade de glace',s:'Dix mètres à grimper avec tes deux piolets.',info:3},
+    {t:'Plante un piolet',s:'Appuie sur la glace au-dessus de toi, puis glisse vers le bas, sec et bien droit.',k:e=>e.plante},
+    {t:'Monte',s:'Recommence plus haut. Vise les creux bleu foncé.',k:()=>rig.position.y/1.5,su:'tire'},
+    {t:'Visse une broche',s:'Touche C, ou le bouton Broche.',k:e=>e.prot},
+    {t:'Place un pied',s:'Touche F ou « Tes pieds », attrape un pied, glisse-le, relâche.',si:()=>!facile(),k:e=>e.pied,su:'pied'},
+    {t:'Jusqu\u2019en haut !',s:'Une broche tous les deux mètres : c\u2019est elle qui arrête ta chute.',info:5}],
+  roche:()=>Jeu.vr?[
+    {t:'La falaise',s:'Une vire étroite, deux cents mètres de vide. Tu grimpes à mains nues.',info:4},
+    {t:'Attrape une prise',s:poing()?'Pose ta main sur un rebord : la manette vibre. Serre la poignée et garde-la serrée.':'Pose ta main sur un rebord : la manette vibre. Appuie sur la poignée.',b:'grip',k:()=>plantes()},
+    {t:'Tire vers le bas',s:'Ta main descend, ton corps monte.',b:poing()?'grip':'',k:(e,b)=>(rig.position.y-b.y)/.25},
+    {t:'Attrape plus haut',s:'Avec l\u2019autre main, sans lâcher la première.',b:'grip',k:()=>plantes()/2},
+    {t:'Repose un bras',s:'Lâche une main et secoue-la : sa force revient. Les barres sont à ton poignet gauche.',k:e=>e.secoue/.7},
+    {t:'Prends un coinceur',s:poing()?'Ta main libre à ta taille, serre la poignée et garde-la serrée.':'Ta main libre à ta taille, appuie sur la poignée.',b:'grip',k:e=>e.prot||P.some(a=>a.coin)?1:0},
+    {t:'Coince-le dans la fissure',s:poing()?'Approche-le de la fissure noire, pouce en haut, puis relâche.':'Approche-le de la fissure noire, pouce en haut, puis appuie.',b:'grip',k:e=>e.prot},
+    {t:'Place un pied',s:'Baisse la tête vers tes pieds, pousse un joystick, puis lâche-le pour poser.',b:'stick2',si:()=>!facile(),k:e=>e.pied,su:'pied'},
+    {t:'Au sommet !',s:'Un coinceur tous les deux mètres. Les prises sombres cassent.',info:5}]
+  :[{t:'La falaise',s:'Une vire étroite, deux cents mètres de vide. Tu grimpes à mains nues.',info:3.5},
+    {t:'Attrape une prise',s:'Clique un rebord de rocher au-dessus de toi.',k:e=>e.prise},
+    {t:'Monte',s:'Clique les prises de plus en plus haut, une main après l\u2019autre.',k:()=>rig.position.y/1.5},
+    {t:'Repose un bras',s:'Touche S, ou « Secouer un bras ».',k:e=>e.secoue/.5},
+    {t:'Pose un coinceur',s:'Près de la fissure noire, touche C ou le bouton Coinceur.',k:e=>e.prot},
+    {t:'Place un pied',s:'Touche F ou « Tes pieds », attrape un pied, glisse-le, relâche.',si:()=>!facile(),k:e=>e.pied,su:'pied'},
+    {t:'Au sommet !',s:'Un coinceur tous les deux mètres. Les prises sombres cassent.',info:5}]};
+
+/* la manette, avec le bouton utile allumé */
+function dessineManette(g,x,y,b,pu,k=1){const vif=c=>b===c||b==='stick2'&&c==='stick',cl=c=>vif(c)?`rgba(255,181,77,${.72+.28*pu})`:'rgba(238,247,251,.26)',tr='rgba(238,247,251,.62)';g.save();g.translate(x,y);g.scale(k,1);g.lineWidth=5;g.strokeStyle=tr;g.lineJoin='round';
+  g.fillStyle='rgba(238,247,251,.10)';g.beginPath();g.moveTo(-26,8);g.quadraticCurveTo(-40,70,-22,112);g.quadraticCurveTo(0,128,22,112);g.quadraticCurveTo(38,60,34,6);g.closePath();g.fill();g.stroke();
+  g.beginPath();g.ellipse(4,-32,58,44,0,0,7);g.fill();g.stroke();
+  g.fillStyle=cl('gach');g.beginPath();g.roundRect(-84,-52,30,56,12);g.fill();g.stroke();
+  g.fillStyle=cl('grip');g.beginPath();g.roundRect(-52,24,26,58,11);g.fill();g.stroke();
+  const st=vif('stick')||b==='stickG'||b==='stickD';g.fillStyle=st?`rgba(255,181,77,${.72+.28*pu})`:'rgba(238,247,251,.26)';const dx=st?9*Math.sin(pu*3):0;g.beginPath();g.arc(-8+dx,-38,19,0,7);g.fill();g.stroke();
+  g.fillStyle='rgba(238,247,251,.2)';for(const[a,c]of[[32,-52],[38,-24]]){g.beginPath();g.arc(a,c,9,0,7);g.fill();g.stroke()}g.restore()}
+const NOMB={grip:['Poignée','majeur'],gach:['Gâchette','index'],stickD:['Joystick droit','pouce'],stickG:['Joystick gauche','pouce'],stick2:['Joystick','pouce'],leve:['Le geste','']};
+function dessineGeste(g,x,y,pu){g.save();g.translate(x,y);g.lineCap='round';g.strokeStyle='rgba(238,247,251,.7)';g.lineWidth=9;const a=-.55*pu;g.save();g.translate(-58,-18);g.rotate(a);g.beginPath();g.moveTo(0,0);g.lineTo(18,96);g.stroke();g.lineWidth=12;g.beginPath();g.moveTo(-26,8);g.lineTo(22,-6);g.stroke();g.restore();
+  g.strokeStyle=AMBRE;g.fillStyle=AMBRE;g.lineWidth=9;g.beginPath();g.moveTo(-6,64);g.quadraticCurveTo(16,14,72,2);g.stroke();g.beginPath();g.moveTo(94,-2);g.lineTo(64,-18);g.lineTo(68,20);g.closePath();g.fill();g.restore()}
+const plier=(g,t,x,y,mw,s,ih,c,w,max=2)=>{g.font=`${w} ${s}px ${FN}`;const L=[];let l='';for(const m of t.split(' ')){const e=l?l+' '+m:m;if(g.measureText(e).width>mw&&l){L.push(l);l=m}else l=e}L.push(l);L.slice(0,max+1).forEach((a,i)=>tx(g,a,x,y+i*ih,s,c,w,'left',mw));return L.length};
+const Tuto={on:reg.tuto!=='non',pile:[],su:new Set(),p:panneau(1000,380,.5,.19,sc,true),dir:null,
+  lancer(ep){this.pile.length=0;this.ajouter(ep)},
+  ajouter(ep){let L=ETAPES[ep]();if(!this.on)L=ep==='crevasse'?[]:L.slice(0,1);L=L.filter(e=>(!e.si||e.si())&&!(e.su&&this.su.has(e.su)));if(!L.length)return;const u=this.pile[this.pile.length-1];if(u)u.deb=null;this.pile.push({ep,L,i:0,n:L.filter(e=>!e.info).length,deb:null,ok:0});this.redessine=true},
+  get cour(){return this.pile[this.pile.length-1]},get actif(){return!!this.cour&&!Jeu.intro},
+  passer(tout){const c=this.cour;if(!c)return;S.clic();if(tout)this.pile.length=0;else this.suivante(c);this.redessine=true;if(!this.pile.length)this.fermer()},
+  partir(c){c.deb={ev:{...EV},y:rig.position.y,t:0,h:0};c.a=0},
+  suivante(c){c.i++;this.partir(c);c.ok=0;this.redessine=true;if(c.i>=c.L.length){this.pile.splice(this.pile.indexOf(c),1);if(!this.pile.length)this.fermer()}},
+  fermer(){this.p.m.visible=false;if(!Jeu.vr){const a=$('#aide');a.hidden=true;a.dataset.k=''}},
+  maj(dt){const c=this.cour,cache=['menu','chute','sommet'].includes(Jeu.etat)||c?.ep==='glacier'&&Jeu.etat!=='marche';if(!c||Jeu.intro||cache){this.p.m.visible=false;if(cache&&c)$('#aide').hidden=true;return}
+    /* le tuto de la crevasse s'en va quand on est sorti */
+    if(c.ep==='crevasse'&&Jeu.etat==='marche'){this.pile.pop();this.redessine=true;return}
+    const e=c.L[c.i];if(!c.deb)this.partir(c);c.deb.t+=dt;let k;
+    if(e.info)k=c.deb.t/e.info;else{const d=new Proxy({},{get:(_,n)=>(EV[n]||0)-(c.deb.ev[n]||0)});k=clamp(+e.k(d,c.deb)||0);if(rig.position.y<c.deb.y)c.deb.y=rig.position.y;if(e.tenir){c.deb.h=k>=1?c.deb.h+dt:0;if(k>=1&&c.deb.h<e.tenir)k=.98}}
+    if(!c.ok&&k>=1){if(e.su)this.su.add(e.su);if(e.info){this.suivante(c);return}c.ok=.85;S.bravo?.();for(const a of P)hap(a,.35,60);this.redessine=true}
+    if(c.ok){c.ok-=dt;if(c.ok<=0){this.suivante(c);return}}c.a=c.ok?1:k;
+    Jeu.vr?this.vr(c,e,dt):this.plat(c,e)},
+  plat(c,e){const a=$('#aide'),k=c.ep+c.i+(c.ok?'v':'')+Math.round(c.a*8);if(a.dataset.k===k&&!a.hidden)return;a.dataset.k=k;a.hidden=false;const n=c.L.slice(0,c.i+1).filter(x=>!x.info).length;a.className=c.ok?'ok':'';
+    a.innerHTML=`<div class="te"><span>${e.info?'':c.ok?'Bravo':`Étape ${n} sur ${c.n}`}</span><button id="bpas">Passer</button></div><b>${e.t}</b><p>${e.s}</p>${e.info?'':`<i><em style="width:${Math.round(c.a*100)}%"></em></i>`}`;$('#bpas').onclick=()=>this.passer()},
+  vr(c,e,dt){const p=this.p,ma=Jeu.etat==='marche';p.m.visible=true;
+    /* il suit le regard, mais seulement quand on s'en éloigne vraiment */
+    const y=Math.atan2(-tete.f.x,-tete.f.z),t=clamp(Math.asin(clamp(tete.f.y,-1,1)),-.75,.6),D=this.dir||(this.dir={y,t,b:false}),e1=Math.atan2(Math.sin(y-D.y),Math.cos(y-D.y)),e2=t-D.t;if(Math.abs(e1)>.42||Math.abs(e2)>.4)D.b=true;if(D.b){D.y+=e1*Math.min(1,dt*5);D.t+=e2*Math.min(1,dt*5);if(Math.abs(e1)<.05&&Math.abs(e2)<.06)D.b=false}
+    const cr=Jeu.etat==='crev',d=ma?1.25:.56,ty=D.t+(ma?.16:cr?.22:.1),lx=ma||cr?0:-.27;tv.set(lx,Math.sin(ty)*d,-Math.cos(ty)*d).applyAxisAngle(HAUTY,D.y).add(tete.p);if(p.m.position.distanceTo(tv)>1.5)p.m.position.copy(tv);else p.m.position.lerp(tv,1-Math.exp(-11*dt));p.m.up.set(0,1,0);p.m.lookAt(tete.p);p.m.scale.setScalar(ma?1.75:.66);
+    p.t-=dt;if(p.t>0&&!this.redessine)return;p.t=.11;this.redessine=false;const pu=.5+.5*Math.sin(now*5),n=c.L.slice(0,c.i+1).filter(x=>!x.info).length;
+    p.d((g,w,h)=>{fond(g,w,h,c.ok?'rgba(16,82,76,.95)':'rgba(12,28,39,.93)',34);const img=!e.info&&e.b,x=img?300:54;
+      if(img){if(e.b==='leve')dessineGeste(g,150,150,pu);else dessineManette(g,e.b==='stickD'||e.b==='stick2'?150:158,150,e.b,pu,e.b==='stickG'?-1:1);const[a,b]=NOMB[e.b];tx(g,a,150,304,36,AMBRE,800,'center',270);if(b)tx(g,b,150,342,30,CLAIR,500,'center',260)}
+      tx(g,e.info?'':c.ok?'Bravo !':`Étape ${n} sur ${c.n}`,x,46,34,c.ok?CLAIR:EAU,700);if(!e.info&&!c.ok)tx(g,'A ou X : passer',w-44,46,30,'rgba(238,247,251,.75)',500,'right');
+      tx(g,e.t,x,e.info?110:112,72,c.ok?CLAIR:AMBRE,900,'left',w-x-44);plier(g,e.s,x,e.info?196:188,w-x-44,46,54,CLAIR,500,2);
+      if(!e.info){g.fillStyle='rgba(238,247,251,.16)';g.beginPath();g.roundRect(x,h-40,w-x-44,12,6);g.fill();if(c.a>.01){g.fillStyle=EAU;g.beginPath();g.roundRect(x,h-40,Math.max(12,(w-x-44)*c.a),12,6);g.fill()}}})}};
+Tuto.p.m.visible=false;Tuto.p.m.renderOrder=42;
+S.bravo=function(){if(!this.x)return;const o=this.ou(null,0),t=this.x.currentTime;for(const[u,f]of[[0,784],[.09,1047],[.18,1568]])this.to(o,t+u,.35,.16,f,null,'triangle',.008)};

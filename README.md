@@ -1,11 +1,16 @@
 # Verglas 4000
 
-Jeu d'alpinisme en VR. Ce dépôt contient trois terrains d'essai (une cascade de glace et une falaise de 10 mètres, un glacier de 70 mètres), à parcourir dans le navigateur d'un casque Meta Quest ou à la souris.
+Jeu d'alpinisme en VR. Ce dépôt contient une aventure en trois épreuves (un glacier de 70 mètres, une cascade de glace puis une falaise de 10 mètres), à parcourir dans le navigateur d'un casque Meta Quest ou à la souris.
 
 ## Jouer
-- **Casque** : ouvrir la page dans le navigateur du casque, puis « Grimper en VR ». A ou X change de terrain, B ou Y change les gestes. Le joystick droit tourne le corps par crans de 30°.
+- **Casque** : ouvrir la page dans le navigateur du casque, puis « Grimper en VR ». Avant de partir : A ou X choisit le parcours, B ou Y les gestes, le clic du joystick droit le niveau, le clic du joystick gauche la position assise ou debout. Le joystick droit tourne le corps par crans de 30°.
 - **Cascade de glace, souris** : appuyer sur la glace au-dessus de soi, puis glisser vers le bas, sec et droit. `C` visse une broche.
 - **Falaise de pierre, souris** : cliquer sur les prises. `C` pose un coinceur, `S` relâche et secoue le bras le plus fatigué.
+
+## Aventure, tuto et position (`js/tuto.js`)
+- **`Av`** : enchaîne les épreuves. Le glacier est décalé dans le monde (`Glacier.o`) pour que la cascade se dresse à son bout ; en haut de la cascade, on passe à la falaise. `Av.bilan` résume le tout.
+- **`Tuto`** : `ETAPES` liste les étapes de chaque épreuve, pour le casque et pour la souris. Chaque étape a un titre, une explication, le bouton à allumer et une fonction d'avancement de 0 à 1. Les gestes réussis sont comptés par `note()`. A ou X passe une étape, maintenu il passe tout ; à la souris, bouton « Passer » ou touche P.
+- **`Pos`** : assis, l'espace du casque est remonté pour que les yeux soient à 1,66 m. En automatique, on est considéré assis si les yeux sont à moins de 1,36 m du sol.
 
 ## La glace (`js/piolet.js`)
 Chaque coup reçoit une tenue de 0 à 100 % selon la vitesse de la pointe, l'angle de la lame et la glace touchée. Sous 60 %, le piolet craque et finit par lâcher sous le poids.
@@ -31,7 +36,7 @@ Personne n'assure. Huit broches à glace ou six coinceurs, posés par le grimpeu
 On baisse la tête : chaque joystick bouge son pied, on le lâche pour poser. À la souris : `F`, puis on glisse le pied et on relâche. L'anneau sous le pied donne la couleur de l'appui.
 - `facteurPieds` règle la fatigue des bras : × 0,5 avec deux bons pieds, × 1 avec des pieds automatiques, × 2,2 dans le vide. Un appui sous 38 % finit par glisser.
 - **Facile** : pieds automatiques, rien ne lâche. **Normal** : pieds automatiques mais moyens. **Hardcore** : pieds à la main, une chute au sol remet tout à zéro.
-- Dans le casque, au sol, le clic du joystick change de niveau.
+- Dans le casque, au sol, le clic du joystick droit change de niveau.
 
 ## Le glacier (`js/glacier.js`)
 On avance avec les bâtons (ou le joystick gauche) et on sonde la neige. À chaque partie, quatre ou cinq crevasses sont tirées au sort parmi sept emplacements (`Glacier.tirage`), avec un seul pont solide chacune. La première est toujours entrouverte ; la plupart des autres sont invisibles sous une nappe de neige continue.

@@ -58,21 +58,21 @@ const Vide={sol:{},
      const m=new T3.Mesh(g,matDecor({loin:true,vallee:true,brume:.00062})),ce=new T3.Mesh(CERV.faire(),m.material);m.frustumCulled=ce.frustumCulled=false;sc.add(m,ce)}
     /* forêt du fond : mille arbres très simples, de quinze à vingt-cinq mètres */
     {const co=(r,h,y,k)=>{const g=new T3.ConeGeometry(r,h,5,1,true);return[g,k,M4([0,y,0])]},N=1150,m=new T3.InstancedMesh(fusion([co(.17,.84,.46,0x173430),co(.1,.36,.84,0xb9cbdc)]),matDecor({loin:true,brume:.0008}),N);m.frustumCulled=false;const q=Q();let k=0,t=0;
-     while(k<N&&t++<20000){const a=(h2(t,1)*2-1)*2.2,r=26+330*Math.pow(h2(t,2),.8),x=Math.sin(a)*r,z=Math.cos(a)*r,y=vallee(x,z);if(this.foret(x,y,z)<h2(t,5)*.9+.08||lac(x,z)>.02)continue;const s=13+h2(t,3)*12;m.setMatrixAt(k++,new T3.Matrix4().compose(v.set(x,y-1,z),q.setFromAxisAngle(V(0,1,0),h2(t,4)*6),V(s,s*(.9+.35*h2(t,6)),s)))}m.count=k;sc.add(m)}
+     while(k<N&&t++<20000){const a=(h2(t,1)*2-1)*2.2,r=26+330*Math.pow(h2(t,2),.8),x=Math.sin(a)*r,z=Math.cos(a)*r,y=vallee(x,z);if(this.foret(x,y,z)<h2(t,5)*.9+.08||lac(x,z)>.02)continue;const s=13+h2(t,3)*12;m.setMatrixAt(k++,new T3.Matrix4().compose(v.set(x,y-1,z),q.setFromAxisAngle(V(0,1,0),h2(t,4)*6),V(s,s*(.9+.35*h2(t,6)),s)))}m.count=k;this.bas=[m];sc.add(m)}
     /* hameau : des toits enneigés, et des fenêtres allumées tant qu'il fait sombre */
     {const L=[],W=[],bx=new T3.BoxGeometry(1,1,1),to=new T3.BufferGeometry();{const a=[-.5,0,.5],b=[.5,0,.5],c=[0,1,.5],d=[-.5,0,-.5],e=[.5,0,-.5],f=[0,1,-.5];to.setAttribute('position',new T3.Float32BufferAttribute([a,b,c,e,d,f,b,e,f,b,f,c,d,a,c,d,c,f].flat(),3));to.computeVertexNormals()}for(let i=0;i<24;i++){const a=i*2.4,r=9+7.4*Math.sqrt(i),x=HAMEAU.x+Math.sin(a)*r*1.15,z=HAMEAU.z+Math.cos(a)*r*.85,y=vallee(x,z),w=6+h2(i,3)*3,d=8+h2(i,4)*4,o=h2(i,5)*.9-.45,h=4.6;
        L.push([bx,0x4a3226,M4([x,y+h/2-1,z],[0,o,0],[w,h+2,d])],[to,0xdbe6f2,M4([x,y+h-.2,z],[0,o,0],[w*1.35,w*.55,d*1.2])]);
        for(let j=0;j<3;j++)W.push(x-Math.sin(o)*d*.52+(j-1)*w*.27,y+1.6+(j%2)*1.4,z-Math.cos(o)*d*.52-.3)}
      const e=[[bx,0x6b5348,M4([HAMEAU.x+6,vallee(HAMEAU.x+6,HAMEAU.z)+7,HAMEAU.z],[0,.2,0],[4,18,4])],[new T3.ConeGeometry(3.4,11,4),0x9fb0bd,M4([HAMEAU.x+6,vallee(HAMEAU.x+6,HAMEAU.z)+21,HAMEAU.z],[0,.98,0])]];
-     const m=new T3.Mesh(fusion([...L,...e]),matDecor({loin:true,brume:.0008}));m.frustumCulled=false;sc.add(m);
+     const m=new T3.Mesh(fusion([...L,...e]),matDecor({loin:true,brume:.0008}));m.frustumCulled=false;this.bas.push(m);sc.add(m);
      const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(W,3));const pt=new T3.Points(g,new T3.ShaderMaterial({uniforms:{...U,uH:Eclats.pt?.material.uniforms.uH||{value:900}},transparent:true,depthWrite:false,blending:T3.AdditiveBlending,
        vertexShader:`uniform float uH;void main(){vec4 p=viewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=clamp(uH*1.7/-p.z,2.,14.);}`,
-       fragmentShader:`uniform float uJ;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.0,d);gl_FragColor=vec4(vec3(1.,.62,.24)*a*a*1.7*(1.-smoothstep(.25,.8,uJ)),1.);}`}));pt.frustumCulled=false;pt.renderOrder=6;sc.add(pt)}
+       fragmentShader:`uniform float uJ;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.0,d);gl_FragColor=vec4(vec3(1.,.62,.24)*a*a*1.7*(1.-smoothstep(.25,.8,uJ)),1.);}`}));pt.frustumCulled=false;pt.renderOrder=6;this.bas.push(pt);sc.add(pt)}
     /* nappes de brume, loin sous les pieds : elles défilent quand on monte */
     {const g=new T3.RingGeometry(40,780,40,3);g.rotateX(-Math.PI/2);const m=this.brume=new T3.Mesh(g,new T3.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,
        vertexShader:`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
        fragmentShader:GL+`varying vec3 vW;void main(){float r=length(vW.xz);float n=texture2D(uN,vW.xz*.0021+uT*.0006).r*.62+texture2D(uN,vW.xz*.0074-uT*.0011).r*.38;float a=smoothstep(.47,.72,n)*smoothstep(55.,190.,r)*smoothstep(.17,.42,(cameraPosition.y-vW.y)/length(cameraPosition-vW))*.78;gl_FragColor=vec4(fin(mix(vec3(.26,.33,.55),vec3(.80,.82,.95),uJ)*(.8+.5*n)),a);
        #include <colorspace_fragment>
-       }`}));m.position.y=-128;m.renderOrder=4;m.frustumCulled=false;sc.add(m)}},
+       }`}));m.position.y=-128;m.renderOrder=4;m.frustumCulled=false;this.bas.push(m);sc.add(m)}},
   foret(x,y,z){return ss(.44,.56,fb(x*.016+7,z*.016+1,3)+.12*ss(70,20,Math.hypot(x,z)))*ss(FOND+115,FOND+60,y+(n2(x*.03,z*.03)-.5)*50)*ss(16,30,Math.hypot(x,z))*(1-lac(x,z))*ss(22,40,Math.hypot((x-HAMEAU.x)*.9,z-HAMEAU.z))},
   voir(l){this.sol.glace.visible=l==='glace';this.sol.roche.visible=l==='roche';if(Decor.camp)Decor.camp.visible=l==='glace'}};
