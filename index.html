@@ -18,7 +18,7 @@ html,body{height:100%;overflow:hidden;background:var(--encre);color:var(--clair)
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
 #menu{position:fixed;inset:0;display:flex;align-items:flex-end;padding:clamp(18px,4.5vw,64px);padding-bottom:max(clamp(18px,4.5vw,56px),env(safe-area-inset-bottom));background:linear-gradient(75deg,rgba(12,28,39,.86),rgba(12,28,39,.42) 46%,rgba(12,28,39,0) 74%);overflow:auto}
 .bloc{width:min(100%,520px);margin-top:auto}
-h1{font-weight:900;font-size:clamp(60px,min(15vw,17vh),132px);line-height:.8;text-transform:uppercase}
+h1,.bloc>p,.bloc legend{text-shadow:0 1px 14px rgba(6,14,22,.7)}h1{font-weight:900;font-size:clamp(60px,min(15vw,17vh),132px);line-height:.8;text-transform:uppercase}
 h1 span{display:block;color:var(--eau)}
 .bloc>p{margin:16px 0 18px;font-size:21px;max-width:42ch}
 button,.choix label{font:700 21px/1 "Saira Condensed","Arial Narrow",sans-serif;color:inherit;cursor:pointer}
@@ -51,10 +51,10 @@ legend{padding:0 0 7px;font-weight:700}
 .bras.d{text-align:right}.bras.d b{transform-origin:100% 50%}
 #aide{position:absolute;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 72px);transform:translateX(-50%);width:min(92%,560px);background:rgba(12,28,39,.86);padding:15px 19px;border-radius:8px;font-size:20px}
 #aide b{color:var(--ambre)}#aide .te{display:flex;justify-content:space-between;align-items:center;min-height:30px;font-weight:700;color:var(--eau);font-size:18px}#aide .te+b{display:block;font-size:27px;font-weight:900;line-height:1.1;margin:3px 0 5px}#aide p{margin:0}#hud #bpas{padding:7px 12px;font-size:16px;background:rgba(238,247,251,.14)}#aide>i{display:block;height:7px;margin-top:11px;border-radius:4px;background:rgba(238,247,251,.16);overflow:hidden}#aide em{display:block;height:100%;background:var(--eau);border-radius:4px;transition:width .15s}#aide.ok{background:rgba(16,82,76,.93)}
-#vie{font-weight:700;font-size:17px;line-height:1.35;margin-top:6px}#vie span{margin-right:8px;white-space:nowrap}#sacm{position:absolute;right:18px;top:calc(max(16px,env(safe-area-inset-top)) + 62px);display:flex;flex-direction:column;gap:7px;width:min(60vw,250px)}@media(max-width:560px){#sacm{width:44vw;top:calc(max(16px,env(safe-area-inset-top)) + 84px)}}#hud #sacm button{background:rgba(12,28,39,.88);text-align:left;font-size:19px;padding:13px 16px}#hud #sacm button:hover{background:rgba(24,96,108,.92)}#hud #sacm button:disabled{opacity:.5;cursor:default}.choix .grand{flex-basis:100%}.coche{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:19px;cursor:pointer}.coche input{width:22px;height:22px;accent-color:var(--eau)}
+#vie{font-weight:700;font-size:17px;line-height:1.35;margin-top:6px}#vie span{margin-right:8px;white-space:nowrap}#topo{position:absolute;inset:0;display:grid;place-items:center;padding:12px}#topo:not([hidden])~#aide{display:none}#topo canvas{height:min(92vh,150vw);max-width:94vw;object-fit:contain;transform:rotate(-1.2deg);box-shadow:0 18px 60px rgba(0,0,0,.55);border-radius:3px}#sacm{position:absolute;right:18px;top:calc(max(16px,env(safe-area-inset-top)) + 62px);display:flex;flex-direction:column;gap:7px;width:min(60vw,250px)}@media(max-width:560px){#sacm{width:44vw;top:calc(max(16px,env(safe-area-inset-top)) + 84px)}}#hud #sacm button{background:rgba(12,28,39,.88);text-align:left;font-size:19px;padding:13px 16px}#hud #sacm button:hover{background:rgba(24,96,108,.92)}#hud #sacm button:disabled{opacity:.5;cursor:default}.choix .grand{flex-basis:100%}.coche{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:19px;cursor:pointer}.coche input{width:22px;height:22px;accent-color:var(--eau)}
 @media(min-width:820px){h1{font-size:clamp(60px,min(8.4vw,15vh),104px);white-space:nowrap}h1 span{display:inline}}
 @media(min-width:820px) and (max-height:900px){.bloc{width:min(100%,640px)}h1{font-size:clamp(54px,12vh,84px)}.bloc>p{margin:10px 0 13px;font-size:19px;max-width:none}.go button{padding:14px 22px}fieldset{margin-top:12px}legend{padding-bottom:5px;font-size:17px}.choix label{padding:9px 13px;font-size:19px}.choix small{font-size:15.5px;margin-top:4px}#novr{margin-top:11px;font-size:16px}}
-@media(max-width:600px){#menu{background:linear-gradient(0deg,rgba(12,28,39,.92),rgba(12,28,39,.6) 60%,rgba(12,28,39,.05))}.bloc>p{margin:14px 0 16px;font-size:19px}fieldset{margin-top:13px}.choix label{padding:10px 11px;font-size:19px}.choix small{font-size:15px}#bas .bt{flex-direction:column-reverse}#aide{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 164px);font-size:18px}#hud .bt button{font-size:17px;padding:12px}.bras{font-size:15px}}
+@media(max-width:600px){#menu{background:linear-gradient(0deg,rgba(12,28,39,.92),rgba(12,28,39,.66) 60%,rgba(12,28,39,.30))}.bloc>p{margin:14px 0 16px;font-size:19px}fieldset{margin-top:13px}.choix label{padding:10px 11px;font-size:19px}.choix small{font-size:15px}#bas .bt{flex-direction:column-reverse}#aide{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 164px);font-size:18px}#hud .bt button{font-size:17px;padding:12px}.bras{font-size:15px}}
 </style>
 </head>
 <body>
@@ -62,16 +62,16 @@ legend{padding:0 0 7px;font-weight:700}
 <main id="menu">
   <div class="bloc">
     <h1>Verglas <span>4000</span></h1>
-    <p>Traverse le glacier, grimpe la cascade aux piolets, passe la nuit accroché à la falaise, puis termine à mains nues. Ou entraîne-toi sur un seul terrain.</p>
+    <p>Traverse le glacier, grimpe la cascade aux piolets, cherche ta voie dans la grande falaise et passe la nuit accroché à la paroi. Ou entraîne-toi sur un seul terrain.</p>
     <div class="go"><button id="bvr" hidden>Grimper en VR</button><button id="bplat">Grimper ici</button></div>
     <p id="charge">Je prépare la montagne, quelques secondes…</p>
     <p id="err" role="alert" hidden></p>
     <fieldset><legend>Ton parcours</legend><div class="choix">
-      <label class="grand"><input type="radio" name="mur" value="aventure">Aventure complète<small>Le glacier, la cascade, la tempête et le bivouac, puis la falaise.</small></label>
+      <label class="grand"><input type="radio" name="mur" value="aventure">Aventure complète<small>Le glacier, la cascade, puis la grande falaise et sa nuit de tempête.</small></label>
       <label><input type="radio" name="mur" value="glacier">Glacier<small>Tes bâtons sondent la neige. Dessous, des crevasses.</small></label>
       <label><input type="radio" name="mur" value="glace">Cascade de glace<small>Deux piolets, et tes broches pour t'assurer.</small></label>
-      <label><input type="radio" name="mur" value="roche">Falaise de pierre<small>À mains nues, tu poses tes coinceurs.</small></label>
-      <label class="grand"><input type="radio" name="mur" value="bivouac">Tempête et bivouac<small>Le mauvais temps arrive sur la falaise. Accroche ta tente avant lui.</small></label>
+      <label><input type="radio" name="mur" value="roche">Grande falaise<small>Huit voies à mains nues. Certaines ne mènent nulle part.</small></label>
+      <label class="grand"><input type="radio" name="mur" value="bivouac">Tempête et bivouac<small>Tu es à mi-falaise et le mauvais temps arrive. Accroche ta tente avant lui.</small></label>
     </div></fieldset>
     <fieldset><legend>Tes gestes</legend><div class="choix">
       <label><input type="radio" name="mode" value="doux">Gestes doux<small>Petits mouvements. Rien à serrer.</small></label>
@@ -94,6 +94,7 @@ legend{padding:0 0 7px;font-weight:700}
 <div id="hud" hidden>
   <div class="h"><div class="g"><div id="alt">0,0 m</div><div id="tps">0 s</div><div id="vie"></div><div id="ris" hidden></div></div><div class="bt"><button id="bsac">Sac (B)</button><button id="bson" aria-pressed="true">Son activé</button><button id="bq">Quitter</button></div></div>
   <div id="bas"><div class="bras"><span>Bras gauche</span><i><b id="fg"></b></i><span>Pied</span><i class="f"><b id="pg"></b></i></div><div class="bt"><button id="bp" aria-pressed="false">Tes pieds</button><button id="br">Secouer un bras</button><button id="bc">Broche</button></div><div class="bras d"><span>Bras droit</span><i><b id="fd"></b></i><span>Pied</span><i class="f"><b id="pd"></b></i></div></div>
+  <div id="topo" hidden><canvas aria-label="Topo de la falaise"></canvas></div>
   <div id="sacm" hidden></div>
   <div id="aide" hidden></div>
 </div>
@@ -104,6 +105,7 @@ if(!ok){const p=document.createElement('p');p.id='gl';p.textContent=window.THREE
 </script>
 <script src="js/outils.js"></script>
 <script src="js/son.js"></script>
+<script src="js/voies.js"></script>
 <script src="js/paroi.js"></script>
 <script src="js/roche.js"></script>
 <script src="js/vide.js"></script>
@@ -115,6 +117,9 @@ if(!ok){const p=document.createElement('p');p.id='gl';p.textContent=window.THREE
 <script src="js/glacier.js"></script>
 <script src="js/survie.js"></script>
 <script src="js/tente.js"></script>
+<script src="js/four.js"></script>
+<script src="js/topo.js"></script>
+<script src="js/choucas.js"></script>
 <script src="js/meteo.js"></script>
 <script src="js/tuto.js"></script>
 <script src="js/commandes.js"></script>
