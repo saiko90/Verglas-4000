@@ -17,7 +17,7 @@ function frappe({x,y,v,lat,att,mode}){
   const vieux=trous.find(t=>Math.hypot(t.x-x,t.y-y)<.075);
   o.tenue=clamp(lerp(.5,1,ss(M.vmin,M.vopt,v))*lerp(.35,1,ss(.3,.95,qa))*g.base+(vieux?.18:0));o.coince=v>M.vmax;
   if(o.tenue<.2){o.type='glisse';o.msg='Ça ne prend pas';return o}
-  o.type='tient';o.msg=o.tenue>.8?'Béton':o.tenue>.56?'Ça tient':o.tenue>.36?'Limite':'Fragile';return o}
+  o.type='tient';o.msg=o.tenue>.8?'Béton':o.tenue>.6?'Ça tient':o.tenue>.36?'Limite':'Fragile';return o}
 /* angles d'une lame par rapport à la glace, au point touché */
 function angles(p,s,vel,n){
   const i=n.clone().negate(),u=V(0,1,0).addScaledVector(n,-n.y).normalize(),r=V().crossVectors(u,n);
