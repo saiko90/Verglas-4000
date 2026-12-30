@@ -161,4 +161,4 @@ function coincer(){if(!joue()||geste||P.some(a=>a.vise))return;const dit=(a,b)=>
 
 /* ----- Passage d'un mur à l'autre ----- */
 async function changerMur(l){if(l===LIEU)return;reparer();Traces.vide();viderCoins();if(l==='roche')falaise.faire(sc);LIEU=l;memo.ecrire({lieu:l});appliquerMur()}
-function appliquerMur(){const r=LIEU==='roche';Va.base.set(.98,.5,F(.98,.5)+.09);Va.pied.position.set(.98,.56,F(.98,.56)+.02);mur.m.visible=!r;if(falaise.g)falaise.g.visible=r;Decor.stalac.visible=Decor.glacon.visible=!r;for(const a of P){a.g.visible=a.gant.visible=!r;a.mains.forEach(m=>m.visible=false);a.cm.visible=a.bm.visible=false}for(const b of bottes)b.m.geometry=r?botteR:botteG;Traces.m.visible=!r}
+function appliquerMur(){const r=LIEU==='roche';Va.base.set(.98,.5,F(.98,.5)+.09);Va.pied.position.set(.98,.56,F(.98,.56)+.02);mur.m.visible=!r;Vide.voir(LIEU);if(falaise.g)falaise.g.visible=r;Decor.stalac.visible=Decor.glacon.visible=!r;for(const a of P){a.g.visible=a.gant.visible=!r;a.mains.forEach(m=>m.visible=false);a.cm.visible=a.bm.visible=false}for(const b of bottes)b.m.geometry=r?botteR:botteG;Traces.m.visible=!r}

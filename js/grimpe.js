@@ -45,7 +45,7 @@ const tendre=(m,a,b)=>{const d=b.clone().sub(a),l=d.length();m.position.copy(a);
  /* tente orange, à quelques pas */
  const g=new T3.BufferGeometry(),A=[-1.05,0,-.75],B=[1.05,0,-.75],C=[1.05,0,.75],D=[-1.05,0,.75],E=[-.75,1.1,0],G=[.75,1.1,0];g.setAttribute('position',new T3.Float32BufferAttribute([D,C,G,D,G,E,B,A,E,B,E,G,A,D,E,C,B,G].flat(),3));g.computeVertexNormals();
  const pc=[[1.2,1.55],[-1.2,1.55]].map(([x,z])=>c(.012,.012,1.5,0x9aa6ae,[x*.72,.62,0],[0,0,x*.32]));
- const t=new T3.Mesh(fusion([[g,0xe88a2a],[new T3.BoxGeometry(.02,.62,.5),0x3a2a22,M4([-.95,.3,0],[0,0,-.3])],...pc]),matDecor());t.position.set(-4.6,terrain(-4.6,5.2)-.05,5.2);t.rotation.y=.9;sc.add(t)}
+ const t=new T3.Mesh(fusion([[g,0xe88a2a],[new T3.BoxGeometry(.02,.62,.5),0x3a2a22,M4([-.95,.3,0],[0,0,-.3])],...pc]),matDecor());t.position.set(-4.6,terrain(-4.6,5.2)-.05,5.2);t.rotation.y=.9;Decor.camp.add(t)}
 
 /* ----- Voile : fondu blanc et rétrécissement du champ pendant une chute (contre la nausée) ----- */
 const voile=new T3.Mesh(new T3.SphereGeometry(.3,24,16),new T3.ShaderMaterial({side:T3.BackSide,transparent:true,depthTest:false,depthWrite:false,uniforms:{uA:{value:0},uV:{value:0}},vertexShader:`varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
@@ -116,7 +116,7 @@ function mains(dt){
     if((B[4]?.pressed)&&!a.pa&&auSol()){const l=LIEU==='roche'?'glace':'roche';fondu(1,.2).then(()=>{changerMur(l);depart();return fondu(0,.5)});S.clic()}a.pa=!!B[4]?.pressed;
     if(B[3]?.pressed&&!a.pc&&auSol()&&Jeu.etat==='sol'){const L=Object.keys(NIVEAUX);changerNiveau(L[(L.indexOf(Jeu.niv)+1)%3]);S.clic();hap(a,.4,40)}a.pc=!!B[3]?.pressed;
     if(auSol()&&Jeu.etat==='sol'&&!Jeu.regarde){if(LIEU==='glace'&&a.i&&Math.abs(a.b.sy)>.35){Jeu.tilt=clamp(Jeu.tilt-a.b.sy*dt*30,-40,50);if((Jeu.dt0=(Jeu.dt0||0)-dt)<0){Jeu.dt0=.12;dessineConsigne();memo.ecrire({tilt:Jeu.tilt})}}
-      if(!a.i&&!tenus().length&&(Math.abs(a.b.sy)>.3||Math.abs(a.b.sx)>.3)){rig.position.z=clamp(rig.position.z+a.b.sy*dt*.9,-1,3);rig.position.x=clamp(rig.position.x+a.b.sx*dt*.9,-2.5,2.5)}}
+      if(!a.i&&!tenus().length&&(Math.abs(a.b.sy)>.3||Math.abs(a.b.sx)>.3)){rig.position.z=clamp(rig.position.z+a.b.sy*dt*.9,-1,LIEU==='roche'?1.7:4.5);rig.position.x=clamp(rig.position.x+a.b.sx*dt*.9,-2.5,2.5)}}
   }}
 /* Décoincer sans bouton : on lève le manche et on tire vers soi, d'un même geste. En grimpant, la main qui tire descend :
    elle ne fait jamais ce mouvement-là. Le dernier appui ne se retire pas ainsi, pour ne pas tomber par mégarde. */
