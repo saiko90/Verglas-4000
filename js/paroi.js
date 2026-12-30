@@ -15,7 +15,7 @@ function relief(x,y){
   z+=.45*Math.exp(-Math.max(y,0)*1.7)-.12;
   if(y>HAUT)z-=1.05*(y-HAUT)**2+.12*(y-HAUT);
   return z}
-function F(x,y){let z=relief(x,y);for(const c of crateres){const d=Math.hypot(x-c.x,y-c.y)/c.r;if(d<1.25)z-=c.p*(1-ss(.62,1.15,d+.18*(n2(x*22,y*22)-.5)))}return z}
+function F(x,y){if(LIEU==='roche')return reliefRoche(x,y);let z=relief(x,y);for(const c of crateres){const d=Math.hypot(x-c.x,y-c.y)/c.r;if(d<1.25)z-=c.p*(1-ss(.62,1.15,d+.18*(n2(x*22,y*22)-.5)))}return z}
 function normale(x,y,e=.05,o=V()){return o.set(F(x-e,y)-F(x+e,y),F(x,y-e)-F(x,y+e),2*e).normalize()}
 /* pente ressentie par la lame : lissée, on ne punit pas le flanc des petites colonnes */
 function normaleCoup(x,y){const n=normale(x,y,.13);n.x*=.4;n.y=Math.min(n.y,.22);return n.normalize()}
@@ -109,7 +109,7 @@ const mur={nx:112,ny:200,
   faire(sc){const N=(this.nx+1)*(this.ny+1),g=this.g=new T3.BufferGeometry();this.n=V();this.p=new T3.Float32BufferAttribute(N*3,3);this.no=new T3.Float32BufferAttribute(N*3,3);this.t=new T3.Float32BufferAttribute(N*4,4);
     const I=[];for(let j=0;j<this.ny;j++)for(let i=0;i<this.nx;i++){const a=j*(this.nx+1)+i,b=a+1,c=a+this.nx+1,d=c+1;(i+j)%2?I.push(a,b,c,b,d,c):I.push(a,b,d,a,d,c)}
     for(let j=0;j<=this.ny;j++)for(let i=0;i<=this.nx;i++)this.sommet(i,j);
-    g.setIndex(I);g.setAttribute('position',this.p);g.setAttribute('normal',this.no);g.setAttribute('aT',this.t);const m=new T3.Mesh(g,this.mat=matGlace());m.frustumCulled=false;sc.add(m);return m},
+    g.setIndex(I);g.setAttribute('position',this.p);g.setAttribute('normal',this.no);g.setAttribute('aT',this.t);const m=new T3.Mesh(g,this.mat=matGlace());m.frustumCulled=false;sc.add(m);return this.m=m},
   refaire(x,y,r){for(let j=0;j<=this.ny;j++){if(Math.abs(this.Y(j)-y)>r)continue;for(let i=0;i<=this.nx;i++)if(Math.abs(this.X(i)-x)<r)this.sommet(i,j)}this.p.needsUpdate=this.no.needsUpdate=this.t.needsUpdate=true}};
 function cratere(x,y,r,p){crateres.push({x,y,r,p});if(crateres.length>60)crateres.shift();mur.refaire(x,y,r*1.6)}
 function reparer(){const L=crateres.splice(0);for(const c of L)mur.refaire(c.x,c.y,c.r*1.6);trous.length=0}

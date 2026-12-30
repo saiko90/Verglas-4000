@@ -26,14 +26,12 @@ Decor.faire=function(sc){
    g.setAttribute('color',new T3.Float32BufferAttribute(C,3));
    const pres=g.clone(),cut=54*na*6;pres.setIndex(I.slice(0,cut));g.setIndex(I.slice(cut));
    const a=new T3.Mesh(pres,matDecor()),b=new T3.Mesh(g,matDecor({loin:true,brume:.00062}));a.frustumCulled=b.frustumCulled=false;sc.add(a,b)}
-  /* rochers de chaque côté de la cascade */
-  {const nx=120,ny=64,P=[],C=[],I=[],R=(x,y)=>{const a=Math.abs(x),s=Math.floor((y+n2(x*.5,3)*1.6)/1.15),k=(y+n2(x*.5,3)*1.6)/1.15-s;
-      let z=.1-y*.05+(fb(x*.5+s*3.7,y*.5,4)-.5)*1.7+(h2(s,Math.floor(x*.55+s*.37))-.5)*.55-.28*k;z-=1.25*(1-ss(1.9,3.4,a));z+=ss(4,13,a)*2.6;const top=10.35+fb(x*.4,2,3)*1.9+ss(5,14,a)*3.4;if(y>top)z-=(y-top)*2.4;return z};
-   for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const x=(i/nx*2-1)*15,y=-.8+j/ny*15.6;P.push(x,y,R(x,y))}
-   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+1,d=a+nx+1,e=d+1;I.push(a,b,d,b,e,d)}
-   let g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(P,3));g.setIndex(I);g=g.toNonIndexed();g.computeVertexNormals();const p=g.attributes.position,n=g.attributes.normal;
-   for(let k=0;k<p.count;k++){v.fromBufferAttribute(p,k);const q=fb(v.x*1.3,v.y*1.3,3),s=ss(.28,.52,n.getY(k)+(q-.5)*.3);c.setRGB(.115,.098,.098);c.lerp(new T3.Color(.215,.165,.125),ss(.45,.7,q));c.lerp(new T3.Color(.30,.17,.07),ss(.7,.82,n2(v.x*2.2,v.y*2.2+40))*.5);c.lerp(new T3.Color(.82,.88,.95),s);C.push(c.r,c.g,c.b)}
-   g.setAttribute('color',new T3.Float32BufferAttribute(C,3));const m=new T3.Mesh(g,matDecor());m.frustumCulled=false;sc.add(m)}
+  /* rochers de chaque côté : mêmes blocs taillés que la falaise */
+  {const nx=210,ny=96,P=[],C=[],I=[],R=(x,y)=>{const a=Math.abs(x),w=x+.4*(n2(x*.5+9,y*.4)-.5),v=y+.5*(n2(x*.35,y*.5+4)-.5);
+      let z=-.32-y*.03+facettes(w,v,2.1,1.35,90,.8)+facettes(w+3+v*.3,v,.8,.6,140,.2);z-=1.25*(1-ss(1.9,3.4,a));z+=ss(4,13,a)*2.6;const top=10.35+fb(x*.4,2,3)*1.9+ss(5,14,a)*3.4;if(y>top)z-=(y-top)*2.2;return z};
+   for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const x=(i/nx*2-1)*15,y=-.8+j/ny*15.6;P.push(x,y,R(x,y));falaise.teinte(x,y,c);C.push(c.r,c.g,c.b)}
+   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+1,d=a+nx+1,e=d+1;if(Math.abs((i+.5)/nx*2-1)*15<1.3)continue;I.push(a,b,d,b,e,d)}
+   const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(P,3));g.setAttribute('color',new T3.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();const m=new T3.Mesh(g,Decor.mat=matRoche());m.frustumCulled=false;sc.add(m)}
   /* replat du sommet */
   {const n=34,P=[],C=[],I=[];for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){const x=(i/n*2-1)*9,z=-1.15-j/n*8;P.push(x,HAUT+.62+(fb(x*.6,z*.6,3)-.5)*.3+ss(-3.5,-9,z)*3.6+ss(2.6,8,Math.abs(x))*1.5-ss(-2.1,-1.15,z)*.42,z);C.push(.84,.9,.96)}
    for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i,b=a+1,d=a+n+1,e=d+1;I.push(a,b,d,b,e,d)}
@@ -44,7 +42,7 @@ Decor.faire=function(sc){
    while(k<N&&t++<4000){const a=(h2(t,1)*2-1)*1.75,r=11+110*h2(t,2)**1.3,x=Math.sin(a)*r,z=Math.cos(a)*r;if(Math.abs(x)<4+z*.16&&h2(t,5)<.93)continue;const s=.75+h2(t,3)*.95;m.setMatrixAt(k++,new T3.Matrix4().compose(V(x,terrain(x,z)-.15,z),q.setFromAxisAngle(V(0,1,0),h2(t,4)*6),V(s,s*(.9+.4*h2(t,6)),s)))}m.count=k;sc.add(m)}
   /* stalactites : on n'y grimpe pas, mais elles tombent */
   {const g0=new T3.ConeGeometry(1,1,7,3);g0.rotateX(Math.PI);g0.translate(0,-.5,0);const g=fusion([[g0,0x9fd2e2]]),N=46,m=new T3.InstancedMesh(g,matDecor({brille:true}),N);m.frustumCulled=false;const q=Q();
-   for(let k=0;k<N;k++){const s=k%2?1:-1,x=s*(2.15+h2(k,1)*2.4),y=3.4+Math.floor(h2(k,2)*3)*2.3+h2(k,3)*.5,l=.35+h2(k,4)*1.1;m.setMatrixAt(k,new T3.Matrix4().compose(V(x,y,-.25-h2(k,5)*.3+(Math.abs(x)>3?.35:0)),q,V(.045+l*.05,l,.045+l*.05)))}sc.add(m);
+   for(let k=0;k<N;k++){const s=k%2?1:-1,x=s*(2.15+h2(k,1)*2.4),y=3.4+Math.floor(h2(k,2)*3)*2.3+h2(k,3)*.5,l=.35+h2(k,4)*1.1;m.setMatrixAt(k,new T3.Matrix4().compose(V(x,y,-.25-h2(k,5)*.3+(Math.abs(x)>3?.35:0)),q,V(.045+l*.05,l,.045+l*.05)))}sc.add(Decor.stalac=m);
    const G=Decor.glacon=new T3.Mesh(fusion([[g0,0xa9dbe8,M4([0,0,0],[0,0,0],[.17,2.1,.17])],[g0,0x8cc6d8,M4([.2,.05,.03],[0,0,0],[.11,1.4,.11])],[g0,0xb9e4ee,M4([-.19,.02,.05],[0,0,0],[.09,1.1,.09])]]),matDecor({brille:true}));G.home=V(1.75,9.1,.12);G.position.copy(G.home);sc.add(G)}
   /* ciel */
   {const m=new T3.Mesh(new T3.SphereGeometry(1700,28,18),new T3.ShaderMaterial({uniforms:U,side:T3.BackSide,depthWrite:false,

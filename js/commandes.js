@@ -6,7 +6,7 @@ const ray=new T3.Raycaster(),v2=new T3.Vector2();
 function surGlace(x,y){v2.set(x/innerWidth*2-1,1-y/innerHeight*2);cam.updateMatrixWorld();ray.setFromCamera(v2,cam);const o=ray.ray.origin,d=ray.ray.direction,p=V();let a=0;for(let t=.1;t<14;t+=.05){p.copy(o).addScaledVector(d,t);if(Math.abs(p.x)<2.8&&p.y>0&&p.y<HAUT+1.2&&p.z<F(p.x,p.y)){let l=t-.05,h=t;for(let i=0;i<8;i++){const m=(l+h)/2;p.copy(o).addScaledVector(d,m);p.z<F(p.x,p.y)?h=m:l=m}return p.clone()}}return null}
 function commence(e){
   if(Jeu.vr)return;if(Jeu.etat==='sommet'){if(Jeu.fin)recommencer();return}if(!joue()||geste)return;S.init();
-  const c=surGlace(e.clientX,e.clientY);if(!c)return;const dy=c.y-tete.p.y,dx=c.x-tete.p.x;
+  const c=surGlace(e.clientX,e.clientY)||(LIEU==='roche'?tete.p.clone().add(V(0,0,-.6)):null);if(!c)return;if(LIEU==='roche'){viserPrise(c,e.clientX,e.clientY);return}const dy=c.y-tete.p.y,dx=c.x-tete.p.x;
   if(dy>1.08||dy<-.55||Math.abs(dx)>1){etiquette(tete.p.clone().add(V(clamp(dx,-.5,.5),clamp(dy,-.3,.45),-.62)),'Hors de portée',dy>0?'vise un peu plus bas':'vise plus près de toi',AMBRE,1);return}
   const L=P.filter(a=>a.etat==='main');let a=L.length===2?P[dx<0?0:1]:L[0];if(!a){a=P[0].c.y<P[1].c.y?P[0]:P[1];degager(a)}
   a.vise={c,ph:'arme',t:0};geste={a,id:e.pointerId,h:[[e.clientX,e.clientY,e.timeStamp]]};cv.setPointerCapture?.(e.pointerId)}
@@ -29,8 +29,8 @@ function hisse(){const T=tenus();if(!T.length)return;const y0=rig.position.y,x0=
 /* ----- Boucle ----- */
 function image(t,fr_){
   const dt=Math.min(.05,(t-dern)/1000||.016);dern=t;Jeu.tx=t;nb++;if(t-tnb>1000){Jeu.ips=Math.round(nb*1000/(t-tnb));nb=0;tnb=t;
-    /* casque qui peine : on allège la glace, une fois pour toutes */
-    if(Jeu.vr&&Jeu.etat!=='menu'){Jeu.lent=Jeu.ips<64?(Jeu.lent||0)+1:0;if(Jeu.lent>4&&!mur.mat.defines.LEGER){mur.mat.defines.LEGER=1;mur.mat.needsUpdate=true}}}
+    /* casque qui peine : on allège les matières, une fois pour toutes */
+    if(Jeu.vr&&Jeu.etat!=='menu'){Jeu.lent=Jeu.ips<64?(Jeu.lent||0)+1:0;if(Jeu.lent>4&&!Jeu.leger){Jeu.leger=true;for(const m of[mur.mat,Decor.mat,falaise.mat])if(m){m.defines.LEGER=1;m.needsUpdate=true}}}}
   if(Jeu.pause&&!Jeu.vr)return;horloge(dt);U.uT.value=now;
   if(Jeu.vr){const vp=fr_?.getViewerPose?.(R.xr.getReferenceSpace());if(vp){const a=vp.transform.position,b=vp.transform.orientation;tete.l.set(a.x,a.y+(Jeu.dy||0),a.z);tete.q.set(b.x,b.y,b.z,b.w);if(Jeu.caler){Jeu.caler--;if(!Jeu.caler){placer(0,0,F(0,1.6)+.62,false);tete.p.copy(tete.l).applyQuaternion(rig.quaternion).add(rig.position);poseConsigne()}}}mains(dt)}
   else{const s=calme?0:1,mv=!('ontouchstart'in window),som=Jeu.etat==='sommet',me=Jeu.etat==='menu';tete.l.set(0,1.62,0);
@@ -38,21 +38,23 @@ function image(t,fr_){
     Jeu.lx=damp(Jeu.lx??lx,lx,5,dt);Jeu.ly=damp(Jeu.ly??ly,ly,5,dt);cam.rotation.set(Jeu.ly,Jeu.lx,0,'YXZ');cam.position.copy(tete.l);tete.q.copy(cam.quaternion);
     if(!som&&!me&&Jeu.etat!=='chute')rig.position.z=damp(rig.position.z,F(clamp(rig.position.x,-2,2),rig.position.y+1.6)+.86,5,dt)}
   corps(dt);rig.updateMatrixWorld();tete.p.copy(tete.l).applyQuaternion(rig.quaternion).add(rig.position);tete.f.set(0,0,-1).applyQuaternion(tete.q).applyQuaternion(rig.quaternion);
-  if(!Jeu.vr)mainsPlat(dt);piolets(dt);pieds(dt);
+  if(LIEU==='roche'){if(!Jeu.vr)platRoche(dt);mainsNues(dt)}else{if(!Jeu.vr)mainsPlat(dt);piolets(dt)}pieds(dt);
   const alt=Math.max(0,rig.position.y),st=Jeu.st;st.haut=Math.max(st.haut,alt);
-  if(joue()&&Jeu.etat!=='sol'){if(!st.glacon&&alt>3.4)tombeGlacon();if(!st.coulee&&alt>6)coulee();if(tete.p.y>HAUT+.1&&tenus().length)arrivee()}
+  if(joue()&&Jeu.etat!=='sol'){const T=tenus();if(LIEU==='roche'){if(!Va.cailloux&&alt>4.4)tombeCailloux();if(T.length&&(tete.p.y>HAUT+.1||tete.p.y>HAUT-.4&&T.some(a=>a.h?.som)))arrivee()}else{if(!st.glacon&&alt>3.4)tombeGlacon();if(!st.coulee&&alt>6)coulee();if(tete.p.y>HAUT+.1&&T.length)arrivee()}}
   majGlacon(dt);majCoulee(dt);
-  const J=Jeu.etat==='sommet'?1:Jeu.etat==='menu'?.3:clamp(alt/9)*.8;U.uJ.value=damp(U.uJ.value,J,.8,dt);U.uL.value=damp(U.uL.value,Jeu.etat==='sommet'?-3:Jeu.etat==='menu'?4.2:lerp(8.6,1.4,ss(0,1,alt/7.5)),1.2,dt);
+  const J=Jeu.etat==='sommet'?1:Jeu.etat==='menu'?.3:LIEU==='roche'?.25+clamp(alt/9)*.6:clamp(alt/9)*.8;U.uJ.value=damp(U.uJ.value,J,.8,dt);U.uL.value=damp(U.uL.value,Jeu.etat==='sommet'?-3:Jeu.etat==='menu'?4.2:LIEU==='roche'?lerp(4.6,-1.5,ss(0,1,alt/6)):lerp(8.6,1.4,ss(0,1,alt/7.5)),1.2,dt);
   Eclats.maj(dt,tete.p);
   for(const e of etiq){if(!e.m.visible)continue;e.t-=dt;if(e.t<=0){e.m.visible=false;continue}e.m.position.y+=dt*.035;e.m.lookAt(tete.p);e.m.material.opacity=clamp(e.t*4)}
-  const vis=Jeu.etat!=='menu'&&Jeu.etat!=='sommet';corde.visible=vis;if(vis){const cx=clamp(tete.p.x+.3,-2.4,2.4),cy=tete.p.y-.75;tendre(corde,V(cx,cy,alt>.05?Math.min(F(cx,cy)+.2,tete.p.z-.1):tete.p.z-.12),relais)}
+  const vis=Jeu.etat!=='menu'&&Jeu.etat!=='sommet',gl=LIEU==='glace';cordes(vis&&!gl);corde2.visible=gl;corde.visible=vis&&gl;if(vis&&gl){const cx=clamp(tete.p.x+.3,-2.4,2.4),cy=tete.p.y-.75;tendre(corde,V(cx,cy,alt>.05?Math.min(F(cx,cy)+.2,tete.p.z-.1):tete.p.z-.12),relais)}
   vv=damp(vv,Jeu.vr&&Jeu.etat==='chute'?.9:0,Jeu.etat==='chute'?16:4,dt);uV.value=vv;voile.visible=vv>.01||uA.value>.002;
-  for(const a of P)a.g.visible=a.gant.visible=a.bras.visible=Jeu.etat!=='menu';for(const b of bottes)b.m.visible=Jeu.etat!=='menu';consigne.m.visible=Jeu.vr&&alt<2.5&&Jeu.etat!=='sommet';
+  for(const a of P){a.g.visible=a.gant.visible=gl&&Jeu.etat!=='menu';a.bras.visible=Jeu.etat!=='menu';if(Jeu.etat==='menu')for(const m of[...a.mains,a.cm])m.visible=false}for(const b of bottes)b.m.visible=Jeu.etat!=='menu';consigne.m.visible=Jeu.vr&&alt<2.5&&Jeu.etat!=='sommet';
   if((Jeu.tm=(Jeu.tm||0)-dt)<0){Jeu.tm=.25;affiche(alt)}
   S.vent(alt,Jeu.rafale);S.oreille(tete.p,tete.f);R.render(sc,cam)}
 function affiche(alt){const T=Jeu.etat==='sommet'?Jeu.st.t:now-Jeu.st.t0;
-  if(Jeu.vr)montre.d((g,w,h)=>{fond(g,w,h,'rgba(12,28,39,1)',30);tx(g,`${fr(alt)} m`,w/2,66,96,EAU,800,'center');tx(g,`${chrono(T)}`,22,154,46,CLAIR,700);tx(g,`${Jeu.ips} i/s`,w-22,154,46,AMBRE,700,'right')});
-  else{$('#alt').textContent=fr(alt)+' m';$('#tps').textContent=`${chrono(T)} · ${Jeu.ips} i/s`}}
+  const coul=f=>f>.5?EAU:f>.25?AMBRE:CORAIL;
+  if(Jeu.vr)montre.d((g,w,h)=>{fond(g,w,h,'rgba(12,28,39,1)',30);tx(g,`${fr(alt)} m`,w/2,54,80,EAU,800,'center');tx(g,`${chrono(T)}`,20,116,40,CLAIR,700);tx(g,`${Jeu.ips} i/s`,w-20,116,40,AMBRE,700,'right');
+    P.forEach((a,i)=>{const x=20+i*134;g.fillStyle='rgba(238,247,251,.18)';g.fillRect(x,154,126,24);g.fillStyle=coul(a.force);g.fillRect(x+(i?0:126*(1-a.force)),154,126*a.force,24)})});
+  else{$('#alt').textContent=fr(alt)+' m';$('#tps').textContent=`${chrono(T)} · ${Jeu.ips} i/s`;P.forEach((a,i)=>{const e=$(i?'#fd':'#fg');e.style.transform=`scaleX(${a.force.toFixed(3)})`;e.style.background=coul(a.force)});$('#bc').hidden=LIEU!=='roche';$('#bc').textContent=`Coinceur (${Va.stock})`;$('#bas').hidden=Jeu.etat==='sommet'}}
 let hudFin=()=>{};
 const taille=()=>{if(R.xr.isPresenting)return;R.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth>1100?1.5:2));R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=innerWidth<innerHeight?84:70;cam.updateProjectionMatrix();Eclats.pt.material.uniforms.uH.value=R.domElement.height*.75};addEventListener('resize',taille);
 
@@ -66,15 +68,18 @@ async function casque(){
   await R.xr.setSession(sess);menu.hidden=true;hud.hidden=true;Jeu.vr=true;Jeu.intro=true;depart();Jeu.caler=6;R.xr.getReferenceSpace()?.addEventListener?.('reset',()=>{if(auSol())Jeu.caler=2});
   Eclats.pt.material.uniforms.uH.value=1500;cam.rotation.set(0,0,0);
   sess.addEventListener('end',()=>{sess=null;R.xr.enabled=false;Jeu.vr=false;Jeu.dy=0;rig.rotation.set(0,0,0);quitter();taille()})}
-function quitter(){Jeu.etat='menu';bilan.m.visible=false;uA.value=0;geste=null;for(const a of P){a.etat='main';a.vise=null;a.tenu=false}rig.rotation.set(0,0,0);rig.position.set(-.35,0,F(0,1.6)+2.5);menu.hidden=false;hud.hidden=true;Jeu.rafale=0}
-function plat(){S.init();Jeu.intro=false;menu.hidden=true;hud.hidden=false;Jeu.vr=false;depart();for(const a of P){a.hp.copy(tete.p).add(V(a.k*.3,-.5,-.5))}const p=$('#aide');p.hidden=false;clearTimeout(p.t);p.t=setTimeout(()=>p.hidden=true,11000)}
+function quitter(){Jeu.etat='menu';for(const r of document.querySelectorAll('input[name=mur]'))r.checked=r.value===LIEU;for(const r of document.querySelectorAll('input[name=mode]'))r.checked=r.value===Jeu.mode;bilan.m.visible=false;uA.value=0;geste=null;for(const a of P){a.etat='main';a.vise=null;a.tenu=false}rig.rotation.set(0,0,0);rig.position.set(-.35,0,F(0,1.6)+2.5);menu.hidden=false;hud.hidden=true;Jeu.rafale=0}
+const AIDE={glace:'<b>Appuie sur la glace au-dessus de toi, puis glisse vers le bas</b>, sec et bien droit. Trop mou, ça rebondit. De travers, ça glisse. Trop fort sur une bosse, ça casse.',roche:'<b>Clique sur les prises pour grimper.</b> Les bonnes sont larges, avec de la magnésie blanche. Pose un coinceur dans la fissure noire avant d\u2019être trop haut : c\u2019est lui qui arrête ta chute.'};
+function plat(){S.init();Jeu.intro=false;menu.hidden=true;hud.hidden=false;Jeu.vr=false;depart();for(const a of P)a.hp.copy(tete.p).add(V(a.k*.3,-.5,-.5));const p=$('#aide');p.innerHTML=AIDE[LIEU];p.hidden=false;clearTimeout(p.t);p.t=setTimeout(()=>p.hidden=true,11000)}
 $('#bvr').addEventListener('click',casque);$('#bplat').addEventListener('click',plat);$('#bq').addEventListener('click',quitter);
 $('#bson').addEventListener('click',e=>{S.coupe(!S.muet);e.currentTarget.setAttribute('aria-pressed',String(!S.muet));e.currentTarget.textContent=S.muet?'Son coupé':'Son activé'});
 for(const r of document.querySelectorAll('input[name=mode]')){r.checked=r.value===Jeu.mode;r.addEventListener('change',()=>{Jeu.mode=r.value;memo.ecrire({mode:r.value});dessineConsigne()})}
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!hud.hidden)quitter()});
+addEventListener('keydown',e=>{if(hud.hidden||e.repeat)return;if(e.key==='Escape')quitter();if(e.code==='KeyC')coincer();if(e.code==='KeyS'||e.code==='Space'){e.preventDefault();reposer()}});
+$('#bc').addEventListener('click',coincer);$('#br').addEventListener('click',reposer);
+for(const r of document.querySelectorAll('input[name=mur]')){r.checked=r.value===(reg.lieu==='roche'?'roche':'glace');r.addEventListener('change',()=>{changerMur(r.value);quitter();dessineConsigne()})}
 document.addEventListener('visibilitychange',()=>{Jeu.pause=document.hidden;dern=performance.now()});
 /* gâchette au sommet : on recommence */
 setInterval(()=>{if(Jeu.vr&&Jeu.fin&&P.some(a=>a.src?.gamepad?.buttons[0]?.value>.5))recommencer()},120);
 navigator.xr?.isSessionSupported?.('immersive-vr').then(ok=>{$('#bvr').hidden=!ok;$('#novr').hidden=ok}).catch(()=>{$('#novr').hidden=false});if(!navigator.xr)$('#novr').hidden=false;
-taille();quitter();dessineConsigne();document.fonts?.load(`800 60px ${FN}`).then(()=>Promise.all([500,700,900].map(w=>document.fonts.load(`${w} 60px ${FN}`)))).then(dessineConsigne).catch(()=>{});
+appliquerMur();if(reg.lieu==='roche')changerMur('roche');taille();quitter();dessineConsigne();document.fonts?.load(`800 60px ${FN}`).then(()=>Promise.all([500,700,900].map(w=>document.fonts.load(`${w} 60px ${FN}`)))).then(dessineConsigne).catch(()=>{});
 R.setAnimationLoop(image);
