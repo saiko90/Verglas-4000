@@ -5,7 +5,7 @@ Jeu.tx=0;
 const ray=new T3.Raycaster(),v2=new T3.Vector2();
 function surGlace(x,y){v2.set(x/innerWidth*2-1,1-y/innerHeight*2);cam.updateMatrixWorld();ray.setFromCamera(v2,cam);const o=ray.ray.origin,d=ray.ray.direction,p=V();let a=0;for(let t=.1;t<14;t+=.05){p.copy(o).addScaledVector(d,t);if(Math.abs(p.x)<2.8&&p.y>0&&p.y<HAUT+1.2&&p.z<F(p.x,p.y)){let l=t-.05,h=t;for(let i=0;i<8;i++){const m=(l+h)/2;p.copy(o).addScaledVector(d,m);p.z<F(p.x,p.y)?h=m:l=m}return p.clone()}}return null}
 function commence(e){
-  if(Jeu.vr)return;if(Jeu.etat==='sommet'){if(Jeu.fin)recommencer();return}if(!joue()||geste)return;S.init();
+  if(Jeu.vr)return;if(Jeu.etat==='sommet'){if(Jeu.fin)recommencer();return}if(!joue()||geste||P.some(a=>a.vise?.br))return;S.init();
   const c=surGlace(e.clientX,e.clientY)||(LIEU==='roche'?tete.p.clone().add(V(0,0,-.6)):null);if(!c)return;if(LIEU==='roche'){viserPrise(c,e.clientX,e.clientY);return}const dy=c.y-tete.p.y,dx=c.x-tete.p.x;
   if(dy>1.08||dy<-.55||Math.abs(dx)>1){etiquette(tete.p.clone().add(V(clamp(dx,-.5,.5),clamp(dy,-.3,.45),-.62)),'Hors de portée',dy>0?'vise un peu plus bas':'vise plus près de toi',AMBRE,1);return}
   const L=P.filter(a=>a.etat==='main');let a=L.length===2?P[dx<0?0:1]:L[0];if(!a){a=P[0].c.y<P[1].c.y?P[0]:P[1];degager(a)}
@@ -20,6 +20,9 @@ function mainsPlat(dt){
   for(const a of P){const w=a.vise;
     /* repos : piolets bas de chaque côté */
     pb.set(a.k*.3,-.47,-.6).applyQuaternion(cam.quaternion).add(tete.p);qb.setFromEuler(eu.set(-.12,a.k*.22,a.k*-.12));
+    if(w?.br){ /* visser une broche : une main travaille, l'autre tient tout le poids */
+      w.t+=dt;const v=clamp((w.t-.35)/1.35),k=doux(clamp(w.t/.35));qa.setFromUnitVectors(V(0,0,-1),w.n.clone().negate());pa.copy(w.c).addScaledVector(w.n,.075+.172*(1-v));a.hp.lerpVectors(w.p0,pa,k);a.hq.copy(w.q0).slerp(qa,k);if(k>=1){a.hq.multiply(qb.setFromAxisAngle(V(0,0,1),.5*Math.sin(v*20)));a.br.c=w.c;a.br.v=v;w.s-=dt;if(w.s<0){w.s=.11;S.visse(w.c);Eclats.glace(w.c,w.n,1,.5)}}
+      if(v>=1){a.vise=null;a.br=null;poserBroche(w.c,w.n,w.q,a)}continue}
     if(w){w.t+=dt;const n=normale(w.c.x,w.c.y,.07);
       if(w.ph==='arme'){qb.setFromEuler(eu.set(.72,a.k*.05,0));pb.copy(w.c).add(V(a.k*.03,-.32,.5));a.kk=16}
       else{const r=(w.lat||0)/DEG*.6*w.sg;qa.setFromEuler(eu.set(0,0,-r));pa.copy(w.c).sub(POINTE.clone().applyQuaternion(qa));const k=clamp(w.t/.085);qb.copy(a.hq).slerp(qa,k*k);pb.copy(a.hp).lerp(pa,k*k);if(k>=1){a.hq.copy(qa);a.hp.copy(pa);a.vise=null;impact(a,w.c,n,w.v,w.lat,14);if(a.etat==='plante')hisse();continue}a.hq.copy(qb);a.hp.copy(pb);continue}}
@@ -35,7 +38,7 @@ function image(t,fr_){
   if(Jeu.vr){const vp=fr_?.getViewerPose?.(R.xr.getReferenceSpace());if(vp){const a=vp.transform.position,b=vp.transform.orientation;tete.l.set(a.x,a.y+(Jeu.dy||0),a.z);tete.q.set(b.x,b.y,b.z,b.w);if(Jeu.caler){Jeu.caler--;if(!Jeu.caler){placer(0,0,F(0,1.6)+.62,false);tete.p.copy(tete.l).applyQuaternion(rig.quaternion).add(rig.position);poseConsigne()}}}mains(dt)}
   else{const s=calme?0:1,mv=!('ontouchstart'in window),som=Jeu.etat==='sommet',me=Jeu.etat==='menu';tete.l.set(0,1.62,0);
     const lx=me?-.1+.05*Math.sin(now*.2)*s:mv?-souris.x*(som?.8:.4):0,ly=me?.2:som?(mv?-souris.y*.35:0)+.02:mv?(-souris.y*.62+(souris.y>.55?-(souris.y-.55)*1.5:0)+.2):.24;
-    Jeu.lx=damp(Jeu.lx??lx,lx,5,dt);Jeu.ly=damp(Jeu.ly??ly,ly,5,dt);cam.rotation.set(Jeu.ly,Jeu.lx,0,'YXZ');cam.position.copy(tete.l);tete.q.copy(cam.quaternion);
+    Jeu.lx=damp(Jeu.lx??lx,lx,5,dt);Jeu.ly=damp(Jeu.ly??ly,ly,5,dt);cam.rotation.set(Jeu.ly,Jeu.lx,Jeu.etat==='chute'&&s?Math.sin(now*7)*.035*clamp(Jeu.vy/6):0,'YXZ');{const f=(innerWidth<innerHeight?84:70)+(Jeu.etat==='chute'&&s?clamp(Jeu.vy/9)*16:0);if(Math.abs(f-cam.fov)>.05){cam.fov=damp(cam.fov,f,7,dt);cam.updateProjectionMatrix()}}cam.position.copy(tete.l);tete.q.copy(cam.quaternion);
     if(!som&&!me&&Jeu.etat!=='chute')rig.position.z=damp(rig.position.z,F(clamp(rig.position.x,-2,2),rig.position.y+1.6)+.86,5,dt)}
   corps(dt);rig.updateMatrixWorld();tete.p.copy(tete.l).applyQuaternion(rig.quaternion).add(rig.position);tete.f.set(0,0,-1).applyQuaternion(tete.q).applyQuaternion(rig.quaternion);
   if(LIEU==='roche'){if(!Jeu.vr)platRoche(dt);mainsNues(dt)}else{if(!Jeu.vr)mainsPlat(dt);piolets(dt)}pieds(dt);
@@ -45,16 +48,16 @@ function image(t,fr_){
   const J=Jeu.etat==='sommet'?1:Jeu.etat==='menu'?.3:LIEU==='roche'?.25+clamp(alt/9)*.6:clamp(alt/9)*.8;U.uJ.value=damp(U.uJ.value,J,.8,dt);U.uL.value=damp(U.uL.value,Jeu.etat==='sommet'?-3:Jeu.etat==='menu'?4.2:LIEU==='roche'?lerp(4.6,-1.5,ss(0,1,alt/6)):lerp(8.6,1.4,ss(0,1,alt/7.5)),1.2,dt);
   Eclats.maj(dt,tete.p);
   for(const e of etiq){if(!e.m.visible)continue;e.t-=dt;if(e.t<=0){e.m.visible=false;continue}e.m.position.y+=dt*.035;e.m.lookAt(tete.p);e.m.material.opacity=clamp(e.t*4)}
-  const vis=Jeu.etat!=='menu'&&Jeu.etat!=='sommet',gl=LIEU==='glace';cordes(vis&&!gl);corde2.visible=gl;corde.visible=vis&&gl;if(vis&&gl){const cx=clamp(tete.p.x+.3,-2.4,2.4),cy=tete.p.y-.75;tendre(corde,V(cx,cy,alt>.05?Math.min(F(cx,cy)+.2,tete.p.z-.1):tete.p.z-.12),relais)}
-  vv=damp(vv,Jeu.vr&&Jeu.etat==='chute'?.9:0,Jeu.etat==='chute'?16:4,dt);uV.value=vv;voile.visible=vv>.01||uA.value>.002;
-  for(const a of P){a.g.visible=a.gant.visible=gl&&Jeu.etat!=='menu';a.bras.visible=Jeu.etat!=='menu';if(Jeu.etat==='menu')for(const m of[...a.mains,a.cm])m.visible=false}for(const b of bottes)b.m.visible=Jeu.etat!=='menu';consigne.m.visible=Jeu.vr&&alt<2.5&&Jeu.etat!=='sommet';
+  const vis=Jeu.etat!=='menu'&&Jeu.etat!=='sommet',gl=LIEU==='glace';cordes(vis);
+  vv=damp(vv,Jeu.vr&&Jeu.etat==='chute'?.68:0,Jeu.etat==='chute'?16:4,dt);uV.value=vv;voile.visible=vv>.01||uA.value>.002;
+  for(const a of P){a.gant.visible=gl&&Jeu.etat!=='menu';a.g.visible=a.gant.visible&&!a.br;voirBroche(a);a.bras.visible=Jeu.etat!=='menu';if(Jeu.etat==='menu')for(const m of[...a.mains,a.cm])m.visible=false}for(const b of bottes)b.m.visible=Jeu.etat!=='menu';consigne.m.visible=Jeu.vr&&alt<2.5&&Jeu.etat!=='sommet';
   if((Jeu.tm=(Jeu.tm||0)-dt)<0){Jeu.tm=.25;affiche(alt)}
   S.vent(alt,Jeu.rafale);S.oreille(tete.p,tete.f);R.render(sc,cam)}
 function affiche(alt){const T=Jeu.etat==='sommet'?Jeu.st.t:now-Jeu.st.t0;
   const coul=f=>f>.5?EAU:f>.25?AMBRE:CORAIL;
-  if(Jeu.vr)montre.d((g,w,h)=>{fond(g,w,h,'rgba(12,28,39,1)',30);tx(g,`${fr(alt)} m`,w/2,54,80,EAU,800,'center');tx(g,`${chrono(T)}`,20,116,40,CLAIR,700);tx(g,`${Jeu.ips} i/s`,w-20,116,40,AMBRE,700,'right');
+  if(Jeu.vr)montre.d((g,w,h)=>{fond(g,w,h,'rgba(12,28,39,1)',30);tx(g,`${fr(alt)} m`,w/2,54,80,EAU,800,'center');const r=joue()&&alt>.4?risque():null;tx(g,r?(r.sol?'chute au sol':`chute ${fr(r.d)} m`):chrono(T),20,116,38,r?(r.sol||r.arr?CORAIL:r.d>4?AMBRE:CLAIR):CLAIR,700,'left',176);tx(g,`${Jeu.ips} i/s`,w-20,116,40,AMBRE,700,'right');
     P.forEach((a,i)=>{const x=20+i*134;g.fillStyle='rgba(238,247,251,.18)';g.fillRect(x,154,126,24);g.fillStyle=coul(a.force);g.fillRect(x+(i?0:126*(1-a.force)),154,126*a.force,24)})});
-  else{$('#alt').textContent=fr(alt)+' m';$('#tps').textContent=`${chrono(T)} · ${Jeu.ips} i/s`;P.forEach((a,i)=>{const e=$(i?'#fd':'#fg');e.style.transform=`scaleX(${a.force.toFixed(3)})`;e.style.background=coul(a.force)});$('#bc').hidden=LIEU!=='roche';$('#bc').textContent=`Coinceur (${Va.stock})`;$('#bas').hidden=Jeu.etat==='sommet'}}
+  else{$('#alt').textContent=fr(alt)+' m';$('#tps').textContent=`${chrono(T)} · ${Jeu.ips} i/s`;P.forEach((a,i)=>{const e=$(i?'#fd':'#fg');e.style.transform=`scaleX(${a.force.toFixed(3)})`;e.style.background=coul(a.force)});$('#bc').textContent=`${LIEU==='roche'?'Coinceur':'Broche'} (${Va.stock})`;{const e=$('#ris'),r=joue()&&alt>.4?risque():null;e.hidden=!r;if(r){e.textContent=r.sol?'Chute possible : jusqu\u2019au sol':`Chute possible : ${fr(r.d)} m${r.arr?`, ${r.arr} arrachée${r.arr>1?'s':''}`:''}`;e.style.color=r.sol||r.arr?CORAIL:r.d>4?AMBRE:EAU}}$('#bas').hidden=Jeu.etat==='sommet'}}
 let hudFin=()=>{};
 const taille=()=>{if(R.xr.isPresenting)return;R.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth>1100?1.5:2));R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=innerWidth<innerHeight?84:70;cam.updateProjectionMatrix();Eclats.pt.material.uniforms.uH.value=R.domElement.height*.75};addEventListener('resize',taille);
 
@@ -69,7 +72,7 @@ async function casque(){
   Eclats.pt.material.uniforms.uH.value=1500;cam.rotation.set(0,0,0);
   sess.addEventListener('end',()=>{sess=null;R.xr.enabled=false;Jeu.vr=false;Jeu.dy=0;rig.rotation.set(0,0,0);quitter();taille()})}
 function quitter(){Jeu.etat='menu';for(const r of document.querySelectorAll('input[name=mur]'))r.checked=r.value===LIEU;for(const r of document.querySelectorAll('input[name=mode]'))r.checked=r.value===Jeu.mode;bilan.m.visible=false;uA.value=0;geste=null;for(const a of P){a.etat='main';a.vise=null;a.tenu=false}rig.rotation.set(0,0,0);rig.position.set(-.35,0,F(0,1.6)+2.5);menu.hidden=false;hud.hidden=true;Jeu.rafale=0}
-const AIDE={glace:'<b>Appuie sur la glace au-dessus de toi, puis glisse vers le bas</b>, sec et bien droit. Trop mou, ça rebondit. De travers, ça glisse. Trop fort sur une bosse, ça casse.',roche:'<b>Clique sur les prises pour grimper.</b> Les bonnes sont larges, avec de la magnésie blanche. Pose un coinceur dans la fissure noire avant d\u2019être trop haut : c\u2019est lui qui arrête ta chute.'};
+const AIDE={glace:'<b>Appuie sur la glace au-dessus de toi, puis glisse vers le bas</b>, sec et bien droit. Trop mou, ça rebondit. De travers, ça glisse. Trop fort sur une bosse, ça casse. <b>Visse une broche (C) tous les deux mètres :</b> tu es seul, c\u2019est elle qui arrête ta chute.',roche:'<b>Clique sur les prises pour grimper.</b> Les bonnes sont larges, avec de la magnésie blanche. <b>Pose un coinceur (C) dans la fissure noire</b> tous les deux mètres : tu es seul, c\u2019est lui qui arrête ta chute.'};
 function plat(){S.init();Jeu.intro=false;menu.hidden=true;hud.hidden=false;Jeu.vr=false;depart();for(const a of P)a.hp.copy(tete.p).add(V(a.k*.3,-.5,-.5));const p=$('#aide');p.innerHTML=AIDE[LIEU];p.hidden=false;clearTimeout(p.t);p.t=setTimeout(()=>p.hidden=true,11000)}
 $('#bvr').addEventListener('click',casque);$('#bplat').addEventListener('click',plat);$('#bq').addEventListener('click',quitter);
 $('#bson').addEventListener('click',e=>{S.coupe(!S.muet);e.currentTarget.setAttribute('aria-pressed',String(!S.muet));e.currentTarget.textContent=S.muet?'Son coupé':'Son activé'});

@@ -1,10 +1,23 @@
 /* ===================== Varappe : mains nues, avant-bras, coinceurs, chutes en tête ===================== */
-const COINS=6, AMAIN=V(1.62,1.0,1.68);
-const Va={coins:[],stock:COINS,cailloux:false,mode:'main'};
+/* « coins » = les protections posées, broches à glace ou coinceurs. On grimpe seul : la corde part d'un relais au pied du mur. */
+const STOCK={glace:8,roche:6};
+const Va={coins:[],stock:STOCK.glace,cailloux:false,base:V(.98,.5,0)};
 const coinG=geoCoinceur(),coinMat=matDecor({brille:true}),mainG=[geoMain(false),geoMain(true)],mainMat=matDecor();
-const segs=[...Array(COINS+2)].map(()=>{const m=cordeM();m.visible=false;return m});
+const brocheG=geoBroche(),degaineG=geoDegaine();
+Va.pied=new T3.Mesh(geoRelais(),coinMat);Va.pied.frustumCulled=false;sc.add(Va.pied);
+/* baudrier : on voit à sa taille ce qu'il reste à poser, et où tendre la main */
+Va.baud=new T3.Group();sc.add(Va.baud);
+{const sp=new T3.SphereGeometry(1,14,10),L=[[sp,0x2f6072,M4([0,.05,.012],[0,0,0],[.158,.225,.112])],[sp,0x22303a,M4([0,-.055,.012],[0,0,0],[.157,.135,.122])],[sp,0xe8641e,M4([0,.205,-.012],[0,0,0],[.075,.045,.06])],[new T3.TorusGeometry(.16,.017,8,30),0x22303a,M4([0,0,0],[Math.PI/2,0,0],[1.06,.82,1.5])],[new T3.BoxGeometry(.05,.05,.02),0x8b969e,M4([.05,0,-.135])],[new T3.TorusGeometry(.026,.007,7,14),0xe8641e,M4([0,-.035,-.142],[0,1.57,0],[1,1.3,1])]];for(const k of[-1,1])L.push([new T3.TorusGeometry(.05,.005,6,16,Math.PI),0xf0b429,M4([k*.178,-.012,0],[Math.PI,Math.PI/2,0],[1.3,.7,1])]);
+ const m=new T3.Mesh(fusion(L),matDecor());m.frustumCulled=false;Va.baud.add(m);
+ Va.rack={};for(const[l,g,r]of[['glace',brocheG,[-Math.PI/2,0,0]],['roche',coinG,[0,0,0]]]){const n=STOCK[l],i=new T3.InstancedMesh(g,coinMat,n);i.frustumCulled=false;for(let j=0;j<n;j++){const k=j%2?1:-1,z=-.055+Math.floor(j/2)*.036;i.setMatrixAt(j,M4([k*.186,-.05,z],[r[0],0,k*.12]))}Va.rack[l]=i;Va.baud.add(i)}}
+/* jambes : hanche, genou, cheville */
+const jambeG=(()=>{const g=new T3.CylinderGeometry(.062,.07,1,10,1,true);g.translate(0,.5,0);return fusion([[g,0x26343f]])})(),genouG=fusion([[new T3.SphereGeometry(.066,10,8),0x26343f]]);
+Va.jambes=[0,1].map(()=>[jambeG,jambeG,genouG].map(g=>{const m=new T3.Mesh(g,mainMat);m.frustumCulled=false;sc.add(m);return m}));
+function jambes(vis){Va.jambes.forEach((J,i)=>{for(const m of J)m.visible=vis;if(!vis)return;const k=i?1:-1,b=bottes[i],h=V(tete.p.x+k*.085,tete.p.y-.84,tete.p.z+.04),c=b.p.clone().add(V(0,.31,.075)),d=c.clone().sub(h),l=d.length(),A=.4,B=.34,x=clamp((A*A-B*B+l*l)/(2*l),.05,l),y=Math.sqrt(Math.max(0,A*A-x*x)),g=h.clone().addScaledVector(d,x/l).add(V(k*.88,.12,-.25).normalize().multiplyScalar(y));
+  tendre(J[0],h,g);tendre(J[1],g,c);J[2].position.copy(g)})}
+const segs=[...Array(11)].map(()=>{const m=cordeM();m.visible=false;return m});
 for(const a of P){a.mains=mainG.map(g=>{const m=new T3.Mesh(g,mainMat);m.scale.x=a.k;m.frustumCulled=false;m.visible=false;sc.add(m);return m});a.cm=new T3.Mesh(coinG,coinMat);a.cm.visible=false;a.cm.frustumCulled=false;sc.add(a.cm);
-  a.mapM=repere(V(0,-1,0),V(-a.k,0,0));a.coin=false;a.h=null;a.sec=0;a.pp=V();a.lp=V();a.vp=0}
+  a.mapM=repere(V(0,-1,0),V(-a.k,0,0));a.bm=new T3.Mesh(brocheG,coinMat);a.bm.visible=false;a.bm.frustumCulled=false;sc.add(a.bm);a.br=null;a.coin=false;a.h=null;a.sec=0;a.pp=V();a.lp=V();a.vp=0}
 Object.assign(S,{
   prise(p,q){if(!this.x)return;const o=this.ou(p,0),t=this.x.currentTime;this.br(o,t,.05,.55,900+500*q,.9);this.br(o,t+.02,.13,.16,3300,1.2);this.to(o,t,.07,.3*q+.1,150,80)},
   clac(p){if(!this.x)return;const o=this.ou(p),t=this.x.currentTime;for(const[u,f]of[[0,1700],[.07,2300],[.21,3100],[.25,2500]]){this.br(o,t+u,.03,.45,f,2.2);this.to(o,t+u,.06,.12,f*1.3)}},
@@ -40,14 +53,51 @@ function fatigue(dt,T){
     if(ro&&tient&&a.h.fragile&&!repos){const u=a.h.usee;a.h.usee+=dt*(T.length>1?.55:1);if(u<.6&&a.h.usee>=.6){S.craque(a.h.p,.8);hap(a,.7,90);Eclats.pierre(a.h.p,a.h.n,4);etiquette(a.h.p.clone().add(V(0,.13,.12)),'Elle bouge !','lâche-la',AMBRE,1)}if(a.h.usee>1.9)casser(a)}}
   if(mini<.55&&(Va.ts=(Va.ts||0)-dt)<0){Va.ts=1.7+mini;S.souffle(1-mini)}}
 
-/* ----- Coinceurs et corde ----- */
-function poserCoin(f,q,a){const n=normale(f.x,f.y,.1),p=V(f.x,f.y,F(f.x,f.y)).addScaledVector(n,.035),m=new T3.Mesh(coinG,coinMat);m.position.copy(p);m.rotation.set(-.5*(1-q)-.25,0,(1-q)*(h2(f.y*99|0,3)-.5)*3);sc.add(m);Va.coins.push({x:f.x,y:f.y,p:p.clone().add(V(0,-.17,.05)),q,m});Va.stock--;Jeu.st.coins=(Jeu.st.coins||0)+1;S.clac(p);hap(a,.7,60);
-  etiquette(p.clone().add(V(0,.13,.12)),`Coinceur ${Math.round(q*100)} %`,q>.75?'solide':q>.5?'il tiendra une petite chute':'il risque de sauter',q>.6?EAU:q>.5?AMBRE:CORAIL,1.4)}
-function viderCoins(){for(const c of Va.coins)sc.remove(c.m);Va.coins.length=0;Va.stock=COINS;Va.cailloux=false;for(const h of prises){h.cassee=false;h.usee=0;if(h.m)h.m.visible=true}for(const a of P){a.coin=false;a.h=null;a.sec=0}}
-function arretCorde(){ /* hauteur du corps à la fin de la chute ; 0 = le sol */
-  const y=rig.position.y,h=y+.95;for(const g of [...Va.coins].sort((a,b)=>b.y-a.y)){const d=h-g.y;if(g.q<.5&&d>.55){sc.remove(g.m);Va.coins.splice(Va.coins.indexOf(g),1);S.ting(g.p,true);Eclats.feu(g.p,V(0,0,1),8);etiquette(g.p.clone().add(V(0,.1,.15)),'Le coinceur saute !','il était mal posé',CORAIL);continue}
-    let e=Math.min(y-.25,g.y-Math.max(.25,Math.abs(d))-.35-.95);if(Jeu.mode==='doux')e=Math.max(e,y-2.4);return e>.2?e:0}return 0}
-function cordes(vis){for(const s of segs)s.visible=false;if(!vis)return;const L=[AMAIN,...[...Va.coins].sort((a,b)=>a.y-b.y).map(c=>c.p)],hx=tete.p.x+.02,hy=tete.p.y-.68;L.push(V(hx,hy-.14,tete.p.z-.06));for(let i=1;i<L.length;i++){segs[i].visible=true;tendre(segs[i],L[i-1],L[i])}}
+/* ----- Protections : broches dans la glace, coinceurs dans le rocher ----- */
+/* longueur de chute qu'une protection encaisse, en mètres : 5,2 m si elle est parfaite, 2,5 m si elle est douteuse.
+   Une chute vaut presque deux fois la distance au-dessus d'elle : au-delà de 2,5 m, même une bonne broche s'arrache. */
+const capacite=q=>1+4.2*q;
+function protege(g,nom,a,dit){Va.coins.push(g);Va.stock--;Jeu.st.coins++;hap(a,.7,60);
+  etiquette(V(g.x,g.y+.17,g.p.z+.12),`${nom} ${Math.round(g.q*100)} %`,dit||`tient une chute de ${Math.floor(capacite(g.q))} m`,g.q>.65?EAU:g.q>.42?AMBRE:CORAIL,1.7)}
+function poserCoin(f,q,a){const n=normale(f.x,f.y,.1),p=V(f.x,f.y,F(f.x,f.y)).addScaledVector(n,.035),m=new T3.Mesh(coinG,coinMat);m.position.copy(p);m.rotation.set(-.5*(1-q)-.25,0,(1-q)*(h2(f.y*99|0,3)-.5)*3);sc.add(m);S.clac(p);protege({x:f.x,y:f.y,p:p.clone().add(V(0,-.17,.05)),q,m,nom:'Coinceur',fem:''},'Coinceur',a)}
+const qualiteBroche=(x,y)=>{const g=glace(x,y);return clamp((g.fin>.5?.2:lerp(1,.36,g.blanc))*(1-.4*g.casse)*(g.nom==='neige dure'?.45:1))};
+function poserBroche(c,n,q,a){const m=new T3.Group(),b=new T3.Mesh(brocheG,coinMat),d=new T3.Mesh(degaineG,coinMat);b.quaternion.setFromUnitVectors(V(0,0,1),n);b.position.copy(c).addScaledVector(n,.018);d.position.copy(c).addScaledVector(n,.034);m.add(b,d);sc.add(m);S.clac(c);Eclats.glace(c,n,6,.7);
+  protege({x:c.x,y:c.y,p:c.clone().addScaledVector(n,.04).add(V(0,-.21,.01)),q,m,nom:'Broche',fem:'e'},'Broche',a,q<.45?(glace(c.x,c.y).fin>.5?'trop peu de glace ici':'mauvaise glace, elle tiendra mal'):'')}
+function viderCoins(){for(const c of Va.coins)sc.remove(c.m);Va.coins.length=0;Va.stock=STOCK[LIEU];Va.cailloux=false;for(const h of prises){h.cassee=false;h.usee=0;if(h.m)h.m.visible=true}for(const a of P){a.coin=false;a.br=null;a.h=null;a.sec=0}}
+function cordes(vis){for(const s of segs)s.visible=false;Va.pied.visible=Jeu.etat!=='sommet';Va.baud.visible=vis;jambes(vis);if(!vis)return;Va.baud.position.set(tete.p.x,tete.p.y-.7,tete.p.z+.03);for(const l in Va.rack){Va.rack[l].visible=l===LIEU;Va.rack[l].count=Math.max(0,Va.stock-P.filter(a=>a.coin||a.br).length)}const L=[Va.base,...[...Va.coins].sort((a,b)=>a.y-b.y).map(c=>c.p),V(tete.p.x,tete.p.y-.755,tete.p.z-.115)];for(let i=1;i<L.length;i++){segs[i].visible=true;tendre(segs[i],L[i-1],L[i])}}
+
+/* ----- Chute : on tombe sous la protection d'à peu près la corde donnée au-dessus. Trop long, elle s'arrache, freine un peu, et la suivante prend le choc ----- */
+const triees=()=>[...Va.coins].sort((a,b)=>b.y-a.y);
+function plan(){const hip=rig.position.y+.95,L=[];let len=0,px=V(tete.p.x,hip,Math.min(tete.p.z,F(clamp(tete.p.x,-2.5,2.5),hip)+.35));
+  triees().forEach((g,i)=>{len+=px.distanceTo(g.p);px=g.p;L.push({g,t:Math.min(hip-.3,g.p.y-(i?.6+.35*len:.1+.78*len))})});
+  let av=hip,reste=0;for(const n of L){n.D=av-n.t+reste;av=n.t;reste=.3*n.D}return{hip,L}}
+function risque(){const{hip,L}=plan();let arr=0;for(const n of L){if(n.t<.95)break;if(n.D<=capacite(n.g.q))return{d:hip-n.t,sol:false,arr};arr++}return{d:hip-.95,sol:true,arr}}
+function lancerChute(){const y=rig.position.y,r=risque();Object.assign(Jeu,{etat:'chute',vy:0,y0:y,el:null,pl:plan(),perdues:0});Jeu.h0=Jeu.pl.hip;if(y>1.1){Jeu.st.chutes++;S.chute(Math.sqrt(2*Math.max(.3,r.d)/9.8))}}
+function voler(dt){const p=rig.position;Jeu.vy=Math.min(14,Jeu.vy+9.8*dt);p.y-=Jeu.vy*dt;tv.copy(tete.l).applyQuaternion(rig.quaternion).add(p);const e=tv.z-F(clamp(tv.x,-2.6,2.6),tv.y);if(Jeu.vr||e<.6)p.z+=e<.6?(.6-e)*Math.min(1,dt*16):dt*.15;
+  const hip=p.y+.95,n=Jeu.pl.L[0];
+  if(n&&n.t>=.95&&hip<=n.t){const D=Jeu.h0-n.t;Jeu.pl.L.shift();
+    if(n.D>capacite(n.g.q)){const g=n.g;sc.remove(g.m);Va.coins.splice(Va.coins.indexOf(g),1);Jeu.perdues++;Jeu.vy*=.5;S.arrache(g.p);for(const a of P)hap(a,1,130);LIEU==='glace'?Eclats.plaque(g.p,V(0,0,1),.1):Eclats.pierre(g.p,V(0,0,1),10);Eclats.feu(g.p,V(0,0,1),7);
+      etiquette(tete.p.clone().add(V(-.05,-.55,-.5)),`${g.nom} arraché${g.fem} !`,g.q<.5?`${g.fem?'elle':'il'} tenait mal`:`${fr(D)} m, c'est trop pour ${g.fem?'elle':'lui'}`,CORAIL,1.6)}
+    else{p.y=Math.max(0,n.t-.95);Jeu.etat='corde';Jeu.el={y:p.y,x:0,v:Math.min(4.6,Jeu.vy)};Jeu.st.vol=Math.max(Jeu.st.vol,D);S.corde();for(const a of P)hap(a,1,260);Eclats.poudre(n.g.p,8,.05,.6,.7,.5);
+      etiquette(tete.p.clone().add(V(0,-.32,-.5)),`Retenu ! ${fr(D)} m`,Jeu.perdues?`${Jeu.perdues} arraché${n.g.fem}${Jeu.perdues>1?'s':''}, ${n.g.fem?'celle-ci':'celui-ci'} a tenu`:`${n.g.fem?'ta broche':'ton coinceur'} a tenu`,EAU,2.4)}rebase()}
+  if(p.y<=0&&Jeu.etat==='chute'){const D=Jeu.y0;p.y=0;Jeu.etat='sol';rebase();if(D>1.1){S.impact();for(const a of P)hap(a,1,300)}S.neige(p);if(D>1.8){Jeu.st.vol=Math.max(Jeu.st.vol,D);uA.value=1;fondu(0,1.1);etiquette(V(tete.p.x,tete.l.y-.05,tete.p.z-.5),'Jusqu\u2019en bas !',Jeu.perdues?`${Jeu.perdues} protection${Jeu.perdues>1?'s':''} arrachée${Jeu.perdues>1?'s':''}`:'aucune protection au-dessus du sol',CORAIL,3)}}}
+/* la corde est élastique : on descend encore un peu, on remonte, on s'arrête */
+function balancer(dt){const e=Jeu.el,w=5.4;if(tenus().length){Jeu.el=null;return}e.v+=(-w*w*e.x-2*.42*w*e.v)*dt;e.x+=e.v*dt;rig.position.y=Math.max(0,e.y-e.x);if(Math.abs(e.v)<.04&&Math.abs(e.x)<.012)Jeu.el=null}
+
+/* ----- Visser une broche dans le casque : on la prend à la taille, on appuie la pointe sur la glace, gâchette tenue ----- */
+const axe=V();
+function broches(a,dt){
+  const on=a.b.gach,app=on&&!a.pb.gach,ceint=Jeu.vr&&a.hp.distanceTo(V(tete.p.x+a.k*.2,tete.p.y-.68,tete.p.z+.02))<.24;
+  if(!a.br){if(!Jeu.vr||!app||!ceint)return false;if(!Va.stock){etiquette(tete.p.clone().add(V(0,-.25,-.45)),'Plus de broche','',AMBRE,1);return false}a.br={v:0,c:null,d:V(),neuf:true};S.clic();hap(a,.4,40);return true}
+  if(!Jeu.vr)return true;const b=a.br;axe.set(0,-.12,-1).normalize().applyQuaternion(a.hq);
+  if(!b.c){b.d.copy(axe);const x=a.hp.x+axe.x*.2,y=a.hp.y+axe.y*.2,z=a.hp.z+axe.z*.2;
+    if(app&&ceint&&!b.neuf){a.br=null;S.clic();return true}b.neuf=false;
+    if(on&&Math.abs(x)<2.7&&y>.15&&y<HAUT+.8&&z-F(x,y)<.04){b.c=V(x,y,F(x,y));b.n=normaleCoup(x,y);b.q0=a.hq.clone();b.s=0;S.ting(b.c)}}
+  else if(!on||a.hp.distanceTo(tv.copy(b.c).addScaledVector(b.d,-.2*(1-b.v)))>.34){b.c=null;b.v=0}
+  else{tmpQ.copy(b.q0).invert().multiply(a.hq);const roul=Math.abs(2*Math.atan2(tmpQ.z,tmpQ.w));b.q0.copy(a.hq);const dx=Jeu.mode==='doux';b.v+=dt*(dx?.75:.28)+(roul>3?0:roul)/(dx?14:9);b.s-=dt;if(b.s<0){b.s=.11;S.visse(b.c);hap(a,.3,30);Eclats.glace(b.c,b.n,1,.5)}
+    if(b.v>=1){const an=Math.acos(clamp(-b.d.dot(b.n),-1,1))*DEG;poserBroche(b.c,b.n,qualiteBroche(b.c.x,b.c.y)*lerp(1,.3,ss(18,55,an)),a);a.br=null;a.arme=false}}
+  return true}
+function voirBroche(a){a.bm.visible=!!a.br&&Jeu.etat!=='menu';if(!a.br)return;const b=a.br,d=b.d;if(b.c)a.bm.position.copy(b.c).addScaledVector(d,-.172*(1-b.v)-.018);else a.bm.position.copy(a.hp).addScaledVector(d,.045);a.bm.quaternion.setFromUnitVectors(V(0,0,-1),d);if(b.c)a.bm.rotateZ(b.v*22)}
 async function tombeCailloux(){Va.cailloux=true;const x=clamp(tete.p.x+.85,-1.8,1.9),p=V(x,HAUT+.2,F(x,HAUT)+.1);S.eboule(p,1);etiquette(tete.p.clone().add(V(.1,.22,-.5)),'Caillou !','colle-toi au rocher',AMBRE,1.3);await wait(.35);for(let i=0;i<7;i++){Eclats.pierre(V(x+rnd(-.25,.25),HAUT+.1,F(x,HAUT-.2)+.12),V(0,0,.5),2,3.2);await wait(.09)}await wait(1);S.eboule(V(x,.2,1),.7)}
 
 /* ----- Mains : casque ----- */
@@ -96,7 +146,11 @@ function viserPrise(c,sx,sy){
   a.sec=0;a.vise={h,t:0,p0:a.hp.clone(),q0:a.hq.clone()}}
 function reposer(){ /* relâche le bras le plus fatigué et le secoue */
   if(!joue()||rig.position.y<.05)return;const T=tenus();if(T.length<2){const L=P.find(a=>a.etat==='main');if(L)L.sec=1;return}const a=T[0].force<T[1].force?T[0]:T[1];if(LIEU==='roche')lacherMain(a);else degager(a);a.sec=1}
-function coincer(){if(LIEU!=='roche'||!joue()||P.some(a=>a.vise))return;const dit=(a,b)=>etiquette(tete.p.clone().add(V(0,-.12,-.6)),a,b,AMBRE,1.2);if(!Va.stock)return dit('Plus de coinceur','');
+function coincer(){if(!joue()||geste||P.some(a=>a.vise))return;const dit=(a,b)=>etiquette(tete.p.clone().add(V(0,-.12,-.6)),a,b,AMBRE,1.2);if(!Va.stock)return dit(LIEU==='roche'?'Plus de coinceur':'Plus de broche','');
+  if(LIEU==='glace'){ /* le meilleur endroit à portée de main, loin des autres broches */
+    let b=null;for(let i=0;i<220;i++){const x=clamp(tete.p.x+rnd(-.6,.6),-2,2),y=Math.max(.7,tete.p.y+rnd(-.35,.5));if(y>HAUT-.1||Va.coins.some(c=>Math.hypot(c.x-x,c.y-y)<.4))continue;const q=qualiteBroche(x,y),s=q+(y-tete.p.y)*.25-Math.abs(x-tete.p.x)*.15;if(!b||s>b.s)b={x,y,q,s}}
+    if(!b)return dit('Trop près de l\u2019autre','monte encore un peu');
+    let a=P.find(a=>a.etat==='main');if(!a){a=P[0].c.y<P[1].c.y?P[0]:P[1];degager(a)}const c=V(b.x,b.y,F(b.x,b.y)),n=normaleCoup(b.x,b.y);a.sec=0;a.vise={br:1,c,n,q:b.q*rnd(.9,1),t:0,s:0,p0:a.hp.clone(),q0:a.hq.clone()};a.br={v:0,c:null,d:n.clone().negate()};S.clic();return}
   let b=null;for(let y=tete.p.y-.45;y<tete.p.y+.62;y+=.07){const f=fissure(tete.p.x,y);if(Math.abs(f.x-tete.p.x)<.85&&f.y>tete.p.y-.5&&f.y<tete.p.y+.65&&!Va.coins.some(c=>Math.hypot(c.x-f.x,c.y-f.y)<.3)){const s=f.y-Math.abs(f.x-tete.p.x)*.6;if(!b||s>b.s)b={...f,s}}}
   if(!b)return dit('Pas de fissure ici','rapproche-toi de la ligne noire');
   let a=P.find(a=>a.etat==='main');if(!a){const T=tenus();if(T.length<2)return;const v=P[b.x<tete.p.x?0:1];a=v.etat==='plante'?v:T[0];lacherMain(a)}
@@ -104,4 +158,4 @@ function coincer(){if(LIEU!=='roche'||!joue()||P.some(a=>a.vise))return;const di
 
 /* ----- Passage d'un mur à l'autre ----- */
 async function changerMur(l){if(l===LIEU)return;reparer();Traces.vide();viderCoins();if(l==='roche')falaise.faire(sc);LIEU=l;memo.ecrire({lieu:l});appliquerMur()}
-function appliquerMur(){const r=LIEU==='roche';mur.m.visible=!r;if(falaise.g)falaise.g.visible=r;Decor.stalac.visible=Decor.glacon.visible=!r;for(const a of P){a.g.visible=a.gant.visible=!r;a.mains.forEach(m=>m.visible=false);a.cm.visible=false}for(const b of bottes)b.m.geometry=r?botteR:botteG;Traces.m.visible=!r}
+function appliquerMur(){const r=LIEU==='roche';Va.base.set(.98,.5,F(.98,.5)+.09);Va.pied.position.set(.98,.56,F(.98,.56)+.02);mur.m.visible=!r;if(falaise.g)falaise.g.visible=r;Decor.stalac.visible=Decor.glacon.visible=!r;for(const a of P){a.g.visible=a.gant.visible=!r;a.mains.forEach(m=>m.visible=false);a.cm.visible=a.bm.visible=false}for(const b of bottes)b.m.geometry=r?botteR:botteG;Traces.m.visible=!r}

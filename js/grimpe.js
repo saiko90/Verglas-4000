@@ -2,7 +2,7 @@
    « rig » est le corps : il porte la tête et les mains. Un piolet planté ne bouge plus ; c'est la main qui tire le corps. */
 const reg=memo.lire();
 const Jeu={etat:'menu',vr:false,mode:MODES[reg.mode]?reg.mode:'doux',tilt:reg.tilt??8,rafale:0,vy:0,lib:0,ips:0,pause:false,st:{},
-  neuf(){this.st={t0:now,t:0,coups:0,ok:0,best:0,chutes:0,glacon:false,coulee:false,haut:0}}};
+  neuf(){this.st={t0:now,t:0,coups:0,ok:0,best:0,chutes:0,glacon:false,coulee:false,haut:0,vol:0,coins:0,prises:0}}};
 Jeu.neuf();
 const cv=$('#c'),R=new T3.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'}),sc=new T3.Scene(),rig=new T3.Group(),cam=new T3.PerspectiveCamera(70,1,.04,2600);
 R.outputColorSpace=T3.SRGBColorSpace;rig.add(cam);sc.add(rig);U.uN.value=texBruit();
@@ -21,26 +21,30 @@ const consigne=panneau(1000,860,1.12,.963),montre=panneau(300,200,.084,.056),bil
 function poseConsigne(){const m=consigne.m,f=Jeu.intro;m.material.depthTest=!f;m.renderOrder=f?39:12;m.scale.setScalar(f?.58:1);if(f){m.position.set(tete.p.x,tete.p.y-.04,tete.p.z-.6);m.rotation.set(0,0,0)}else{m.position.set(-1.22,1.5,1.05);m.rotation.set(0,1.2,0)}dessineConsigne()}
 bilan.m.visible=false;
 function dessineConsigne(){const M=MODES[Jeu.mode],ro=LIEU==='roche';consigne.d((g,w,h)=>{fond(g,w,h,'rgba(12,28,39,.94)',34);g.fillStyle=EAU;g.fillRect(60,146,w-120,4);tx(g,'VERGLAS 4000',60,88,92,CLAIR,900);tx(g,'A ou X : autre mur',w-60,96,46,EAU,500,'right');
-  const L=ro?[['Prends',M.auto?'une prise d\u2019un appui, lâche-la d\u2019un autre.':'une prise en serrant la poignée.'],['Tire','la main vers le bas pour monter.'],['Secoue','un bras relâché : il récupère.'],['Coinceur','à ta taille, puis dans la fissure noire.']]:[['Frappe','du poignet, sec, la lame bien droite.'],['Vise','le bleu foncé et les creux. Les bosses cassent.'],['Tire','la main vers le bas pour monter.'],['Gâchette','maintenue : le piolet se dégage.'],...(M.auto?[]:[['Poignée','serrée : tu tiens le piolet.']])];
-  L.forEach(([a,b],i)=>{const y=196+i*(L.length<5?80:68);tx(g,a,60,y,56,AMBRE,800);tx(g,b,60+Math.max(230,0),y,50,CLAIR,500,'left',w-340)});
+  const L=ro?[['Prends',M.auto?'une prise d\u2019un appui, lâche-la d\u2019un autre.':'une prise en serrant la poignée.'],['Tire','la main vers le bas pour monter.'],['Secoue','un bras relâché : il récupère.'],['Coinceur','à ta taille, puis dans la fissure noire.']]:[['Frappe','du poignet, sec, la lame bien droite.'],['Vise','le bleu foncé et les creux. Les bosses cassent.'],['Tire','la main vers le bas pour monter.'],['Gâchette','maintenue : le piolet se dégage.'],['Broche','à ta taille, puis visse gâchette tenue.'],...(M.auto?[]:[['Poignée','serrée : tu tiens le piolet.']])];
+  L.forEach(([a,b],i)=>{const n=L.length,y=194+i*(n<5?80:n<6?70:58),f=n<6?1:.9;tx(g,a,60,y,56*f,AMBRE,800);tx(g,b,290,y,50*f,CLAIR,500,'left',w-340)});
   if(Jeu.intro){g.fillStyle=AMBRE;g.beginPath();g.roundRect(40,h-312,w-80,84,18);g.fill();tx(g,'Gâchette pour commencer',w/2,h-268,56,ENCRE,800,'center')}
   g.fillStyle='rgba(127,227,230,.14)';g.beginPath();g.roundRect(40,h-212,w-80,176,22);g.fill();
-  tx(g,M.nom,72,h-164,56,EAU,800);tx(g,'B ou Y pour changer',w-72,h-164,42,CLAIR,500,'right');tx(g,ro?'La corde part d\u2019en bas : pose des coinceurs.':`Piolets inclinés de ${Math.round(Jeu.tilt)}°`,72,h-84,48,CLAIR,700,'left',w-144);if(!ro)tx(g,'stick droit, haut ou bas',w-72,h-84,42,CLAIR,500,'right')})}
+  tx(g,M.nom,72,h-164,56,EAU,800);tx(g,'B ou Y pour changer',w-72,h-164,42,CLAIR,500,'right');tx(g,ro?'En solo : seuls tes coinceurs arrêtent ta chute.':`Piolets inclinés de ${Math.round(Jeu.tilt)}°`,72,h-84,48,CLAIR,700,'left',w-144);if(!ro)tx(g,'stick droit, haut ou bas',w-72,h-84,42,CLAIR,500,'right')})}
 const chrono=s=>s<60?`${Math.floor(s)} s`:`${Math.floor(s/60)} min ${String(Math.floor(s%60)).padStart(2,'0')}`;
 
-/* ----- Piolets, gants, bottes, corde, assureur ----- */
+/* ----- Piolets, gants, bottes, corde, camp de base ----- */
 const TEINTES=[0xe8641e,0x18a0a8],gMat=matDecor({brille:true}),brasG=geoManche();
 const P=[0,1].map(i=>{const g=new T3.Mesh(geoPiolet(TEINTES[i]),gMat),gant=new T3.Mesh(geoGant(TEINTES[i]),matDecor());gant.scale.x=i?1:-1;g.frustumCulled=gant.frustumCulled=false;sc.add(g,gant);
   const bras=new T3.Mesh(brasG,matDecor());bras.frustumCulled=false;sc.add(bras);
   return{i,k:i?1:-1,g,gant,bras,etat:'main',tenu:false,tenue:0,force:1,p:V(),q:Q(),hp:V(0,1,.5),hq:Q(),hl:V(),ref:V(),r0:V(),tl:[],arme:true,sol:0,dg:0,tr:0,tp:V(),tq:Q(),cr:0,src:null,b:{},pb:{},vise:null,c:V()}});
 montre.m.rotation.x=-Math.PI/2;montre.m.position.set(0,.0605,.118);P[0].bras.add(montre.m);
 const botteG=geoBotte(),botteR=geoBotte(false),bottes=[0,1].map(i=>{const m=new T3.Mesh(botteG,matDecor());m.frustumCulled=false;sc.add(m);return{m,k:i?1:-1,p:V((i?1:-1)*.14,0,.5),a:V(),b:V(),t:1,mur:false}});
-const relais=V(.8,HAUT+.12,0);relais.z=F(relais.x,relais.y)+.05;
-const cordeG=new T3.CylinderGeometry(.0052,.0052,1,6,1,true);cordeG.translate(0,.5,0);const cordeM=()=>{const m=new T3.Mesh(fusion([[cordeG,0xf0452e]]),matDecor());m.frustumCulled=false;sc.add(m);return m},corde=cordeM(),corde2=cordeM();
+const cordeG=new T3.CylinderGeometry(.0052,.0052,1,6,1,true);cordeG.translate(0,.5,0);const cordeM=()=>{const m=new T3.Mesh(fusion([[cordeG,0xf0452e]]),matDecor());m.frustumCulled=false;sc.add(m);return m};
 const tendre=(m,a,b)=>{const d=b.clone().sub(a),l=d.length();m.position.copy(a);m.quaternion.setFromUnitVectors(V(0,1,0),d.divideScalar(l));m.scale.set(1,l,1)};
-{const s=new T3.SphereGeometry(1,12,9),c=(a,b,r,h,k,p,o)=>[new T3.CylinderGeometry(a,b,h,9),k,M4(p,o)],L=[[s,0x1d6f86,M4([0,1.16,0],[0,0,0],[.21,.31,.15])],[s,0xe9b48e,M4([0,1.6,.0],[-.5,0,0],[.095,.12,.105])],[s,0xf2f5f7,M4([0,1.655,.015],[-.5,0,0],[.125,.105,.14])],
-  c(.085,.07,0,.8,0x26343f,[-.1,.46,0],[0,0,-.06]),c(.085,.07,0,.8,0x26343f,[.1,.46,0],[0,0,.06]),c(.055,.05,0,.44,0x1d6f86,[-.21,1.12,-.13],[1.0,0,.2]),c(.055,.05,0,.44,0x1d6f86,[.21,1.12,-.13],[1.0,0,-.2]),[s,0x11161a,M4([-.12,.98,-.33],[0,0,0],.052)],[s,0x11161a,M4([.12,.98,-.33],[0,0,0],.052)],[new T3.BoxGeometry(.13,.1,.28),0xd4581c,M4([-.12,.05,-.05])],[new T3.BoxGeometry(.13,.1,.28),0xd4581c,M4([.12,.05,-.05])],[new T3.BoxGeometry(.3,.42,.18),0xe8641e,M4([0,1.17,.2])]];
- const m=new T3.Mesh(fusion(L),matDecor());m.position.set(1.75,0,1.95);m.rotation.y=.42;m.position.y=terrain(1.75,1.95)-.02;sc.add(m);tendre(corde2,m.position.clone().add(V(-.12,.98,-.3)),relais)}
+/* camp de base : on grimpe seul, il ne reste en bas que le sac, la corde lovée et la tente */
+{const c=(a,b,h,k,p,o,n=9)=>[new T3.CylinderGeometry(a,b,h,n),k,M4(p,o)],L=[[new T3.BoxGeometry(.34,.5,.22),0xe8641e,M4([0,.26,0],[-.12,.3,0])],[new T3.SphereGeometry(1,10,8),0xd4581c,M4([0,.52,.02],[-.12,.3,0],[.17,.09,.12])],[new T3.BoxGeometry(.24,.2,.07),0x26343f,M4([.03,.2,-.13],[-.12,.3,0])],c(.055,.055,.4,0x1d6f86,[-.02,.63,.03],[0,.3,Math.PI/2])];
+ for(let i=0;i<5;i++)L.push([new T3.TorusGeometry(.15+.012*(i%2),.013,6,22),0xf0452e,M4([-.62,.03+i*.021,.1],[Math.PI/2+.05*(i-2),0,i])]);
+ const m=new T3.Mesh(fusion(L),matDecor());m.position.set(1.7,terrain(1.7,1.5)-.02,1.5);sc.add(m);
+ /* tente orange, à quelques pas */
+ const g=new T3.BufferGeometry(),A=[-1.05,0,-.75],B=[1.05,0,-.75],C=[1.05,0,.75],D=[-1.05,0,.75],E=[-.75,1.1,0],G=[.75,1.1,0];g.setAttribute('position',new T3.Float32BufferAttribute([D,C,G,D,G,E,B,A,E,B,E,G,A,D,E,C,B,G].flat(),3));g.computeVertexNormals();
+ const pc=[[1.2,1.55],[-1.2,1.55]].map(([x,z])=>c(.012,.012,1.5,0x9aa6ae,[x*.72,.62,0],[0,0,x*.32]));
+ const t=new T3.Mesh(fusion([[g,0xe88a2a],[new T3.BoxGeometry(.02,.62,.5),0x3a2a22,M4([-.95,.3,0],[0,0,-.3])],...pc]),matDecor());t.position.set(-4.6,terrain(-4.6,5.2)-.05,5.2);t.rotation.y=.9;sc.add(t)}
 
 /* ----- Voile : fondu blanc et rétrécissement du champ pendant une chute (contre la nausée) ----- */
 const voile=new T3.Mesh(new T3.SphereGeometry(.3,24,16),new T3.ShaderMaterial({side:T3.BackSide,transparent:true,depthTest:false,depthWrite:false,uniforms:{uA:{value:0},uV:{value:0}},vertexShader:`varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
@@ -75,12 +79,11 @@ function degager(a){S.degage(a.c);hap(a,.4,40);Eclats.glace(a.c,V(0,0,1),4,.8);l
 function arrache(a){S.casse(a.c,.45);hap(a,1,140);Eclats.glace(a.c,V(0,0,1),10);etiquette(a.c.clone().add(V(0,.1,.12)),'Ça lâche !','ce piolet tenait mal',CORAIL);libere(a)}
 
 /* ----- Le corps ----- */
-function chuter(){if(Jeu.etat==='chute')return;for(const a of P){a.h=null;a.vise=null;if(a.etat==='plante')libere(a)}Jeu.etat='chute';Jeu.vy=0;Jeu.y0=rig.position.y;if(LIEU==='roche'){Jeu.yc=rig.position.y<1.1?0:arretCorde();if(Jeu.y0>1.1){Jeu.st.chutes++;S.chute()}return}Jeu.yc=rig.position.y<1.1?0:rig.position.y-M().chute;if(Jeu.yc>0){Jeu.st.chutes++;S.chute()}}
+function chuter(){if(Jeu.etat==='chute')return;for(const a of P){a.h=null;a.vise=null;a.br=null;a.coin=false;if(a.etat==='plante')libere(a)}lancerChute()}
 function corps(dt){
   const p=rig.position;
-  if(Jeu.etat==='chute'){Jeu.vy+=9.8*dt;p.y-=Jeu.vy*dt;p.z+=dt*.25;
-    if(Jeu.yc===0&&Jeu.y0-p.y>2.6){p.y=0;uA.value=1;fondu(0,1);S.neige(p);Jeu.etat='sol';rebase();etiquette(tete.p.clone().setY(1.6).add(V(0,-.05,-.45)),'Jusqu\u2019en bas !','aucun coinceur n\u2019a tenu',CORAIL,2.6);return}
-    if(p.y<=Jeu.yc){p.y=Jeu.yc;if(p.y>0){Jeu.etat='corde';S.corde();for(const a of P)hap(a,1,220);etiquette(tete.p.clone().add(V(0,-.05,-.45)),'La corde te tient',LIEU==='roche'?'reprends une prise':'replante un piolet',AMBRE,2.4)}else{Jeu.etat='sol';S.neige(p)}rebase()}return}
+  if(Jeu.etat==='chute'){voler(dt);return}
+  if(Jeu.etat==='corde'&&Jeu.el)balancer(dt);
   const T=tenus();
   if(Jeu.vr&&T.length){
     const c=V(0,-99,0),o=V(),g=M().gain;for(const a of T){if(a.sol>0){a.sol-=dt;a.r0.copy(p);a.ref.copy(a.hl);if(a.sol<=0)rebase()}o.copy(a.hl).sub(a.ref).applyQuaternion(rig.quaternion);c.x+=(a.r0.x-o.x)/T.length;c.z+=(a.r0.z-o.z*.5)/T.length;c.y=Math.max(c.y,a.r0.y-o.y*g)}                 /* c'est la main qui tire le plus qui hisse */
@@ -108,7 +111,7 @@ function mains(dt){
     a.hl.copy(a.grip.position);a.hq.copy(rig.quaternion).multiply(a.grip.quaternion).multiply(mapQ);
     tv.copy(POINTE).applyQuaternion(tmpQ.copy(a.grip.quaternion).multiply(mapQ)).add(a.hl);a.tl.push({p:tv.clone(),t:Jeu.tx});if(a.tl.length>7)a.tl.shift();
     if(a.b.haut&&!a.pb.haut&&auSol()){Jeu.mode=Jeu.mode==='doux'?'amples':'doux';memo.ecrire({mode:Jeu.mode});dessineConsigne();S.clic();hap(a,.4,40)}
-    if(Jeu.intro&&a.b.gach&&!a.pb.gach){Jeu.intro=false;poseConsigne();S.clic();hap(a,.4,40);Jeu.st.t0=now}
+    if(Jeu.intro&&a.b.gach&&!a.pb.gach){Jeu.intro=false;poseConsigne();S.clic();hap(a,.4,40);Jeu.st.t0=now;a.pb=a.b}
     if((B[4]?.pressed)&&!a.pa&&auSol()){const l=LIEU==='roche'?'glace':'roche';fondu(1,.2).then(()=>{changerMur(l);depart();return fondu(0,.5)});S.clic()}a.pa=!!B[4]?.pressed;
     if(auSol()&&Jeu.etat==='sol'){if(LIEU==='glace'&&a.i&&Math.abs(a.b.sy)>.35){Jeu.tilt=clamp(Jeu.tilt-a.b.sy*dt*30,-40,50);if((Jeu.dt0=(Jeu.dt0||0)-dt)<0){Jeu.dt0=.12;dessineConsigne();memo.ecrire({tilt:Jeu.tilt})}}
       if(!a.i&&!tenus().length&&(Math.abs(a.b.sy)>.3||Math.abs(a.b.sx)>.3)){rig.position.z=clamp(rig.position.z+a.b.sy*dt*.9,-1,3);rig.position.x=clamp(rig.position.x+a.b.sx*dt*.9,-2.5,2.5)}}
@@ -121,7 +124,8 @@ function piolets(dt){
       if(a.b.gach&&(a.tenu||a.hp.distanceTo(a.p)<.25)){a.dg+=dt;if(Math.random()<dt*22)hap(a,.25,18);if(a.dg>.09+.16*a.tenue*a.tenue+(a.coince?.55:0)){degager(a);a.pris=false}}else a.dg=0}
     if(a.etat==='main'){
       a.p.copy(a.hp);a.q.copy(a.hq);
-      if(Jeu.vr&&Jeu.etat!=='sommet'){t1.copy(POINTE).applyQuaternion(a.q).add(a.p);const s1=t1.z-F(t1.x,t1.y),dans=Math.abs(t1.x)<2.9&&t1.y>-.05&&t1.y<HAUT+1.5;
+      const br=a.br||Jeu.vr&&joue()&&!Jeu.intro&&a.b.gach?broches(a,dt):false;
+      if(Jeu.vr&&!br&&Jeu.etat!=='sommet'){t1.copy(POINTE).applyQuaternion(a.q).add(a.p);const s1=t1.z-F(t1.x,t1.y),dans=Math.abs(t1.x)<2.9&&t1.y>-.05&&t1.y<HAUT+1.5;
         if(s1>.022)a.arme=true;
         if(dans&&s1<=0){const L=a.tl,n=L.length;
           if(a.arme&&joue()&&!Jeu.intro&&n>3){
@@ -133,7 +137,7 @@ function piolets(dt){
       if(a.tr>0){a.tr-=dt;const k=doux(clamp(1-a.tr/.16));a.p.lerpVectors(a.tp,a.p.clone(),k);a.q.copy(a.tq.clone().slerp(a.q.clone(),k))}}
     a.g.position.copy(a.p);a.g.quaternion.copy(a.q);const lache=a.etat==='plante'&&!a.tenu;a.gant.position.copy(lache?a.hp:a.p);a.gant.quaternion.copy(lache?a.hq:a.q);
     /* coude estimé entre la main et l'épaule, un peu plus bas */
-    const po=t0.set(.008*a.k,-.006,.09).applyQuaternion(a.gant.quaternion).add(a.gant.position),ep=t1.set(a.k*.2,-.3,.03).applyQuaternion(rig.quaternion).add(tete.p);ep.lerp(po,.45);ep.y-=.17;ep.x+=a.k*.07;a.bras.position.copy(po);a.bras.lookAt(ep)}
+    const po=t0.set(.008*a.k,-.006,.09).applyQuaternion(a.gant.quaternion).add(a.gant.position),ep=t1.set(a.k*.2,-.3,.03).applyQuaternion(rig.quaternion).add(tete.p);ep.lerp(po,.45);ep.y-=.17;ep.x+=a.k*.07;if(a.br&&!Jeu.vr)ep.copy(po).add(tv.set(a.k*.2,-.5,.16));a.bras.position.copy(po);a.bras.lookAt(ep)}
 }
 /* ----- Pieds : ils suivent tout seuls, un crampon après l'autre ----- */
 function pieds(dt){
@@ -159,11 +163,11 @@ function placer(x,y,z,versVallee){ /* pose la tête en (x, ·, z), tournée vers
   const e=new T3.Euler().setFromQuaternion(tete.q,'YXZ');rig.rotation.set(0,(versVallee?Math.PI:0)-(Jeu.vr?e.y:0),0);rig.updateMatrixWorld();const o=tete.l.clone().applyQuaternion(rig.quaternion);rig.position.set(x-o.x,y,z-o.z);rebase();for(const a of P)a.tl.length=0}
 async function arrivee(){
   $('#aide').hidden=true;  Jeu.etat='sommet';Jeu.st.t=now-Jeu.st.t0;const s=Jeu.st,rec=memo.lire(),k=(LIEU==='roche'?'R':'')+Jeu.mode+'T',old=rec[k];const neuf=!old||s.t<old;if(neuf)memo.ecrire({[k]:s.t});S.neige(tete.p);
-  await fondu(1,.5);for(const a of P){a.etat='main';a.tenu=false;a.tr=0;a.h=null;a.vise=null;a.coin=false}placer(0,HAUT+.66,-1.75,true);for(const b of bottes)b.p.set(0,HAUT+.66,-1.75);
+  await fondu(1,.5);for(const a of P){a.etat='main';a.tenu=false;a.tr=0;a.h=null;a.vise=null;a.coin=false;a.br=null}placer(0,HAUT+.66,-1.75,true);for(const b of bottes)b.p.set(0,HAUT+.66,-1.75);
   bilan.d((g,w,h)=>{fond(g,w,h,'rgba(12,28,39,.9)',34);tx(g,'EN HAUT !',60,100,120,CLAIR,900);g.fillStyle=EAU;g.fillRect(60,176,w-120,4);
-    [['10 m en',chrono(s.t)+(neuf&&old?'  (record)':'')],...(LIEU==='roche'?[['Prises',String(s.prises||0)],['Coinceurs',`${s.coins||0} posés`]]:[['Coups',`${s.coups}, dont ${s.ok} accrochés`],['Meilleur coup',`${Math.round(s.best*100)} %`]]),['Chutes',String(s.chutes)]].forEach(([a,b],i)=>{tx(g,a,60,244+i*84,54,AMBRE,700);tx(g,b,400,244+i*84,58,CLAIR,700,'left',w-440)});
+    [['10 m en',chrono(s.t)+(neuf&&old?'  (record)':'')],...(LIEU==='roche'?[['Prises',String(s.prises||0)],['Coinceurs',`${s.coins||0} posés`]]:[['Coups',`${s.coups}, dont ${s.ok} accrochés`],['Broches',`${s.coins} vissées`]]),['Chutes',s.chutes?`${s.chutes}, la plus longue ${fr(s.vol)} m`:'aucune']].forEach(([a,b],i)=>{tx(g,a,60,244+i*84,54,AMBRE,700);tx(g,b,400,244+i*84,58,CLAIR,700,'left',w-440)});
     tx(g,Jeu.vr?'Gâchette pour recommencer':'Clique pour recommencer',60,h-66,50,EAU,500)});
   bilan.m.position.set(.92,HAUT+1.98,-.55);bilan.m.lookAt(0,HAUT+2.2,-1.75);bilan.m.visible=true;hudFin?.();
   await wait(.3);S.cor();await fondu(0,1.4);await wait(.5);Jeu.fin=true}
 async function recommencer(){Jeu.fin=false;await fondu(1,.4);depart();await fondu(0,.6)}
-function depart(){Jeu.fin=false;bilan.m.visible=false;if(LIEU==='glace')reparer();Traces.vide();viderCoins();Jeu.neuf();Jeu.rafale=0;const G=Decor.glacon;G.visible=LIEU==='glace';G.chute=false;G.v=0;G.rotation.set(0,0,0);G.position.copy(G.home);for(const a of P){a.etat='main';a.tenu=false;a.tr=0;a.vise=null;a.force=1}Jeu.etat='sol';placer(0,0,F(0,1.6)+(Jeu.vr?.62:.86),false);for(const b of bottes){b.p.set(b.k*.14,0,1);b.t=1}poseConsigne()}
+function depart(){Jeu.fin=false;bilan.m.visible=false;if(LIEU==='glace')reparer();Traces.vide();viderCoins();Jeu.neuf();Jeu.rafale=0;const G=Decor.glacon;G.visible=LIEU==='glace';G.chute=false;G.v=0;G.rotation.set(0,0,0);G.position.copy(G.home);for(const a of P){a.etat='main';a.tenu=false;a.tr=0;a.vise=null;a.br=null;a.force=1}Jeu.el=null;Jeu.etat='sol';placer(0,0,F(0,1.6)+(Jeu.vr?.62:.86),false);for(const b of bottes){b.p.set(b.k*.14,0,1);b.t=1}poseConsigne()}
