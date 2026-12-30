@@ -35,17 +35,18 @@ vec3 cielB(vec3 d){float h=max(d.y,0.);
   vec3 z=mix(vec3(.022,.055,.15),vec3(.07,.22,.52),uJ),m=mix(vec3(.10,.17,.34),vec3(.36,.58,.82),uJ),b=mix(vec3(.50,.29,.36),vec3(1.0,.62,.36),uJ);
   vec3 c=mix(m,z,smoothstep(.08,.7,h));c=mix(b,c,smoothstep(-.03,.24,h));float s=max(dot(d,uS),0.);return c+mix(vec3(.5,.18,.1),vec3(.95,.52,.2),uJ)*s*s*s*s*s*.4;}
 vec3 soleil(){return mix(vec3(2.1,.85,.5),vec3(2.4,1.7,1.02),uJ);}
-vec3 fin(vec3 c){return 1.-exp(-c*1.3);}`;
+vec3 fin(vec3 c){return 1.-exp(-c*1.3);}
+vec3 brumeB(vec3 d){vec3 c=cielB(normalize(vec3(d.x,max(d.y,.015),d.z)));return mix(c,mix(vec3(.10,.15,.31),vec3(.30,.44,.68),uJ),smoothstep(-.02,-.42,d.y)*.92);}`;
 /* décor et objets : couleurs aux sommets, deux bandes de lumière au bord irrégulier, comme une gouache */
-function matDecor({loin=false,brille=false,brume=.0011}={}){
-  return new T3.ShaderMaterial({uniforms:{...U,uB:{value:brume}},vertexColors:true,defines:{...(loin?{LOIN:1}:{}),...(brille?{BRILLE:1}:{})},
+function matDecor({loin=false,brille=false,vallee=false,brume=.0011}={}){
+  return new T3.ShaderMaterial({uniforms:{...U,uB:{value:brume}},vertexColors:true,defines:{...(loin?{LOIN:1}:{}),...(brille?{BRILLE:1}:{}),...(vallee?{VALLEE:1}:{})},
   vertexShader:GL+`uniform float uB;varying vec3 vW,vN,vC;varying vec4 vF;
   void main(){vec3 p=position;vec3 n=normal;
   #ifdef USE_INSTANCING
     p=(instanceMatrix*vec4(p,1.)).xyz;n=mat3(instanceMatrix)*n;
   #endif
   vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*n);vC=color;
-  vec3 d=w.xyz-cameraPosition;float l=length(d);d/=l;vF=vec4(cielB(normalize(vec3(d.x,max(d.y,.015),d.z))),1.-exp(-l*uB));gl_Position=projectionMatrix*viewMatrix*w;}`,
+  vec3 d=w.xyz-cameraPosition;float l=length(d);d/=l;vF=vec4(brumeB(d),1.-exp(-l*uB));gl_Position=projectionMatrix*viewMatrix*w;}`,
   fragmentShader:GL+`varying vec3 vW,vN,vC;varying vec4 vF;
   void main(){vec3 N=normalize(vN);
   #ifdef LOIN
@@ -55,7 +56,13 @@ function matDecor({loin=false,brille=false,brume=.0011}={}){
   #endif
   float l=dot(N,uS);float b=smoothstep(.0,.1,l+(n-.5)*.3)*.55+smoothstep(.38,.5,l+(n-.5)*.28)*.45;
   vec3 amb=mix(mix(vec3(.13,.15,.24),vec3(.30,.30,.36),uJ),mix(vec3(.24,.34,.56),vec3(.50,.68,.92),uJ),N.y*.5+.5);
+  #ifdef VALLEE                                              /* couleurs tranchées : rocher, forêt et glace codés dans les sommets */
+    float q=texture2D(uN,vW.xz*.017+vW.y*vec2(.013,.021)).r*.6+texture2D(uN,vW.xz*.05+vW.y*vec2(.043,.031)).r*.4;
+    vec3 k=vec3(.80,.87,.95);k=mix(k,mix(vec3(.12,.115,.14),vec3(.23,.20,.19),smoothstep(.45,.55,q)),smoothstep(.47,.53,vC.r+(q-.5)*1.1));k=mix(k,vec3(.10,.16,.18),smoothstep(.45,.55,vC.g+(q-.5)*.8)*.8);k=mix(k,vec3(.26,.45,.56)+smoothstep(.5,.6,q)*.12,smoothstep(.45,.55,vC.b+(q-.5)*.3));
+    vec3 c=k*(.9+.2*n)*(amb+soleil()*b*o);
+  #else
   vec3 c=vC*(.86+.28*n)*(amb+soleil()*b*o);
+  #endif
   #ifdef BRILLE
     vec3 v=normalize(cameraPosition-vW),r=reflect(-v,N);c+=cielB(r)*(.10+.5*pow(1.-max(dot(v,N),0.),4.))+soleil()*o*pow(max(dot(r,uS),0.),26.)*.5;
   #endif

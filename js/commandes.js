@@ -33,7 +33,7 @@ function hisse(){const T=tenus();if(!T.length)return;const y0=rig.position.y,x0=
 function image(t,fr_){
   const dt=Math.min(.05,(t-dern)/1000||.016);dern=t;Jeu.tx=t;nb++;if(t-tnb>1000){Jeu.ips=Math.round(nb*1000/(t-tnb));nb=0;tnb=t;
     /* casque qui peine : on allège les matières, une fois pour toutes */
-    if(Jeu.vr&&Jeu.etat!=='menu'){Jeu.lent=Jeu.ips<64?(Jeu.lent||0)+1:0;if(Jeu.lent>4&&!Jeu.leger){Jeu.leger=true;for(const m of[mur.mat,Decor.mat,falaise.mat])if(m){m.defines.LEGER=1;m.needsUpdate=true}}}}
+    if(Jeu.vr&&Jeu.etat!=='menu'){Jeu.lent=Jeu.ips<64?(Jeu.lent||0)+1:0;if(Jeu.lent>4&&!Jeu.leger){Jeu.leger=true;for(const m of[mur.mat,Decor.mat,falaise.mat,Vide.mat])if(m){m.defines.LEGER=1;m.needsUpdate=true}}}}
   if(Jeu.pause&&!Jeu.vr)return;horloge(dt);U.uT.value=now;
   if(Jeu.vr){const vp=fr_?.getViewerPose?.(R.xr.getReferenceSpace());if(vp){const a=vp.transform.position,b=vp.transform.orientation;tete.l.set(a.x,a.y+(Jeu.dy||0),a.z);tete.q.set(b.x,b.y,b.z,b.w);if(Jeu.caler){Jeu.caler--;if(!Jeu.caler){placer(0,0,F(0,1.6)+.62,false);tete.p.copy(tete.l).applyQuaternion(rig.quaternion).add(rig.position);poseConsigne()}}}mains(dt)}
   else{const s=calme?0:1,mv=!('ontouchstart'in window),som=Jeu.etat==='sommet',me=Jeu.etat==='menu';tete.l.set(0,1.62,0);
@@ -52,7 +52,7 @@ function image(t,fr_){
   vv=damp(vv,Jeu.vr&&Jeu.etat==='chute'?.68:0,Jeu.etat==='chute'?16:4,dt);uV.value=vv;voile.visible=vv>.01||uA.value>.002;
   for(const a of P){a.gant.visible=gl&&Jeu.etat!=='menu';a.g.visible=a.gant.visible&&(!a.br||a.etat==='plante');voirBroche(a);a.bras.visible=Jeu.etat!=='menu';if(Jeu.etat==='menu')for(const m of[...a.mains,a.cm])m.visible=false}for(const b of bottes)b.m.visible=Jeu.etat!=='menu';consigne.m.visible=Jeu.vr&&alt<2.5&&Jeu.etat!=='sommet';
   if((Jeu.tm=(Jeu.tm||0)-dt)<0){Jeu.tm=.25;affiche(alt)}
-  S.vent(alt,Jeu.rafale);S.oreille(tete.p,tete.f);R.render(sc,cam)}
+  S.vent(alt+(LIEU==='roche'?4:0),Jeu.rafale);S.oreille(tete.p,tete.f);R.render(sc,cam)}
 function affiche(alt){const T=Jeu.etat==='sommet'?Jeu.st.t:now-Jeu.st.t0;
   const coul=f=>f>.5?EAU:f>.25?AMBRE:CORAIL;
   if(Jeu.vr)montre.d((g,w,h)=>{fond(g,w,h,'rgba(12,28,39,1)',30);tx(g,`${fr(alt)} m`,w/2,54,80,EAU,800,'center');const r=joue()&&alt>.4?risque():null;tx(g,r?(r.sol?'chute au sol':`chute ${fr(r.d)} m`):chrono(T),20,116,38,r?(r.sol||r.arr?CORAIL:r.d>4?AMBRE:CLAIR):CLAIR,700,'left',176);tx(g,`${Jeu.ips} i/s`,w-20,116,40,AMBRE,700,'right');

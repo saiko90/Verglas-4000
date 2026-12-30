@@ -37,7 +37,8 @@ On baisse la tête : chaque joystick bouge son pied, on le lâche pour poser. À
 - `js/outils.js` : maths, bruit, textures
 - `js/son.js` : sons synthétisés
 - `js/paroi.js` : relief et matière de la glace, lumière commune
-- `js/decor.js` : combe, Cervin au loin, ciel
+- `js/vide.js` : terrasse au bord de l'à-pic, vallée 200 m plus bas (forêt, lac, hameau, brume), Cervin
+- `js/decor.js` : rochers de côté, sommet, stalactites, ciel
 - `js/grimpe.js` : corps, traction, chute, sommet
 - `js/commandes.js` : casque, souris, boucle d'images
 

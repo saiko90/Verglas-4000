@@ -35,10 +35,13 @@ function qualite(h,bx,by,fc=1){const f=FORMES[h.ty],dx=bx-h.x,dy=by-h.y,l=Math.h
 
 /* ----- Matière : aplats de couleur, traits d'encre dans les fissures et sur les arêtes, neige à bord net ----- */
 function matRoche(){return new T3.ShaderMaterial({defines:{},uniforms:{...U,uB:{value:.0011}},vertexColors:true,
-  vertexShader:GL+`attribute float aE;uniform float uB;varying vec3 vW,vN,vC;varying vec4 vF;varying float vE;void main(){vE=aE;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vC=color;vec3 d=w.xyz-cameraPosition;float l=length(d);d/=l;vF=vec4(cielB(normalize(vec3(d.x,max(d.y,.015),d.z))),1.-exp(-l*uB));gl_Position=projectionMatrix*viewMatrix*w;}`,
+  vertexShader:GL+`attribute float aE;uniform float uB;varying vec3 vW,vN,vC;varying vec4 vF;varying float vE;void main(){vE=aE;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vC=color;vec3 d=w.xyz-cameraPosition;float l=length(d);d/=l;vF=vec4(brumeB(d),1.-exp(-l*uB));gl_Position=projectionMatrix*viewMatrix*w;}`,
   fragmentShader:GL+`varying vec3 vW,vN,vC;varying vec4 vF;varying float vE;
   void main(){vec3 N=normalize(vN),Vd=cameraPosition-vW;float ds=length(Vd);Vd/=ds;
   vec2 p=vW.xy+vec2(vW.z*.55,vW.z*.35);
+  #ifdef SOCLE
+  p=vec2(vW.x+vW.z*.6,vW.y*.8+vW.z*.5)*.36;
+  #endif
   float a=texture2D(uN,p*.21).r,b=texture2D(uN,p*.83+.37).r;vec4 t1=texture2D(uN,p*vec2(.27,.2)+b*.018);
   #ifdef LEGER
   vec4 t2=vec4(0.);
@@ -54,7 +57,7 @@ function matRoche(){return new T3.ShaderMaterial({defines:{},uniforms:{...U,uB:{
   #endif
   float ar=smoothstep(.36,.62,vE*(.45+1.1*b)),tr=max(smoothstep(.30,.52,t1.g),smoothstep(.42,.72,t2.g)*.75);
   float enc=max(tr,ar*.85)*mix(1.,.55,smoothstep(6.,40.,ds));
-  float ne=smoothstep(.40,.46,N.y+(b-.5)*.42);
+  float ne=smoothstep(.40,.46,N.y+(b-.5)*.42-smoothstep(12.,60.,ds)*.12);
   float g=1.-max(dot(N,Vd),0.);enc=max(enc,smoothstep(.80,.93,g)*.7*(1.-ne))*(1.-ne*.85);
   c=mix(c,vec3(.80,.87,.95),ne);
   float o=smoothstep(-.7,.7,vW.y-uL+(a-.5)*1.4),l=dot(N,uS);float bd=smoothstep(.0,.05,l+(b-.5)*.22)*.55+smoothstep(.42,.48,l+(b-.5)*.22)*.45;

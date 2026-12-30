@@ -25,13 +25,13 @@ function n2(x,y){const i=Math.floor(x),j=Math.floor(y);let u=x-i,v=y-j;u=u*u*u*(
 function fb(x,y,o=4){let s=0,a=.5,t=0;for(let k=0;k<o;k++){s+=a*n2(x,y);t+=a;a*=.5;x=x*2.03+17.3;y=y*2.03+9.1}return s/t}
 
 /* Texture de bruit répétable : r = nuages, g = fissures, b et a = pentes (relief fin) */
-function texBruit(N=256){
+function texBruit(N=512){
   const per=(x,y,p)=>{const i=Math.floor(x),j=Math.floor(y),m=k=>((k%p)+p)%p;let u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);
     return lerp(lerp(h2(m(i)+p*7,m(j)),h2(m(i+1)+p*7,m(j)),u),lerp(h2(m(i)+p*7,m(j+1)),h2(m(i+1)+p*7,m(j+1)),u),v)};
   const H=new Float32Array(N*N),d=new Uint8Array(N*N*4),C=5;
-  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=i/N,y=j/N;H[j*N+i]=(per(x*4,y*4,4)*.5+per(x*8,y*8,8)*.27+per(x*16,y*16,16)*.14+per(x*36,y*36,36)*.09)}
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=i/N,y=j/N;H[j*N+i]=(per(x*4,y*4,4)*.5+per(x*8,y*8,8)*.27+per(x*16,y*16,16)*.135+per(x*36,y*36,36)*.075+per(x*84,y*84,84)*.02)}
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){
-    const q=(j*N+i)*4,h=H[j*N+i],hx=H[j*N+(i+1)%N],hy=H[((j+1)%N)*N+i];
+    const q=(j*N+i)*4,h=H[j*N+i],hx=H[j*N+(i+2)%N],hy=H[((j+2)%N)*N+i];
     const wx=i/N*C+(h-.5)*1.3,wy=j/N*C+(hx-.5)*1.1,ci=Math.floor(wx),cj=Math.floor(wy);let a=9,b=9,ia=0,ib=0;
     for(let u=-1;u<2;u++)for(let v=-1;v<2;v++){const I=ci+u,J=cj+v,mi=((I%C)+C)%C,mj=((J%C)+C)%C,dx=I+h2(mi+91,mj+13)-wx,dy=J+h2(mi+37,mj+71)-wy,e=Math.hypot(dx,dy);const id=mi*31+mj*7;if(e<a){b=a;ib=ia;a=e;ia=id}else if(e<b){b=e;ib=id}}
     d[q]=clamp((h-.22)*1.75)*255;const fo=h2(ia+ib,Math.abs(ia-ib)+5);d[q+1]=(fo<.42?0:Math.pow(clamp(1-(b-a)*(10+16*fo)),1.6)*(.35+.65*fo)*clamp(.2+h*1.5))*255;d[q+2]=clamp(.5+(hx-h)*9)*255;d[q+3]=clamp(.5+(hy-h)*9)*255}
