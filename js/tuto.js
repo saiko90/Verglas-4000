@@ -22,7 +22,7 @@ const Av={t:[],s:null,occupe:false,
   /* au pied de la cascade : on range les bâtons, le glacier reste derrière nous */
   async cascade(){if(this.occupe)return;this.occupe=true;this.noter();S.clic();await fondu(1,.28);this.libres();Tente.annuler();Jeu.glacier=false;viderCoins();Traces.vide();Jeu.neuf();Jeu.el=null;resetPieds();const x=clamp(tete.p.x,-1.1,1.1);Jeu.etat='sol';placer(x,0,F(x,1.6)+(Jeu.vr?.62:.86),false);appliquerMur();for(const b of bottes)b.p.set(x+b.k*.14,0,1);poseConsigne();await fondu(0,.5);this.occupe=false;Tuto.lancer('glace')},
   /* en haut de la cascade : la vire contourne l'arête et débouche au-dessus du vide */
-  async falaise(){if(this.occupe)return;this.occupe=true;this.noter();Jeu.etat='sommet';S.neige(tete.p);await fondu(1,.5);this.libres();mettreLieu('roche');appliquerMur();depart(true);await fondu(0,.9);this.occupe=false;Tuto.lancer(epreuve())},
+  async falaise(){if(this.occupe)return;this.occupe=true;this.noter();Jeu.etat='sommet';S.neige(tete.p);await fondu(1,.5);this.libres();mettreLieu('roche');appliquerMur();falaise.tirer();depart(true);await fondu(0,.9);this.occupe=false;Tuto.lancer(epreuve())},
   bilan(g,w,h){const s=this.s,T=this.t.reduce((a,b)=>a+b,0),k='A2'+Jeu.mode+Jeu.niv+'T',old=memo.lire()[k],neuf=!old||T<old;if(neuf)memo.ecrire({[k]:T});fond(g,w,h,'rgba(12,28,39,.92)',34);tx(g,'SOMMET !',60,96,116,CLAIR,900);tx(g,NIVEAUX[Jeu.niv].nom,w-60,104,58,AMBRE,800,'right');g.fillStyle=EAU;g.fillRect(60,168,w-120,4);
     [['Temps total',chrono(T)+(neuf&&old?'  (record)':'')],['Étapes',`glacier ${chrono(this.t[0]||0)}, glace ${chrono(this.t[1]||0)}, roche ${chrono(this.t[2]||0)}`],['Grimpe',`${s.ok} coups de piolet, ${s.prises} prises, ${s.coins} protections`],['Falaise',Va.trajet()],['Cristaux',Four.ligne()],['Chutes',s.chutes?`${s.chutes}, la plus longue ${fr(s.vol)} m`:'aucune'],...(Flu.texte()?[['Fluidité',Flu.texte()]]:[])].forEach(([a,b],i,L)=>{const p=L.length>6?60:68;tx(g,a,60,216+i*p,p*.65,AMBRE,700);tx(g,b,330,216+i*p,i?p*.62:p*.7,CLAIR,700,'left',w-390)});tx(g,Jeu.vr?'Gâchette pour recommencer':'Clique pour recommencer',60,h-50,44,EAU,500)}};
 
@@ -54,7 +54,7 @@ const ETAPES={
   crevasse:()=>Jeu.vr?[
     {t:'Frappe la glace !',s:'Coup sec du poignet, droit devant toi. Vite !',b:poing()?'grip':'',k:()=>Jeu.etat!=='crev'?1:0},
     {t:'Tire vers le bas',s:'Ta main descend, ton corps monte.',k:(e,b)=>(rig.position.y-b.y)/.3,su:'tire'},
-    {t:'Décoince, replante plus haut',s:'Lève le manche et tire vers toi pour le décoincer. Puis recommence jusqu\u2019au bord.',b:'leve',k:e=>e.degage,su:'degage'}]
+    {t:'Décoince et replante',s:'Lève le manche et tire vers toi pour le décoincer. Puis recommence jusqu\u2019au bord.',b:'leve',k:e=>e.degage,su:'degage'}]
   :[{t:'Frappe la glace !',s:'Appuie sur la glace et glisse vers le bas, vite !',k:()=>Jeu.etat!=='crev'?1:0},{t:'Remonte',s:'Frappe plus haut, encore et encore, jusqu\u2019au bord.',k:(e,b)=>(rig.position.y-b.y)/1.2,su:'tire'}],
   glace:()=>Jeu.vr?[
     {t:'La cascade de glace',s:'Dix mètres à grimper avec tes deux piolets.',info:3.5},
@@ -110,11 +110,13 @@ const ETAPES={
     {t:'Attrape une prise',s:poing()?'Pose ta main sur un rebord : la manette vibre. Serre la poignée et garde-la serrée.':'Pose ta main sur un rebord : la manette vibre. Appuie sur la poignée.',b:'grip',k:()=>plantes()},
     {t:'Tire vers le bas',s:'Ta main descend, ton corps monte.',b:poing()?'grip':'',k:(e,b)=>(rig.position.y-b.y)/.25},
     {t:'Attrape plus haut',s:'Avec l\u2019autre main, sans lâcher la première.',b:'grip',k:()=>plantes()/2},
+    {t:'Attends le déclic',s:'Ta main se cale : la manette frémit, puis tape un petit coup. Ne lâche jamais l\u2019autre main avant.',b:'grip',si:()=>!facile(),k:e=>e.verrou/3},
     {t:'Repose un bras',s:'Lâche une main et secoue-la : sa force revient. Touche ta montre pour voir la force de tes bras.',k:e=>e.secoue/.7},
     {t:'Prends un coinceur',s:poing()?'Ta main libre à ta taille, serre la poignée et garde-la serrée.':'Ta main libre à ta taille, appuie sur la poignée.',b:'grip',k:e=>e.prot||P.some(a=>a.coin)?1:0},
     {t:'Coince-le dans une fissure',s:poing()?'Approche-le d\u2019une fente noire, pouce en haut, puis relâche.':'Approche-le d\u2019une fente noire, pouce en haut, puis appuie.',b:'grip',k:e=>e.prot},
     {t:'Place un pied',s:'Accroché au mur, baisse la tête vers tes pieds, pousse un joystick, puis lâche-le.',b:'stick2',si:()=>!facile(),k:e=>e.pied,su:'pied'},
-    {t:'Vise une vire',s:'Un balcon de pierre, avec un relais où te reposer. Un coinceur tous les deux mètres. Les prises sombres cassent.',info:6}]
+    {t:'Vise une vire',s:'Un balcon de pierre, avec un relais où te reposer. Les prises craquelées cassent.',info:5},
+    {t:'Compte ton matériel',s:`${dot()} coinceurs et ${Math.floor(regle().corde)} mètres de corde, pas plus. À chaque relais, remonte ta corde : tout revient.`,si:()=>!facile(),info:7}]
   :[{t:'La grande falaise',s:'Vingt-quatre mètres à mains nues. Plusieurs voies, et certaines ne mènent nulle part.',info:4},
     {t:'Choisis ton départ',s:`${'ontouchstart'in window?'Touche':'Clique'} près du bord de l\u2019écran pour longer le mur. Le topo est dans ton sac${'ontouchstart'in window?'':', touche B'}.`,k:e=>Math.max(e.pas/.8,e.topo,e.prise),su:'pas'},
     {t:'Attrape une prise',s:'Clique un rebord de rocher au-dessus de toi.',k:e=>e.prise},
@@ -122,7 +124,8 @@ const ETAPES={
     {t:'Repose un bras',s:'Touche S, ou « Secouer un bras ».',k:e=>e.secoue/.5},
     {t:'Pose un coinceur',s:'Près d\u2019une fissure noire, touche C ou le bouton Coinceur.',k:e=>e.prot},
     {t:'Place un pied',s:'Touche F ou « Tes pieds », attrape un pied, glisse-le, relâche.',si:()=>!facile(),k:e=>e.pied,su:'pied'},
-    {t:'Vise une vire',s:'Un balcon de pierre, avec un relais où te reposer. Un coinceur tous les deux mètres. Les prises sombres cassent.',info:6}],
+    {t:'Vise une vire',s:'Un balcon de pierre, avec un relais où te reposer. Les prises craquelées cassent.',info:5},
+    {t:'Compte ton matériel',s:`${dot()} coinceurs et ${Math.floor(regle().corde)} mètres de corde, pas plus. À chaque relais, remonte ta corde : tout revient.`,si:()=>!facile(),info:7}],
   /* première vire atteinte : récupérer la corde et le matériel */
   relais:()=>[
     {t:'Tu es au relais',s:'Tu tiens debout, tes bras se reposent. Ton matériel, lui, est resté plus bas.',info:3.6},
@@ -130,6 +133,10 @@ const ETAPES={
     {t:'Choisis la suite',s:'Lève la tête, ou sors ton topo. Si une voie ne passe pas, redescends et essaie ailleurs.',info:6}],
   /* pendu à la corde pour la première fois */
   corde:()=>[{t:'Tu pends à ta corde',s:Jeu.vr?'Joystick gauche vers le bas : tu descends. Ou attrape la corde au-dessus de toi, et tire main après main.':'Clique une prise pour repartir, ou garde la flèche du bas pour descendre. C\u2019est aussi dans ton sac.',b:'stickG',k:e=>e.corde||e.prise||e.descend/.8,saut:()=>Jeu.etat==='sol',su:'corde'}],
+  /* la corde est tendue : il faut réfléchir */
+  bout:()=>[
+    {t:'À bout de corde',s:`Elle part du dernier relais et fait ${Math.floor(regle().corde)} mètres. Il ne t\u2019en reste plus pour monter.`,info:5},
+    {t:'Trouve du mou',s:Va.conseil()==='redescends au relais et remonte ta corde'?'Tu as dépassé un relais sans remonter ta corde. Redescends jusqu\u2019à lui, et tire la boucle jaune.':Sac.st.tente?'Accroche ta tente ici : dedans, tire la boucle jaune, et ta corde repart de là. Ou redescends reprendre des coinceurs.':'Redescends reprendre les coinceurs du bas : serre leur sangle et tire vers toi.',info:9}],
   /* en haut d'un cul-de-sac */
   descente:()=>[
     {t:'Cul-de-sac',s:'Rien ne passe au-dessus. Il faut redescendre et chercher une autre voie.',info:4.2},
