@@ -61,7 +61,7 @@ function image(t,fr_){
   {const ch=['chute','crev'].includes(Jeu.etat),pe=Jeu.etat==='corde'&&Jeu.el?clamp(Math.abs(Jeu.el.vh||0)/2.6)*.5:0;vv=damp(vv,Jeu.vr?ch?.6:pe:0,ch?16:pe>vv?7:4,dt)}uV.value=vv;voile.visible=vv>.01||uA.value>.002||voile.material.uniforms.uD.value>.002;
   for(const a of P){const me=Jeu.etat==='menu';a.g.visible=gl&&!me&&!ma&&(!a.br&&!a.oc||a.etat==='plante')||!!a.mar;voirBroche(a);a.bras.visible=!me;if(me)a.mi.visible=a.hb.visible=a.cm.visible=false}for(const b of bottes)b.m.visible=Jeu.etat!=='menu'&&!te;Vie.trembler();consigne.m.visible=!te&&(!Jeu.biv||Jeu.intro)&&Jeu.vr&&(Jeu.intro||!Tuto.actif&&(Jeu.glacier?ma&&Glacier.zl()>1:alt<2.5))&&Jeu.etat!=='sommet';Tuto.maj(dt);
   if((Jeu.tm=(Jeu.tm||0)-dt)<0){Jeu.tm=.25;affiche(alt)}
-  S.vent((alt+(LIEU==='roche'?4:0))*(te?.3:1),(Jeu.rafale+Meteo.raf*1.15+Meteo.te*.25)*(te?.5:1));S.oreille(tete.p,tete.f);R.render(sc,cam)}
+  S.vent((alt+(LIEU==='roche'?4:0))*(te?Vlog.ici?.08:.3:1),(Jeu.rafale+Meteo.raf*1.15+Meteo.te*.25)*(te?.5:1));S.oreille(tete.p,tete.f);R.render(sc,cam)}
 function affiche(alt){const ma=Jeu.etat==='marche',te=clos();const T=Jeu.etat==='sommet'?Jeu.st.t:now-Jeu.st.t0;
   const coul=f=>f>.5?EAU:f>.25?AMBRE:CORAIL;
   if(Jeu.vr)dessineMontre(alt,T);
