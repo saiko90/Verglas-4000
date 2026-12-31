@@ -38,8 +38,10 @@ const Glacier={pret:false,L:26,k:{},
      const N=54,m=new T3.InstancedMesh(fusion([[b,0x9fd0e2]]),matDecor({brille:true}),N);m.frustumCulled=false;for(let i=0;i<N;i++){const s=i%2?1:-1,z=10-86*h2(i,2),x=s*((z<-56?18:9.5)+(z<-56?6:13)*h2(i,1)),h=1+3.6*h2(i,3)*ss(8,15,Math.abs(x))+.4;m.setMatrixAt(i,new T3.Matrix4().compose(V(x,this.sol(x,z)+h*.3,z),Q().setFromEuler(new T3.Euler((h2(i,5)-.5)*.5,h2(i,4)*6,(h2(i,6)-.5)*.5)),V(h*.75,h,h*.65)))}G.add(m);
      const L=[];for(const z of[4.5,FINZ])for(const x of[-2.5,2.5]){const y=this.sol(x,z);L.push([new T3.CylinderGeometry(.018,.018,1.9,6),0x2b3a44,M4([x,y+.85,z])],[new T3.BoxGeometry(.42,.26,.01),0xe8641e,M4([x+.2,y+1.62,z])])}const j=new T3.Mesh(fusion(L),matDecor());j.frustumCulled=false;G.add(j)}
     /* bâtons */
-    this.b=[0,1].map(()=>{const m=new T3.Mesh(fusion([[new T3.CylinderGeometry(.017,.015,.15,8),0x20282e,M4([0,-.01,0])],[new T3.CylinderGeometry(.008,.0055,1.06,7),0xe8641e,M4([0,-.6,0])],[new T3.CylinderGeometry(.045,.05,.008,12),0x20282e,M4([0,-1.06,0])],[new T3.ConeGeometry(.006,.06,6),0xc3ced5,M4([0,-1.15,0],[Math.PI,0,0])]]),matDecor());m.frustumCulled=false;sc.add(m);return{m,pl:false,a:V(),r0:V(),ref:V(),q:Q(),t:9,p:V()}});
+    {const mt=matDecor(),cy=(a,b,h,k,y,n=12)=>[new T3.CylinderGeometry(a,b,h,n),k,M4([0,y,0])],po=fusion([cy(.0185,.0165,.014,0xe8641e,.066),cy(.0165,.0150,.052,0x20282e,.033),cy(.0158,.0168,.040,0x20282e,-.013),cy(.0168,.0150,.046,0x20282e,-.056),cy(.0125,.0105,.03,0x9aa6ae,-.092)]),tu=(()=>{const g=new T3.CylinderGeometry(.0085,.0060,1,10);g.translate(0,-.5,0);return fusion([[g,0xe8641e]])})(),bo=fusion([cy(.0065,.0055,.10,0x9aa6ae,.09),cy(.045,.05,.008,0x20282e,.10,14),[new T3.ConeGeometry(.0062,.062,8),0xc3ced5,M4([0,.031,0],[Math.PI,0,0])]]);
+    this.b=[0,1].map(()=>{const[m,t,u]=[po,tu,bo].map(g=>{const m=new T3.Mesh(g,mt);m.frustumCulled=false;return m});m.add(t,u);sc.add(m);return{m,tube:t,bout:u,pl:false,a:V(),r0:V(),ref:V(),q:Q(),t:9,p:V()}});for(const b of this.b)this.tube(b,1.17)}
     sc.add(G);G.visible=false},
+  tube(b,L){b.L=L;b.tube.scale.y=L-.10;b.bout.position.y=-L},
   /* ce qu'on voit : le glacier seul, ou sa crevasse avec la paroi grimpable */
   voir(){const on=Jeu.glacier,av=Jeu.aventure,marche=['marche','sommet','menu'].includes(Jeu.etat),fente=on&&!marche,gla=on||av&&LIEU==='glace',murs=!on||av&&marche;
     if(this.g)this.g.visible=!!gla;for(const m of Vide.bas)m.visible=!gla;Vide.loin.rotation.y=gla?(this.dos?.31:Math.PI+.31):0;if(!gla)U.uS.value.copy(SUD);
@@ -62,7 +64,7 @@ dechirer(k,a,b){this.pointe(k,a-1,-1);this.pointe(k,b+1,1)},
   /* le glacier à sa place, dans son sens normal */
   poser0(){this.g.position.copy(this.o);this.g.rotation.y=0;U.uS.value.copy(SUD);this.dos=false},
   /* ----- Marcher ----- */
-  bouger(dx,dz){const p=rig.position,l=Math.hypot(dx,dz);if(!l)return;p.x+=dx;p.z+=dz;tete.p.x+=dx;tete.p.z+=dz;const zl=this.zl(),xm=Jeu.aventure?lerp(2,8.5,ss(-65,-58,zl)):8.5,ex=clamp(tete.p.x,-xm,xm)-tete.p.x,ez=clamp(zl,Jeu.aventure?ZM+1.15:FINZ-4,9)-zl;p.x+=ex;p.z+=ez;tete.p.x+=ex;tete.p.z+=ez;this.pas+=l;if(this.pas>.62){this.pas=0;this.cote=-(this.cote||1);S.neige(V(tete.p.x,p.y,tete.p.z))}},
+  bouger(dx,dz){const p=rig.position,l=Math.hypot(dx,dz);if(!l)return;p.x+=dx;p.z+=dz;tete.p.x+=dx;tete.p.z+=dz;const zl=this.zl(),xm=Jeu.aventure?lerp(2,8.5,ss(-65,-58,zl)):8.5,ex=clamp(tete.p.x,-xm,xm)-tete.p.x,ez=clamp(zl,Jeu.aventure?ZM+1.15:FINZ-4,9)-zl;p.x+=ex;p.z+=ez;tete.p.x+=ex;tete.p.z+=ez;this.pas+=l;if(l>.0008)this.vt=now;if(this.pas>.62){this.pas=0;this.cote=-(this.cote||1);S.neige(V(tete.p.x,p.y,tete.p.z))}},
   marche(dt){const p=rig.position;if(Jeu.fin||Jeu.etat==='sommet')return;let vx=0,vz=0;
     if(!Jeu.intro){
       if(Jeu.vr){this.batons(dt);const a=P[0].b;if(Math.hypot(a.sx||0,a.sy||0)>.25){const y=Math.atan2(-tete.f.x,-tete.f.z),c=Math.cos(y),s=Math.sin(y);vx=(a.sx*c+a.sy*s)*1.15;vz=(-a.sx*s+a.sy*c)*1.15}}
@@ -80,11 +82,11 @@ dechirer(k,a,b){this.pointe(k,a-1,-1);this.pointe(k,b+1,1)},
     if(this.S.x){const o=S.ou(p),t=S.x.currentTime;S.to(o,t,.5,.95,96,44);S.to(o,t+.09,.45,.4,70,38);S.br(o,t,.34,.45,300,.8,'lowpass');for(let i=0;i<5;i++)S.br(o,t+.18+rnd(.5),.05,.07,1800+rnd(1500),2)}hap(a,.3,190);Eclats.poudre(p,8,.05,.3,.6,.4);if(facile()||!hard()&&!this.vus)etiquette(p.clone().add(V(0,.3,0)),d.s<0?'Le vide':'Creux !',facile()?'passe ailleurs':'retiens ce bruit sourd',CORAIL,facile()?1.6:2.6);this.vus++;return d.s<0?1:.16},
   S,
   tenir(b,a){const m=b.m;b.q.copy(rig.quaternion).multiply(a.grip?a.grip.quaternion:Q()).multiply(tmpQ.setFromAxisAngle(V(1,0,0),-Math.PI/2));m.position.copy(a.hp);m.quaternion.copy(b.q)},
-  /* longueur des bâtons : 1,17 m debout. Assis, les cuisses et le bureau empêchent de baisser les mains : le bâton télescopique
-     s'allonge jusqu'à toucher la neige dans la position habituelle de tes mains, il suffit alors de les baisser un peu pour taper */
+  /* longueur des bâtons : ils sont télescopiques. Quelle que soit ta taille, assis ou debout, la pointe s'arrête juste au-dessus de la neige
+     dans la position habituelle de tes mains : il suffit de les baisser un peu pour taper. Main levée ou bâton couché, la longueur ne bouge plus */
   tb:0,
-  allonger(dt){this.tb+=dt;this.b.forEach((b,i)=>{b.L??=1.17;let but=1.17;if(Pos.assis){const d=-t1.set(0,-1,0).applyQuaternion(b.q).y,h=P[i].hp.y-this.haut(P[i].hp.x,P[i].hp.z);but=d>.35?clamp((h-.03)/d,1.17,2.1):b.L}
-    b.L+=(but-b.L)*(1-Math.exp(-dt/(this.tb<2.5||!Pos.assis?.35:4)));b.m.scale.y=b.L/1.17})},
+  allonger(dt){this.tb+=dt;this.b.forEach((b,i)=>{const d=-t1.set(0,-1,0).applyQuaternion(b.q).y,h=P[i].hp.y-this.haut(P[i].hp.x,P[i].hp.z),but=d>(Pos.assis?.35:.55)&&h<tete.p.y-rig.position.y-.28?clamp((h-.03)/d,.95,2.1):b.L;
+    this.tube(b,b.L+(but-b.L)*(1-Math.exp(-dt/(this.tb<2.5?.35:4))))})},
   batons(dt){let dx=0,dz=0,n=0;this.allonger(dt);
     this.b.forEach((b,i)=>{const a=P[i];a.hp.copy(a.hl).applyQuaternion(rig.quaternion).add(rig.position);this.tenir(b,a);if(Sac.main(a,dt)){b.pl=false;b.t=0;b.m.visible=false;return}b.m.visible=true;const Lb=b.L,dir=t1.set(0,-1,0).applyQuaternion(b.q),tip=t0.copy(a.hp).addScaledVector(dir,Lb),g=this.haut(tip.x,tip.z);b.t+=dt;
       const serre=M().auto||a.b.serre,ty=tip.y;b.p.copy(tip);
@@ -118,8 +120,8 @@ dechirer(k,a,b){this.pointe(k,a-1,-1);this.pointe(k,b+1,1)},
       [['70 m en',chrono(s.t)+(neuf&&old?'  (record)':'')],['Sondages',String(this.sondes)],['Crevasses',s.chutes?`${s.chutes} chute${s.chutes>1?'s':''}, jusqu\u2019à ${fr(s.vol)} m${Cause.resume()?' : '+Cause.resume():''}`:'aucune chute']].forEach(([a,b],i)=>{tx(g,a,60,254+i*90,54,AMBRE,700);tx(g,b,400,254+i*90,58,CLAIR,700,'left',w-440)});tx(g,Jeu.vr?'Gâchette pour recommencer':'Clique pour recommencer',60,h-66,50,EAU,500)});
     bilan.m.position.copy(cote(-.5,.1,-1.6)).add(tete.p);bilan.m.lookAt(tete.p);bilan.m.visible=true;S.cor();for(const b of this.b)b.m.visible=false;await wait(.8);Jeu.fin=true},
   /* pieds, gants et bras pendant la marche */
-  corps(){for(const a of P){a.p.copy(a.hp);a.q.copy(a.hq);a.gant.position.copy(a.hp);a.gant.quaternion.copy(a.hq);brasDe(a)}
-    const f=Jeu.cap,u=clamp(this.pas/.62);for(const b of bottes){const av=(b.k===(this.cote||1)?1:-1)*(u-.5)*.36,x=tete.p.x+b.k*.12*Math.cos(f)-Math.sin(f)*av,z=tete.p.z-b.k*.12*Math.sin(f)-Math.cos(f)*av;b.p.lerp(tv.set(x,this.haut(x,z)+.03+(b.k===(this.cote||1)?.05*Math.sin(u*Math.PI):0),z),.35);b.m.position.copy(b.p);b.m.rotation.set(0,f,0);b.t=1;b.q=1;b.man=false;b.pend=false}}
+  corps(dt){for(const a of P){const b=this.b[a.i];a.p.copy(a.hp);if(b.m.visible){/* la main suit le bâton : son axe est le sien, l'avant-bras reste du côté du corps */if(Jeu.vr)a.q.copy(b.q);else a.q.copy(rig.quaternion);tv.set(0,1,0).applyQuaternion(a.q);a.q.premultiply(tmpQ.setFromUnitVectors(tv,t1.set(0,1,0).applyQuaternion(b.m.quaternion)))}imageMain(a,dt,b.m.visible?'baton':'main')}
+    /* à l'arrêt, les deux pieds se rejoignent sous les hanches */const f=Jeu.cap,u=clamp(this.pas/.62),mv=now-(this.vt||-9)<.35;this.fo=damp(this.fo||0,mv?1:0,mv?9:3.5,dt);for(const b of bottes){const av=(b.k===(this.cote||1)?1:-1)*(u-.5)*.36*this.fo-.040,x=tete.d.x+b.k*.115*Math.cos(f)-Math.sin(f)*av,z=tete.d.z-b.k*.115*Math.sin(f)-Math.cos(f)*av;b.p.lerp(tv.set(x,this.haut(x,z)+.03+(b.k===(this.cote||1)?.05*Math.sin(u*Math.PI)*this.fo:0),z),1-Math.exp(-26*dt));b.m.position.copy(b.p);b.m.rotation.set(0,f,0);b.t=1;b.q=1;b.man=false;b.pend=false}}
 };
 const v3c=new T3.Color();
 addEventListener('keydown',e=>{if(Jeu.etat==='marche'&&!hud.hidden){Glacier.k[e.code]=true;if(e.code.startsWith('Arrow'))e.preventDefault()}});

@@ -7,23 +7,30 @@ Jeu.neuf();
 const cv=$('#c'),R=new T3.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'}),sc=new T3.Scene(),rig=new T3.Group(),cam=new T3.PerspectiveCamera(70,1,.04,2600);
 R.outputColorSpace=T3.SRGBColorSpace;rig.add(cam);sc.add(rig);U.uN.value=texBruit();
 mur.faire(sc);Decor.faire(sc);Eclats.faire(sc);Traces.faire(sc);
-const tete={l:V(0,1.62,0),q:Q(),p:V(),f:V(0,0,-1),w:Q()};
+const tete={l:V(0,1.62,0),q:Q(),p:V(),f:V(0,0,-1),w:Q(),d:V()};
+/* tete.d : où serait la tête si le regard était à l'horizontale. En baissant les yeux, la tête avance ; le corps, lui, ne bouge pas */
+const droite=()=>tete.d.set(0,-.10,.09).applyQuaternion(tete.w).add(tete.p).add(cote(0,.10,-.09));
 
 /* ----- Panneaux ----- */
 function panneau(w,h,pw,ph,par=sc,dessus=false){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),t=new T3.CanvasTexture(c);t.colorSpace=T3.SRGBColorSpace;t.anisotropy=4;
   const m=new T3.Mesh(new T3.PlaneGeometry(pw,ph),new T3.MeshBasicMaterial({map:t,transparent:true,depthTest:!dessus,depthWrite:false}));m.renderOrder=dessus?40:12;par.add(m);return{m,g,w,h,t:0,d(f){g.clearRect(0,0,w,h);f(g,w,h);t.needsUpdate=true}}}
 const FN='"Saira Condensed",sans-serif',ENCRE='#0c1c27',CLAIR='#eef7fb',EAU='#7fe3e6',AMBRE='#ffb54d',CORAIL='#ff7557';
-const tx=(g,t,x,y,s,c=CLAIR,w=700,al='left',mw)=>{g.font=`${w} ${s}px ${FN}`;g.textAlign=al;g.textBaseline='middle';g.fillStyle=c;g.fillText(t,x,y,mw)};
+/* sans manettes, les mots changent : on ferme le poing, on pince, on lève le pouce */
+const MOTS=[[/Serre les deux poignées avec tes majeurs, et garde-les serrées/,'Ferme les deux poings, et garde-les fermés'],[/ : la manette vibre\. Serre la poignée et garde-la serrée/,', ferme les doigts dessus et garde-les fermés'],[/Ou marche au joystick/,'Ou marche en pinçant'],[/Serre la poignée et garde-la serrée/g,'Ferme le poing et garde-le fermé'],[/serre la poignée et garde-la serrée/g,'ferme le poing et garde-le fermé'],[/Desserre la poignée/g,'Ouvre la main'],[/desserre une seule poignée/,'ouvre une seule main'],[/Serre la poignée/g,'Ferme le poing'],[/serre la poignée/g,'ferme le poing'],[/garde la poignée serrée/,'garde le poing fermé'],[/oignée desserrée/,'oing ouvert'],
+  [/la manette frémit, puis tape un petit coup/,'un petit bruit sec te le dit'],[/ La gâchette marche aussi\./,''],[/Pousse le joystick droit d\u2019un côté, puis de l\u2019autre/,'Pince le pouce et l\u2019index de la main droite, et déplace-la d\u2019un côté, puis de l\u2019autre'],[/Le joystick gauche te fait avancer aussi, en secours/,'Pince de la main gauche et pousse devant toi : tu avances aussi'],[/Joystick gauche vers le bas/,'Pince de la main gauche et baisse-la'],[/joystick gauche vers le bas/,'pince de la main gauche et baisse-la'],[/Joystick gauche pour avancer/,'Pince de la main gauche et pousse pour avancer'],[/Joystick gauche\. Place-toi/,'Pince de la main gauche et déplace-la pour marcher. Place-toi'],[/Avance au joystick gauche/,'Avance en pinçant de la main gauche'],[/pousse un joystick, puis lâche-le/,'pince d\u2019une main, déplace-la, puis relâche'],
+  [/un joystick chacun, lâche/,'pince et déplace, puis relâche'],[/joystick, lâche pour poser/,'pince et déplace, puis relâche'],[/^Joysticks$/,'Pincer'],[/gauche pour marcher, droit pour tourner/,'à gauche pour marcher, à droite pour tourner'],[/Gâchette (pour|quand)/,'Pince $1'],[/gâchette, et tire/,'pince, et tire'],[/A ou X : passer/,'pouce levé : passer'],[/^(A ou X.*|B ou Y|clic joystick (droit|gauche))$/,'']],
+  motsVus=new Map(),mots=t=>{if(!Jeu.nues||typeof t!=='string')return t;let r=motsVus.get(t);if(r===undefined){r=t;for(const[a,b]of MOTS)r=r.replace(a,b);if(motsVus.size>400)motsVus.clear();motsVus.set(t,r)}return r};
+const tx=(g,t,x,y,s,c=CLAIR,w=700,al='left',mw)=>{t=mots(t);g.font=`${w} ${s}px ${FN}`;g.textAlign=al;g.textBaseline='middle';g.fillStyle=c;g.fillText(t,x,y,mw)};
 const fond=(g,w,h,c='rgba(12,28,39,.88)',r=26)=>{g.fillStyle=c;g.beginPath();g.roundRect(2,2,w-4,h-4,r);g.fill()};
 const etiq=[...Array(4)].map(()=>{const p=panneau(560,190,.3,.102,sc,true);p.m.visible=false;return p});let ie=0;
 function etiquette(p,gros,petit,coul,k=1.7){const e=etiq[ie++%4];e.d((g,w,h)=>{fond(g,w,h);g.fillStyle=coul;g.beginPath();g.roundRect(2,2,16,h-4,[26,0,0,26]);g.fill();tx(g,gros,42,petit?68:h/2,82,coul,800,'left',w-60);if(petit)tx(g,petit,42,144,42,CLAIR,500,'left',w-60)});e.m.position.copy(p);e.m.scale.setScalar(clamp(p.distanceTo(tete.p)/.62,.85,2.1));e.t=k;e.m.visible=true;Jeu.der={gros,petit,coul,t:now}}
 const consigne=panneau(1000,860,1.12,.963),montre=panneau(480,540,.083,.0934),bilan=panneau(1000,700,1.25,.875);
-function poseConsigne(){const m=consigne.m,f=Jeu.intro;m.material.depthTest=!f;m.renderOrder=f?39:12;m.scale.setScalar(f?.58:1);if(f){m.position.set(tete.p.x,tete.p.y-.04,tete.p.z-.6);m.rotation.set(0,0,0)}else if(Jeu.glacier){m.position.set(-1.5,Glacier.sol(-1.5,4.4)+1.45,4.4).add(Glacier.o);m.rotation.set(0,.75,0)}else{m.position.set(-1.22,1.5,1.05);m.rotation.set(0,1.2,0)}dessineConsigne()}
+function poseConsigne(){const m=consigne.m,f=Jeu.intro;m.material.depthTest=!f;m.renderOrder=f?39:12;m.scale.setScalar(f?.58:1);if(f){m.position.set(tete.p.x,tete.p.y-(Jeu.nues?.10:.04),tete.p.z-(Jeu.nues?.47:.6));m.rotation.set(0,0,0)}else if(Jeu.glacier){m.position.set(-1.5,Glacier.sol(-1.5,4.4)+1.45,4.4).add(Glacier.o);m.rotation.set(0,.75,0)}else{m.position.set(-1.22,1.5,1.05);m.rotation.set(0,1.2,0)}dessineConsigne()}
 bilan.m.visible=false;
 const PARCOURS={aventure:['Aventure complète','Glacier, cascade, grande falaise, nuit dans la tempête'],glacier:['Glacier seul','Bâtons, neige et crevasses'],glace:['Cascade seule','Piolets et broches'],roche:['Grande falaise','Huit voies, trois vires, à mains nues'],bivouac:['Tempête et bivouac','La nuit sur la Grande Vire, puis le sommet']};
-function dessineAccueil(){const sv=Sauve.choisi?Sauve.lire():null,M=MODES[Jeu.mode],N=NIVEAUX[sv?.niv||Jeu.niv],[pn,pd]=sv?['Reprendre ta montée',`${Sauve.ou(sv)}, ${Sauve.quand(sv)}`]:PARCOURS[lieu()];consigne.d((g,w,h)=>{fond(g,w,h,'rgba(12,28,39,.95)',34);tx(g,'VERGLAS 4000',60,84,92,CLAIR,900);
-  [[pn,pd,'A ou X'],[M.nom,M.auto?'Petits mouvements, rien à serrer':'Tu serres la poignée pour tenir','B ou Y'],[`Niveau ${N.nom.toLowerCase()}`,sv?'celui de cette montée':N.dit,sv?'':'clic joystick droit'],[`Position : ${Pos.nom().toLowerCase()}`,Pos.assis?'Le personnage est debout, toi tu restes assis':'Tu joues debout','clic joystick gauche']].forEach(([a,b,c],i)=>{const y=152+i*140;g.fillStyle='rgba(127,227,230,.13)';g.beginPath();g.roundRect(40,y,w-80,126,18);g.fill();tx(g,a,70,y+42,54,i?CLAIR:AMBRE,800,'left',590);tx(g,b,70,y+92,38,CLAIR,500,'left',620);tx(g,c,w-70,y+44,38,EAU,700,'right',330)});
-  g.fillStyle=AMBRE;g.beginPath();g.roundRect(40,h-136,w-80,96,18);g.fill();tx(g,sv?'Gâchette pour reprendre':'Gâchette pour commencer',w/2,h-86,60,ENCRE,800,'center')})}
+function dessineAccueil(){const sv=Sauve.choisi?Sauve.lire():null,M=MODES[Jeu.mode],N=NIVEAUX[sv?.niv||Jeu.niv],[pn,pd]=sv?['Reprendre ta montée',`${Sauve.ou(sv)}, ${Sauve.quand(sv)}`]:PARCOURS[lieu()];const nu=Jeu.nues,tch='touche ici';consigne.d((g,w,h)=>{fond(g,w,h,'rgba(12,28,39,.95)',34);tx(g,'VERGLAS 4000',60,84,92,CLAIR,900);if(nu)tx(g,'mains nues',w-60,92,50,EAU,700,'right');
+  [[pn,pd,nu?tch:'A ou X'],[M.nom,nu?'Tu fermes le poing pour tenir':M.auto?'Petits mouvements, rien à serrer':'Tu serres la poignée pour tenir',nu?tch:'B ou Y'],[`Niveau ${N.nom.toLowerCase()}`,sv?'celui de cette montée':N.dit,sv?'':nu?tch:'clic joystick droit'],[`Position : ${Pos.nom().toLowerCase()}`,Pos.assis?'Le personnage est debout, toi tu restes assis':'Tu joues debout',nu?tch:'clic joystick gauche']].forEach(([a,b,c],i)=>{const y=152+i*140;g.fillStyle='rgba(127,227,230,.13)';g.beginPath();g.roundRect(40,y,w-80,126,18);g.fill();tx(g,a,70,y+42,54,i?CLAIR:AMBRE,800,'left',590);tx(g,b,70,y+92,38,CLAIR,500,'left',620);tx(g,c,w-70,y+44,38,EAU,700,'right',330)});
+  g.fillStyle=AMBRE;g.beginPath();g.roundRect(40,h-136,w-80,96,18);g.fill();tx(g,nu?sv?'Touche ici pour reprendre':'Touche ici pour commencer':sv?'Gâchette pour reprendre':'Gâchette pour commencer',w/2,h-86,60,ENCRE,800,'center')})}
 function dessineConsigne(){if(Jeu.intro&&Jeu.vr)return dessineAccueil();const M=MODES[Jeu.mode],ro=LIEU==='roche';consigne.d((g,w,h)=>{fond(g,w,h,'rgba(12,28,39,.94)',34);g.fillStyle=EAU;g.fillRect(60,146,w-120,4);tx(g,'VERGLAS 4000',60,88,92,CLAIR,900);if(!Jeu.aventure)tx(g,'A ou X : autre lieu',w-60,96,46,EAU,500,'right');
   const pi=facile()?['Pieds','ils se placent tout seuls.']:['Pieds',hard()?'regarde-les, un joystick chacun, lâche.':'regarde-les, joystick, lâche pour poser.'];
   const L=Jeu.glacier?[['Bâtons','plante-les et pousse vers l\u2019arrière.'],['Joysticks','gauche pour marcher, droit pour tourner.'],['Sonde','tape la neige devant toi avant de passer.'],['Creux','bruit sourd, vibration molle : contourne.'],['Chute','frappe la glace tout de suite !']]:ro?[['Prends',facile()?M.auto?'une prise d\u2019un appui, lâche-la d\u2019un autre.':'une prise en serrant la poignée.':M.auto?'appuie sur la poignée, attends le déclic.':'serre la poignée, attends le déclic.'],['Tire','la main vers le bas pour monter.'],['Secoue','un bras relâché : il récupère.'],['Coinceur','à ta taille, puis dans la fissure noire.'],pi]:[['Frappe','du poignet, lame droite, dans le bleu foncé.'],['Tire','la main vers le bas pour monter.'],['Décoince','lève le manche et tire vers toi.'],['Broche',M.auto?'gâchette à ta taille, puis appuie sur la glace.':'main libre, à ta taille, puis appuie sur la glace.'],pi,...(M.auto?[]:[['Poignée','serrée : tu tiens le piolet.']])];
@@ -32,12 +39,10 @@ function dessineConsigne(){if(Jeu.intro&&Jeu.vr)return dessineAccueil();const M=
   const N=NIVEAUX[Jeu.niv];[[M.nom,'B ou Y'],[`Niveau ${N.nom.toLowerCase()}`,'clic joystick droit'],Jeu.glacier?[facile()?'le pont prévient longtemps avant de céder':hard()?'rien ne t\u2019aide, une seule vie':'ça craque juste avant de céder','']:ro?[N.dit,'']:[`Piolets inclinés de ${Math.round(Jeu.tilt)}°`,'joystick droit']].forEach(([a,b],i)=>{const y=h-182+i*58;tx(g,a,68,y,i===1?50:46,i===1?AMBRE:i?CLAIR:EAU,i===2&&(ro||Jeu.glacier)?500:800,'left',b?560:w-140);if(b)tx(g,b,w-68,y,40,CLAIR,500,'right')})})}
 const chrono=s=>s<60?`${Math.floor(s)} s`:`${Math.floor(s/60)} min ${String(Math.floor(s%60)).padStart(2,'0')}`;
 
-/* ----- Piolets, gants, bottes, corde, camp de base ----- */
-const TEINTES=[0xe8641e,0x18a0a8],gMat=matDecor({brille:true}),brasG=geoManche();
-const P=[0,1].map(i=>{const g=new T3.Mesh(geoPiolet(TEINTES[i]),gMat),gant=new T3.Mesh(geoGant(TEINTES[i]),matDecor());gant.scale.x=i?1:-1;g.frustumCulled=gant.frustumCulled=false;sc.add(g,gant);
-  const bras=new T3.Mesh(brasG,matDecor());bras.frustumCulled=false;sc.add(bras);
-  return{i,k:i?1:-1,g,gant,bras,etat:'main',tenu:false,tenue:0,force:1,p:V(),q:Q(),hp:V(0,1,.5),hq:Q(),hl:V(),ref:V(),r0:V(),tl:[],arme:true,sol:0,dg:0,tr:0,tp:V(),tq:Q(),cr:0,src:null,b:{},pb:{},vise:null,c:V(),hh:[]}});
-P[0].bras.add(montre.m);
+/* ----- Piolets, bottes, corde, camp de base (les mains sont dans mains.js) ----- */
+const TEINTES=[0xe8641e,0x18a0a8],gMat=matDecor({brille:true});
+const P=[0,1].map(i=>{const g=new T3.Mesh(geoPiolet(TEINTES[i]),gMat);g.frustumCulled=false;sc.add(g);
+  return{i,k:i?1:-1,g,etat:'main',tenu:false,tenue:0,force:1,p:V(),q:Q(),hp:V(0,1,.5),hq:Q(),hl:V(),ref:V(),r0:V(),tl:[],arme:true,sol:0,dg:0,tr:0,tp:V(),tq:Q(),cr:0,src:null,b:{},pb:{},vise:null,c:V(),hh:[]}});
 const botteG=geoBotte(),botteR=geoBotte(false),bottes=[0,1].map(i=>{const m=new T3.Mesh(botteG,matDecor());m.frustumCulled=false;sc.add(m);return{m,k:i?1:-1,p:V((i?1:-1)*.14,0,.5),a:V(),b:V(),t:1,mur:false}});
 const cordeG=new T3.CylinderGeometry(.0052,.0052,1,6,1,true);cordeG.translate(0,.5,0);const cordeM=()=>{const m=new T3.Mesh(fusion([[cordeG,0xf0452e]]),matDecor());m.frustumCulled=false;sc.add(m);return m};
 const tendre=(m,a,b)=>{const d=b.clone().sub(a),l=d.length();m.position.copy(a);m.quaternion.setFromUnitVectors(V(0,1,0),d.divideScalar(l));m.scale.set(1,l,1)};
@@ -62,7 +67,8 @@ const bordVire=(x,py,ty)=>LIEU==='roche'?PLATS.find(q=>q.y&&py<q.y-.002&&ty>q.y-
 /* la paroi telle que le corps la sent. La niche aux cristaux n'attire pas la tête à l'intérieur ; au bord d'une vire, on reste dehors tant que les jambes ne sont pas passées */
 const Fc=(x,y,py)=>{let z=F(x,y);if(LIEU!=='roche')return z;if(Math.hypot((x-NICHE.x)/NICHE.rx,(y-NICHE.y)/NICHE.ry)<1.45)z=Math.max(z,(Four.zr??-9)-.08);/* paroi couchée : ni les hanches, ni les genoux, ni les tempes ne rentrent dans la pierre */if(Fc.pente)z=Math.max(z,F(x,y-.65)-.30,F(x,y-1.5)-.76,F(x-.16,y)-.24,F(x+.16,y)-.24);const q=py===undefined?null:bordVire(x,py,y);if(q)z=Math.max(z,lerp(F(clamp(x,q.x0,q.x1),q.y-.14),z,ss(q.y-.95,q.y-.1,py)));return z};
 const clos=()=>Jeu.etat==='tente'||Jeu.etat==='four';
-const M=()=>MODES[Jeu.mode],tenus=()=>P.filter(a=>a.etat==='plante'&&a.tenu),auSol=()=>Jeu.etat==='marche'||rig.position.y<=solSous(tete.p.x,rig.position.y)+.002;
+/* mains nues, il n'y a rien à appuyer : on tient tant que le poing est fermé */
+const MNUES=Object.fromEntries(Object.entries(MODES).map(([k,m])=>[k,{...m,auto:false}])),M=()=>(Jeu.nues?MNUES:MODES)[Jeu.mode],tenus=()=>P.filter(a=>a.etat==='plante'&&a.tenu),auSol=()=>Jeu.etat==='marche'||rig.position.y<=solSous(tete.p.x,rig.position.y)+.002;
 /* « cap » : direction du corps. Libre au sol, sur le glacier et au sommet ; face au mur dès qu'on grimpe */
 const HAUTY=V(0,1,0),cote=(x,y,z)=>new T3.Vector3(x,y,z).applyAxisAngle(HAUTY,Jeu.cap);Jeu.cap=0;
 const libreCap=()=>['marche','sommet','sol','tente','four'].includes(Jeu.etat)&&!P.some(a=>a.etat==='plante'&&a.tenu)||Jeu.etat==='corde';
@@ -130,21 +136,28 @@ function corps(dt){
     if(a.tenue<.14)arrache(a,now-(a.leve||-9)<1?'levier':'plan')}
 }
 
+/* ----- Réglages, au bouton ou du bout du doigt ----- */
+function changerMode(){Jeu.mode=Jeu.mode==='doux'?'amples':'doux';memo.ecrire({mode:Jeu.mode});dessineConsigne()}
+function niveauSuivant(){const L=Object.keys(NIVEAUX);changerNiveau(L[(L.indexOf(Jeu.niv)+1)%3])}
+function demarrer(a){Pos.regler();Jeu.intro=false;poseConsigne();if(Sauve.choisi)Sauve.charger();else Tuto.lancer(epreuve());Jeu.st.t0=now;if(a)a.pb=a.b}
+function autreParcours(){let l={aventure:'glacier',glacier:'glace',glace:'roche',roche:'bivouac',bivouac:'aventure'}[lieu()];const i=Jeu.intro;/* une montée enregistrée est un choix de plus, entre le dernier parcours et le premier */if(i&&Sauve.choisi){Sauve.choisi=false;l='aventure';if(lieu()===l){S.clic();dessineConsigne();return}}else if(i&&l==='aventure'&&Sauve.lire()){Sauve.choisi=true;S.clic();dessineConsigne();return}S.clic();fondu(1,.2).then(async()=>{await changerMur(l);depart();if(!i)Tuto.lancer(epreuve());return fondu(0,.5)})}
+
 /* ----- Mains du casque ----- */
 const mapQ=Q(),tmpQ=Q(),t0=V(),t1=V(),tv=V();
 function mains(dt){
   mapQ.setFromAxisAngle(V(1,0,0),-Math.PI/2-Jeu.tilt/DEG);
   for(const a of P){
-    a.pb=a.b;const gp=a.src?.gamepad,B=gp?.buttons||[],X=gp?.axes||[];a.b={gach:(B[0]?.value||0)>.5,serre:(B[1]?.value||0)>.4,haut:!!B[5]?.pressed,sx:X[2]||0,sy:X[3]||0};
+    a.pb=a.b;const nue=a.mn.nue,gp=nue?null:a.src?.gamepad,B=gp?.buttons||[],X=gp?.axes||[];/* manette posée ou endormie : la main ne lâche rien pendant quelques secondes */a.sans_=a.src?0:(a.sans_||0)+dt;a.b=nue?Mains.gestes(a,dt):!a.src&&a.sans_<5?{...a.pb,sx:0,sy:0}:{gach:(B[0]?.value||0)>.5,serre:(B[1]?.value||0)>.4,haut:!!B[5]?.pressed,sx:X[2]||0,sy:X[3]||0,
+      /* capteurs pour les doigts : gâchette, poignée, index posé, pouce posé */vi:B[0]?.value||0,vs:B[1]?.value||0,ti:!!(B[0]?.touched||B[0]?.value>.02),tp:[3,4,5,6].some(i=>B[i]?.touched||B[i]?.pressed)};
     a.hl.copy(a.grip.position);a.hq.copy(rig.quaternion).multiply(a.grip.quaternion).multiply(mapQ);
     tv.copy(POINTE).applyQuaternion(tmpQ.copy(a.grip.quaternion).multiply(mapQ)).add(a.hl);a.tl.push({p:tv.clone(),t:Jeu.tx});if(a.tl.length>7)a.tl.shift();
-    if(a.b.haut&&!a.pb.haut&&auSol()&&!clos()){Jeu.mode=Jeu.mode==='doux'?'amples':'doux';memo.ecrire({mode:Jeu.mode});dessineConsigne();S.clic();hap(a,.4,40)}
-    if(Jeu.intro&&a.b.gach&&!a.pb.gach){Pos.regler();Jeu.intro=false;poseConsigne();if(Sauve.choisi)Sauve.charger();else Tuto.lancer(epreuve());S.clic();hap(a,.4,40);Jeu.st.t0=now;a.pb=a.b}
+    if(a.b.haut&&!a.pb.haut&&auSol()&&!clos()){changerMode();S.clic();hap(a,.4,40)}
+    if(Jeu.intro&&a.b.gach&&!a.pb.gach){S.clic();hap(a,.4,40);demarrer(a)}
     /* A ou X : changer de parcours avant de partir, passer une étape du tuto ensuite (maintenu : tout passer) */
-    {const A=!!B[4]?.pressed,autre=()=>{let l={aventure:'glacier',glacier:'glace',glace:'roche',roche:'bivouac',bivouac:'aventure'}[lieu()];const i=Jeu.intro;/* une montée enregistrée est un choix de plus, entre le dernier parcours et le premier */if(i&&Sauve.choisi){Sauve.choisi=false;l='aventure';if(lieu()===l){S.clic();dessineConsigne();return}}else if(i&&l==='aventure'&&Sauve.lire()){Sauve.choisi=true;S.clic();dessineConsigne();return}S.clic();fondu(1,.2).then(async()=>{await changerMur(l);depart();if(!i)Tuto.lancer(epreuve());return fondu(0,.5)})};
-      if(Jeu.intro){if(A&&!a.pa)autre()}else if(Tuto.actif||a.ta){if(A){a.ta=(a.ta||0)+dt;if(a.ta>.9&&!a.tf){a.tf=true;Tuto.passer(true)}}else{if(a.pa&&!a.tf)Tuto.passer();a.ta=0;a.tf=false}}else if(A&&!a.pa&&auSol()&&!Jeu.aventure&&!clos()&&(LIEU!=='roche'||rig.position.y<.1))autre()}
+    {const A=!!B[4]?.pressed;
+      if(Jeu.intro){if(A&&!a.pa)autreParcours()}else if(Tuto.actif||a.ta){if(A){a.ta=(a.ta||0)+dt;if(a.ta>.9&&!a.tf){a.tf=true;Tuto.passer(true)}}else{if(a.pa&&!a.tf)Tuto.passer();a.ta=0;a.tf=false}}else if(A&&!a.pa&&auSol()&&!Jeu.aventure&&!clos()&&(LIEU!=='roche'||rig.position.y<.1))autreParcours()}
     a.pa=!!B[4]?.pressed;
-    if(B[3]?.pressed&&!a.pc&&auSol()&&['sol','marche'].includes(Jeu.etat)){if(a.i){const L=Object.keys(NIVEAUX);if(!Jeu.intro||!Sauve.choisi)changerNiveau(L[(L.indexOf(Jeu.niv)+1)%3])}else Pos.suivant();S.clic();hap(a,.4,40)}a.pc=!!B[3]?.pressed;
+    if(B[3]?.pressed&&!a.pc&&auSol()&&['sol','marche'].includes(Jeu.etat)){if(a.i){if(!Jeu.intro||!Sauve.choisi)niveauSuivant()}else Pos.suivant();S.clic();hap(a,.4,40)}a.pc=!!B[3]?.pressed;
     /* joystick droit : on tourne par crans de 30°, et ça répète si on le garde poussé */
     if(a.i&&!Jeu.intro&&!Jeu.regarde&&libreCap()&&Jeu.etat!=='corde'){const x=a.b.sx;if(Math.abs(x)>.6&&Math.abs(x)>Math.abs(a.b.sy)){if((a.cran=(a.cran||0)-dt)<=0){pivoter(-Math.sign(x)*Math.PI/6);a.cran=a.cran<-9?0:.42;S.clic();hap(a,.15,15)}}else if(Math.abs(x)<.35)a.cran=0}
     if(Jeu.etat==='corde'&&!a.i&&a.b.sy>.35)Va.descendre(a.b.sy*dt);
@@ -152,8 +165,6 @@ function mains(dt){
     if(auSol()&&Jeu.etat==='sol'&&!Jeu.regarde){if(LIEU==='glace'&&a.i&&Math.abs(a.b.sy)>.35&&Math.abs(a.b.sy)>Math.abs(a.b.sx)*1.6){Jeu.tilt=clamp(Jeu.tilt-a.b.sy*dt*30,-40,50);if((Jeu.dt0=(Jeu.dt0||0)-dt)<0){Jeu.dt0=.12;dessineConsigne();memo.ecrire({tilt:Jeu.tilt})}}
       if(!a.i&&!tenus().length&&(Math.abs(a.b.sy)>.3||Math.abs(a.b.sx)>.3)){const pl=platSous(tete.p.x,rig.position.y)||PIED0,w=tv.set(a.b.sx,0,a.b.sy).applyAxisAngle(HAUTY,Math.atan2(-tete.f.x,-tete.f.z)).multiplyScalar(dt*(LIEU==='roche'&&!pl.y?1.3:.9)),m=LIEU==='roche'?pl.y?F(tete.p.x,pl.y)+.05:PLAT.pied.d:5.2;w.z=clamp(tete.p.z+w.z,-4,m)-tete.p.z;w.x=clamp(tete.p.x+w.x,pl.x0,pl.x1)-tete.p.x;rig.position.x+=w.x;rig.position.z+=w.z;note('pas',Math.hypot(w.x,w.z))}}
   }}
-/* coude estimé entre la main et l'épaule, un peu plus bas */
-function brasDe(a){const po=t0.set(.008*a.k,-.006,.09).applyQuaternion(a.gant.quaternion).add(a.gant.position),ep=t1.set(a.k*.2,-.3,.03).applyQuaternion(rig.quaternion).add(tete.p);ep.lerp(po,.45);ep.y-=.17;ep.x+=a.k*.07;if(a.br&&!Jeu.vr)ep.copy(po).add(tv.set(a.k*.2,-.5,.16));a.bras.position.copy(po);a.bras.lookAt(ep)}
 /* Décoincer sans bouton : on lève le manche et on tire vers soi, d'un même geste. En grimpant, la main qui tire descend :
    elle ne fait jamais ce mouvement-là. Le dernier appui ne se retire pas ainsi, pour ne pas tomber par mégarde. */
 function levier(a){
@@ -187,8 +198,7 @@ function piolets(dt){
             if(v>M().vmin*.45){const nn=normaleCoup(c.x,c.y),g=angles(ld,V(0,1,0).applyQuaternion(a.q),best,nn);impact(a,c,nn,v,g.lat,g.att)}else{a.arme=false;hap(a,.15,14)}}
           if(a.etat==='main')a.p.z+=.003-s1}}
       if(a.tr>0){a.tr-=dt;const k=doux(clamp(1-a.tr/.16));a.p.lerpVectors(a.tp,a.p.clone(),k);a.q.copy(a.tq.clone().slerp(a.q.clone(),k))}}
-    a.g.position.copy(a.p);a.g.quaternion.copy(a.q);const lache=a.etat==='plante'&&!a.tenu;a.gant.position.copy(lache?a.hp:a.p);a.gant.quaternion.copy(lache?a.hq:a.q);
-    brasDe(a)}
+    a.g.position.copy(a.p);a.g.quaternion.copy(a.q);const lache=a.etat==='plante'&&!a.tenu;imageMain(a,dt,lache||occ||a.br?'main':'piolet')}
 }
 /* ----- Événements de la montée ----- */
 async function tombeGlacon(){Jeu.st.glacon=true;const G=Decor.glacon,p=G.position;S.craque(p,1);for(const a of P)hap(a,.3,120);await wait(.75);S.casse(p,.7);Eclats.plaque(p.clone(),V(0,0,1),.16);let v=.6,sp=0;await tween(1.55,k=>{},x=>x,G.chute=true);G.chute=false;G.visible=false}
