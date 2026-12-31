@@ -24,13 +24,22 @@ const CordesFixes={P:[],g:null,
        #include <colorspace_fragment>
        }`})));const f=new T3.Mesh(fusion(fer),matDecor());G.add(f);for(const m of G.children)m.geometry.computeBoundingSphere();sc.add(G);mettreLieu(l0);HAUT=h0},
   /* le point de corde le plus proche de la main, à moins de r */
-  toucher(x,y,z,r){let b=null,bd=r;for(const P of this.P){let i=1;while(i<P.length&&P[i].y<y-r)i++;for(;i<P.length&&P[i-1].y<y+r;i++){const a=P[i-1],c=P[i],dx=c.x-a.x,dy=c.y-a.y,dz=c.z-a.z,l=dx*dx+dy*dy+dz*dz,k=clamp(((x-a.x)*dx+(y-a.y)*dy+(z===undefined?0:(z-a.z)*dz))/l),e=Math.hypot(a.x+dx*k-x,a.y+dy*k-y,z===undefined?0:(a.z+dz*k-z)*.8);if(e<bd){bd=e;b=V(a.x+dx*k,a.y+dy*k,a.z+dz*k)}}}
-    return b&&{x:b.x,y:b.y,ty:'corde',p:b,n:V(0,0,1),roll:0,d:V(0,-1,0),libre:true,guides:true}},
+  toucher(x,y,z,r){let b=null,bd=r;for(const P of this.P){let i=1;while(i<P.length&&P[i].y<y-r)i++;for(;i<P.length&&P[i-1].y<y+r;i++){const a=P[i-1],c=P[i],dx=c.x-a.x,dy=c.y-a.y,dz=c.z-a.z,l=dx*dx+dy*dy+dz*dz,k=clamp(((x-a.x)*dx+(y-a.y)*dy+(z===undefined?0:(z-a.z)*dz))/l),e=Math.hypot(a.x+dx*k-x,a.y+dy*k-y,z===undefined?0:(a.z+dz*k-z)*.8);if(e<bd){bd=e;b=V(a.x+dx*k,a.y+dy*k,a.z+dz*k);b.t=V(dx,dy,dz).normalize()}}}
+    return b&&{x:b.x,y:b.y,ty:'corde',p:b,t:b.t,n:V(0,0,1),roll:0,d:V(0,-1,0),libre:true,guides:true}},
   /* la manette frémit quand la main passe sur la corde */
   sentir(){if(!this.P.length||!Jeu.vr)return;for(const a of P){const on=a.etat==='main'&&!!this.toucher(a.pp.x,a.pp.y,a.pp.z,.085);if(on&&!a.cf)hap(a,.18,18);a.cf=on}}};
 /* la corde passe devant la pierre : si la main est dessus, c'est elle qu'on attrape */
 {const t0=trouver;trouver=function(x,y,z,r){const b=t0(x,y,z,r);if(!CordesFixes.P.length)return b;const d=b?Math.hypot(b.x-x,b.y-y,z===undefined?0:(b.p.z-z)*.8):r;return CordesFixes.toucher(x,y,z,Math.min(r,Math.max(d,.07)))||b}}
 /* à la souris ou au doigt : un clic sur la corde, c'est la corde, même si une prise est juste derrière */
-CordesFixes.viser=function(sx,sy){let b=null,bd=Math.max(16,innerHeight*.026);for(const P of this.P)for(const q of P){if(Math.abs(q.y-tete.p.y)>1.3||Math.abs(q.x-tete.p.x)>1.3)continue;tv.copy(q).project(cam);if(tv.z>1)continue;const x=(tv.x+1)/2*innerWidth,y=(1-tv.y)/2*innerHeight;if(P.v&&Math.abs(P.vy-q.y)<.25){const dx=x-P.v[0],dy=y-P.v[1],l=dx*dx+dy*dy||1,k=clamp(((sx-P.v[0])*dx+(sy-P.v[1])*dy)/l),d=Math.hypot(P.v[0]+dx*k-sx,P.v[1]+dy*k-sy);if(d<bd){bd=d;b=P.vq.clone().lerp(q,k)}}P.v=[x,y];P.vy=q.y;P.vq=q}
-  for(const P of this.P)P.v=null;return b&&{x:b.x,y:b.y,ty:'corde',p:b,n:V(0,0,1),roll:0,d:V(0,-1,0),libre:true,guides:true}};
+CordesFixes.viser=function(sx,sy){let b=null,bd=Math.max(16,innerHeight*.026);for(const P of this.P)for(const q of P){if(Math.abs(q.y-tete.p.y)>1.3||Math.abs(q.x-tete.p.x)>1.3)continue;tv.copy(q).project(cam);if(tv.z>1)continue;const x=(tv.x+1)/2*innerWidth,y=(1-tv.y)/2*innerHeight;if(P.v&&Math.abs(P.vy-q.y)<.25){const dx=x-P.v[0],dy=y-P.v[1],l=dx*dx+dy*dy||1,k=clamp(((sx-P.v[0])*dx+(sy-P.v[1])*dy)/l),d=Math.hypot(P.v[0]+dx*k-sx,P.v[1]+dy*k-sy);if(d<bd){bd=d;b=P.vq.clone().lerp(q,k);b.t=q.clone().sub(P.vq).normalize()}}P.v=[x,y];P.vy=q.y;P.vq=q}
+  for(const P of this.P)P.v=null;return b&&{x:b.x,y:b.y,ty:'corde',p:b,t:b.t,n:V(0,0,1),roll:0,d:V(0,-1,0),libre:true,guides:true}};
 {const v0=viserPrise;viserPrise=function(c,sx,sy){const h=CordesFixes.P.length?CordesFixes.viser(sx,sy):null;if(!h)return v0(c,sx,sy);const L=prises.splice(0,prises.length,h);try{v0(c,sx,sy)}finally{prises.splice(0,1,...L)}}}
+/* ----- La main sur la corde ----- le poing se referme autour du chanvre, pouce en haut, le poignet un peu plus bas, et il suit la pente de la corde */
+{const C=V(0,.030,-.035),geo=(()=>{const s=new T3.SphereGeometry(1,9,7),PEAU=0xd9a07c,MAG=0xe9e4dd,TAPE=0xf1efe9,L=[[s,PEAU,M4([0,-.002,.004],[0,0,0],[.041,.046,.018])],[s,PEAU,M4([-.026,-.010,-.008],[0,0,.5],[.017,.028,.016])]],
+   os=(a,b,r,k)=>{const d=V(...b).sub(V(...a)),l=d.length(),m=V(...a).add(V(...b)).multiplyScalar(.5);L.push([new T3.CapsuleGeometry(r,l,2,7),k,new T3.Matrix4().compose(m,Q().setFromUnitVectors(V(0,1,0),d.divideScalar(l)),V(1,1,1))])};
+   for(let j=0;j<4;j++){const x=-.0285+j*.019,r=j===3?.0298:.0315,t=g=>[x,C.y+r*Math.cos(g/DEG),C.z-r*Math.sin(g/DEG)],a=t(-18),b=t(52),c=t(128);os([x,.041-Math.abs(j-1.2)*.0045,.002],a,.0092,PEAU);os(a,b,.0088,j%2?TAPE:PEAU);os(b,c,.0083,MAG)}
+   os([0,-.028,.004],[0,-.070,.010],.0265,PEAU);os([-.034,-.004,-.008],[-.041,-.006,-.036],.0102,PEAU);os([-.041,-.006,-.036],[-.030,.011,-.067],.0092,MAG);return fusion(L)})();
+ for(const a of P){const m=new T3.Mesh(geo,mainMat);m.scale.x=a.k;m.frustumCulled=false;m.visible=false;sc.add(m);a.mains.push(m)}
+ const i0=imageMain,p0=poseMain,HAUTV=V(0,1,0),o=V();
+ imageMain=function(a,dt,f){i0(a,dt,a.etat==='plante'&&a.h?.guides?2:f)};
+ poseMain=function(h,k,p,q){if(!h.guides)return p0(h,k,p,q);const t=h.t||HAUTV,y=V(-.259*k,0,-.966),z=V(-.966*k,0,.259);y.addScaledVector(t,-y.dot(t)).normalize().multiplyScalar(.788).addScaledVector(t,.616);z.addScaledVector(t,-z.dot(t));repere(y,z,q);p.copy(h.p).sub(o.copy(C).applyQuaternion(q))}}
