@@ -66,8 +66,8 @@ function verrou(dt,T){const haut=rig.position.y>solSous(tete.p.x,rig.position.y)
 /* Hisser son poids coûte, et d'autant plus qu'on va vite. Le souffle fait le reste : au-delà d'une prise toutes les secondes et demie environ,
    on s'essouffle, les mains se calent moins vite et les bras se vident. Ralentir suffit à le retrouver. ess : essoufflement, de 0 à 1 */
 function effort(dt,T,repos){const y=rig.position.y,dy=y-(Jeu.y1??y);Jeu.y1=y;if(dt<=0)return;const up=Jeu.etat==='grimpe'&&!Jeu.retab&&Math.abs(dy)<.4?Math.max(0,dy):0,dv=1+.9*ss(.12,.8,Jeu.dv||0),av=Jeu.ess||0;
-  /* à la souris, on ne choisit pas la vitesse de la traction */Jeu.vm=damp(Jeu.vm||0,Jeu.vr?up/dt:Math.min(.5,up/dt),6,dt);Jeu.ess=clamp(av+up*(Jeu.vr?.30:.17)*(hard()?1.2:1)*dv-dt*(repos?.26:T.length>1?.085:.06));
-  if(av<.6&&Jeu.ess>=.6&&!Va.essd){Va.essd=true;etiquette(tete.p.clone().add(V(0,-.02,-.5)),'Tu es essoufflé','tes mains se calent moins vite, ralentis',AMBRE,2.6)}
+  /* à la souris, on ne choisit pas la vitesse de la traction */Jeu.vm=damp(Jeu.vm||0,Jeu.vr?up/dt:Math.min(.5,up/dt),6,dt);Jeu.ess=clamp(av+up*(Jeu.vr?.30:.17)*(Jeu.alti||1)*(hard()?1.2:1)*dv-dt*(repos?.26:T.length>1?.085:.06));
+  if(av<.6&&Jeu.ess>=.6&&!Va.essd){Va.essd=true;etiquette(tete.p.clone().add(V(0,-.02,-.5)),'Tu es essoufflé',Jeu.alti>1?'l\u2019air est rare à 4000 m, ralentis':'tes mains se calent moins vite, ralentis',AMBRE,2.6)}
   if(up>0&&T.length){const k=.040*(1+1.6*ss(.55,1.5,Jeu.vm))*(1+2.4*Jeu.ess)*dv*(.55+.45*facteurPieds())*(hard()?1.25:1);for(const a of T)if(a.h?.ty!=='corde'&&a.h?.ty!=='coin')a.force=clamp(a.force-up*k/T.length*Vie.cout(a)*1.6)}}
 S.verrou=function(p){if(!this.x)return;const o=this.ou(p,0),t=this.x.currentTime;this.br(o,t,.028,.42,1500,2.4);this.to(o,t,.05,.26,330,190)};
 
