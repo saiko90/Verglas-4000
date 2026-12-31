@@ -40,7 +40,7 @@ function dessineConsigne(){if(Jeu.intro&&Jeu.vr)return dessineAccueil();const M=
 const chrono=s=>s<60?`${Math.floor(s)} s`:`${Math.floor(s/60)} min ${String(Math.floor(s%60)).padStart(2,'0')}`;
 
 /* ----- Piolets, bottes, corde, camp de base (les mains sont dans mains.js) ----- */
-const TEINTES=[0xe8641e,0x18a0a8],gMat=matDecor({brille:true});
+const TEINTES=[0xe8641e,0x18a0a8],gMat=matOutil();
 const P=[0,1].map(i=>{const g=new T3.Mesh(geoPiolet(TEINTES[i]),gMat);g.frustumCulled=false;sc.add(g);
   return{i,k:i?1:-1,g,etat:'main',tenu:false,tenue:0,force:1,p:V(),q:Q(),hp:V(0,1,.5),hq:Q(),hl:V(),ref:V(),r0:V(),tl:[],arme:true,sol:0,dg:0,tr:0,tp:V(),tq:Q(),cr:0,src:null,b:{},pb:{},vise:null,c:V(),hh:[]}});
 const botteG=geoBotte(),botteR=geoBotte(false),bottes=[0,1].map(i=>{const m=new T3.Mesh(botteG,matDecor());m.frustumCulled=false;sc.add(m);return{m,k:i?1:-1,p:V((i?1:-1)*.14,0,.5),a:V(),b:V(),t:1,mur:false}});

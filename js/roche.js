@@ -118,7 +118,7 @@ function matRoche(){return new T3.ShaderMaterial({defines:{},uniforms:{...U,uB:{
   if(uAi.w>.01){vec3 r=vW-uAi.xyz;if(dot(r,uS)<0.){float u=abs(dot(r,uAa)),v=dot(r,uAb);float q=uAi.w*max(smoothstep(.07,-.05,abs(v+.06)-.235*(1.-u*u*.62))*smoothstep(1.10,.96,u),smoothstep(.07,-.03,u-.10)*smoothstep(.62,.52,abs(v-.08)));bd*=1.-q;amb*=1.-.38*q;}}   /* un rapace passe devant le soleil */
   #endif
   c=mix(c*(amb*1.3+soleil()*bd*o*.92),vec3(.012,.014,.026)+c*.10,enc*.92);
-  if(qz>.01){vec3 i=floor(vW*46.);float h=fract(sin(dot(i,vec3(12.99,78.23,37.72)))*43758.5);vec3 q=normalize(vec3(h,fract(h*57.),fract(h*131.))-.5);c+=qz*vec3(1.25,1.2,1.35)*step(.86,h)*pow(max(dot(q,Vd),0.),18.)*2.6*(.35+.65*uJ);}
+  if(qz>.01){vec3 i=floor(vW*46.),z=abs(fract(vW*46.)-.5);float et=max(0.,1.-2.05*(z.x+z.y+5.*min(z.x,z.y))),h=fract(sin(dot(i,vec3(12.99,78.23,37.72)))*43758.5);vec3 q=normalize(vec3(h,fract(h*57.),fract(h*131.))-.5);c+=qz*vec3(1.25,1.2,1.35)*step(.72,h)*et*et*pow(max(dot(q,Vd),0.),16.)*9.*(.35+.65*uJ);}
   if(vE>2.){float gi=smoothstep(.05,.2,vC.b);c=mix(vC,mix(vec3(.30,.44,.60),vC*1.12+.05,smoothstep(.42,.56,b*.55+t1.r*.45))*mix(.42,1.05,uJ)+vec3(.55)*smoothstep(.70,.74,t1.r)*uJ,gi);}                /* fissure : noire au fond, ou pleine de glace */
   c=mix(c,vF.rgb,vF.a);gl_FragColor=vec4(fin(c),1.);
   #include <colorspace_fragment>
