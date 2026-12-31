@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<base href="/survol/">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="description" content="Repérage : survoler en drone la vraie arête du Hörnli, de la cabane au sommet du Cervin, dans un casque VR ou à l'écran.">
+<meta name="theme-color" content="#0c1c27">
+<title>Verglas 4000 : le Cervin en drone</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c1c27'/%3E%3Cpath d='M5 26 14 7l4 7 3-3 6 15z' fill='%237fe3e6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800;900&display=swap">
+<style>
+:root{--encre:#0c1c27;--clair:#eef7fb;--eau:#7fe3e6;--ambre:#ffb54d;--corail:#ff7557;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:var(--encre);color:var(--clair);font:500 19px/1.35 "Saira Condensed","Arial Narrow",sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+#menu{position:fixed;inset:0;display:flex;align-items:flex-end;padding:clamp(18px,4.5vw,64px);padding-bottom:max(clamp(18px,4.5vw,56px),env(safe-area-inset-bottom));background:linear-gradient(75deg,rgba(12,28,39,.84),rgba(12,28,39,.36) 46%,rgba(12,28,39,0) 74%);overflow:auto}
+.bloc{width:min(100%,560px);margin-top:auto}
+h1,.bloc>p{text-shadow:0 1px 14px rgba(6,14,22,.8)}
+h1{font-weight:900;font-size:clamp(56px,min(12vw,15vh),104px);line-height:.82;text-transform:uppercase}
+h1 span{display:block;color:var(--eau)}
+.bloc>p{margin:14px 0 0;font-size:20px;max-width:46ch}
+.bloc .petit{font-size:16px;line-height:1.3;opacity:.85;max-width:none}.petit a{color:var(--eau);font-weight:700}
+.bas,.haut{font-weight:700}.bas{color:var(--ambre)}.haut{color:var(--eau)}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+button{font:700 21px/1 "Saira Condensed","Arial Narrow",sans-serif;color:inherit;cursor:pointer;border:0;border-radius:6px}
+.go button{padding:17px 24px;background:var(--ambre);color:var(--encre)}.go #bplat{background:var(--clair)}
+.go button:disabled{opacity:.5;cursor:default}.go button:hover:enabled{filter:brightness(1.08)}
+:focus-visible{outline:3px solid var(--eau);outline-offset:3px}
+.bloc #charge{font-weight:700;color:var(--eau)}#err{color:var(--corail);font-weight:700}
+#hud{position:fixed;inset:0;pointer-events:none;padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom))}
+#hud button{pointer-events:auto;padding:12px 14px;background:rgba(12,28,39,.78);font-size:17px}
+#hud button[aria-pressed=true]{background:rgba(24,96,108,.92);box-shadow:inset 0 0 0 2px var(--eau)}
+.h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.g{background:rgba(12,28,39,.70);border-radius:8px;padding:11px 15px 11px}
+#alt{font-weight:900;font-size:46px;line-height:.9;font-variant-numeric:tabular-nums}
+#vit{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;margin-top:5px}
+#zone{font-weight:800;font-size:18px;line-height:1.2;margin-top:7px}#zone span{display:block;font-weight:500;color:var(--clair)}
+.bt{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end}
+#etapes{position:absolute;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:7px;flex-wrap:wrap;justify-content:center;width:min(94vw,640px)}
+.manche{position:absolute;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 66px);width:132px;height:132px;border-radius:50%;background:rgba(12,28,39,.42);box-shadow:inset 0 0 0 2px rgba(238,247,251,.32);pointer-events:auto;touch-action:none;display:none}
+.manche i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:rgba(238,247,251,.78)}
+#jg{left:18px}#jd{right:18px}
+@media(pointer:coarse){.manche{display:block}}
+#aide{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 66px);width:min(92%,540px);background:rgba(12,28,39,.86);padding:13px 17px;border-radius:8px;font-size:18px}#aide b{color:var(--ambre)}
+.tactile{display:none}@media(pointer:coarse){.clavier{display:none}.tactile{display:inline}#aide{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 214px)}}
+@media(min-width:820px){h1 span{display:inline}h1{white-space:nowrap;font-size:clamp(56px,min(7vw,14vh),92px)}}
+@media(max-width:600px){#menu{background:linear-gradient(0deg,rgba(12,28,39,.90),rgba(12,28,39,.50) 55%,rgba(12,28,39,.10))}.bloc>p{font-size:18px}#alt{font-size:36px}#vit,#zone{font-size:16px}#hud button{font-size:16px;padding:12px 12px}.bt{flex-direction:column;align-items:flex-end}#etapes{flex-wrap:nowrap}#etapes button{flex:1 1 0;padding:13px 4px}#etapes span{display:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Le Cervin en trois dimensions, vu d'un drone"></canvas>
+<main id="menu">
+  <div class="bloc">
+    <h1>Le Cervin <span>en drone</span></h1>
+    <p>L'arête du Hörnli à taille réelle, pour choisir par où commencer le jeu : <span class="bas">le bas, de la cabane au refuge</span>, ou <span class="haut">le haut, du refuge au sommet</span>.</p>
+    <div class="go"><button id="bvr" hidden disabled>Voler en VR</button><button id="bplat" disabled>Voler ici</button></div>
+    <p id="charge">Je charge la montagne…</p>
+    <p id="err" hidden></p>
+    <p id="novr" class="petit" hidden>Pour voler en VR, ouvre cette adresse dans le navigateur de ton casque.</p>
+    <p class="petit">Relief : ©swisstopo. Lointains : © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. La forme de la montagne est réelle, avec un point tous les mètres le long de l'arête ; la neige, les couleurs et le dessin des cabanes sont inventés. <a href="/">Retour au jeu</a></p>
+  </div>
+</main>
+<div id="hud" hidden>
+  <div class="h"><div class="g"><div id="alt">4 003 m</div><div id="vit"></div><div id="zone"></div></div>
+  <div class="bt"><button id="bauto" aria-pressed="true">Je pilote</button><button id="bnoms">Cacher les noms</button><button id="bson">Son activé</button><button id="bq">Quitter</button></div></div>
+  <div class="manche" id="jg" aria-label="Manche gauche : monter, descendre, tourner"><i></i></div><div class="manche" id="jd" aria-label="Manche droit : avancer, reculer, de côté"><i></i></div>
+  <p id="aide"><span class="clavier"><b>Z Q S D</b> pour avancer et aller de côté, <b>flèches gauche et droite</b> pour tourner, <b>espace</b> et <b>F</b> pour monter et descendre, <b>majuscule</b> pour aller vite. Glisse la souris pour regarder.</span><span class="tactile"><b>Manche gauche</b> : monter, descendre, tourner. <b>Manche droit</b> : avancer, reculer, de côté. Glisse ailleurs pour regarder.</span></p>
+  <div id="etapes"><button data-etape="0">Cabane<span> du Hörnli</span></button><button data-etape="1">Refuge<span> Solvay</span></button><button data-etape="2"><span>L'</span>Épaule</button><button data-etape="3">Sommet</button></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.min.js"></script>
+<script src="../js/outils.js"></script>
+<script src="../js/paroi.js"></script>
+<script src="arete.js"></script>
+<script src="survol.js"></script>
+</body>
+</html>
