@@ -36,7 +36,7 @@ plan2(VOIES,[
   {id:'angle',n:8,nom:'L\u2019Angle de la cabane',c:'#8a4a2c',pts:[[-2.05,20.8],[-2.3,21.9],[-1.95,22.9],[-2.0,23.72]],pas:.39,amp:.2,types:['reglette','bac','plat','reglette','bac','reglette']},
   {id:'derniere',n:9,nom:'La Dernière dalle',c:'#1c6f5a',pts:[[-.95,20.8],[-.72,21.9],[-1.02,22.9],[-.85,23.72]],pas:.37,amp:.19,types:['bac','plat','reglette','reglette','plat','bac']}]);
 for(const k in VOIE)delete VOIE[k];for(const v of VOIES)VOIE[v.id]=v;
-plan2(VEINE,[[60,-60],[60.1,-60]]);Object.assign(NICHE,{x:60,y:-60});CULS.length=0;RESSAUTS.length=0;for(const k in TRAJET)delete TRAJET[k];
+FOURS.length=0;CULS.length=0;RESSAUTS.length=0;for(const k in TRAJET)delete TRAJET[k];
 {const G=h=>h.y>11.35&&h.x<1.05,S=h=>h.y>15.9,B=h=>h.y>19.1;Object.assign(TRAJET,{guides:{v:['guides'],p:'pied',a:G},grise:{v:['grise'],p:'pied',a:G},droite:{v:['droite'],p:'pied',a:h=>h.y>5.85},retour:{v:['retour'],p:'choucas',a:G},matin:{v:['matin','g2'],p:'grande',a:h=>h.y>17.3&&h.x>-1.3},soir:{v:['soir','g2'],p:'grande',a:S},fil:{v:['fil','g2'],p:'grande',a:S},marche:{v:['marche','g3'],p:'soleil',a:B},angle:{v:['angle','g4','sommet'],p:'cabane',a:h=>h.som},derniere:{v:['derniere','g4','sommet'],p:'cabane',a:h=>h.som}})}
 
 /* ----- La forme ----- */

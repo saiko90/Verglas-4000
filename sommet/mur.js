@@ -11,7 +11,7 @@ const Long={k:0,D:{},cur:null,
 const REEL=(x,y)=>Long.reel(x,y);
 /* le plan d'une longueur remplace celui du jeu */
 function planter(D){Long.cur=D;Long.k=D.L.k;const L=D.L;plan2(PLATS,L.plats.map(p=>({...p})));for(const k in PLAT)delete PLAT[k];for(const p of PLATS)PLAT[p.id]=p;plan2(FIS,L.fis.map(f=>({...f,pts:f.pts.map(p=>[...p])})));FIS.forEach(tracer);
-  plan2(VOIES,L.voies.map(v=>({...v})));for(const k in VOIE)delete VOIE[k];for(const v of VOIES)VOIE[v.id]=v;bordSom=L.som;plan2(VEINE,[[60,-60],[60.1,-60]]);Object.assign(NICHE,{x:60,y:-60});CULS.length=0;RESSAUTS.length=0;for(const k in TRAJET)delete TRAJET[k];
+  plan2(VOIES,L.voies.map(v=>({...v})));for(const k in VOIE)delete VOIE[k];for(const v of VOIES)VOIE[v.id]=v;bordSom=L.som;FOURS.length=0;CULS.length=0;RESSAUTS.length=0;for(const k in TRAJET)delete TRAJET[k];
   for(const k in L.traj){const t=L.traj[k];TRAJET[k]={v:t.v,p:t.p,a:t.som?h=>h.som:h=>h.y>t.y&&h.x>t.x0&&h.x<t.x1}}}
 /* ----- La forme ----- */
 const cime=x=>{const[c,l]=Long.cur.L.tr,u=Math.abs(x-c);return u<l-.4?HR:lerp(HR,Math.min(Long.crete(x)-.1,26.2),ss(l-.4,l+1.1,u))};

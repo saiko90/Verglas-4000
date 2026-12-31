@@ -2,7 +2,7 @@
 Object.assign(PARCOURS,{roche:['Le vrai Cervin','24 m sous la cabane Solvay, relief mesuré par swisstopo'],bivouac:['Une nuit au Cervin','La tempête te surprend sur la Grande Vire']});
 {const c0=changerMur;changerMur=l=>c0(l==='roche'||l==='bivouac'?l:lieu()==='roche'?'bivouac':'roche')}
 /* ni four à cristaux ni bouquetins à quatre mille mètres */
-Object.assign(Four,{faire(){},maj(){},neuf(){},vitrine(){},clic:()=>false,main:()=>false,ligne:()=>'',rouvrir(){}});
+Object.assign(Four,{faire(){},chauffer(){},maj(){},neuf(){},vitrine(){},clic:()=>false,main:()=>false,ligne:()=>'',rouvrir(){}});
 Object.assign(Bouquetins,{maj(){},neuf(){}});
 /* le décor de la cascade n'a rien à faire ici */
 for(const m of[Decor.cotes,Decor.replat,Decor.stalac])m.geometry=new T3.BufferGeometry();Decor.sac.visible=false;Decor.camp.clear();

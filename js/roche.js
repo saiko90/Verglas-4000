@@ -9,7 +9,7 @@ function facettes(x,y,sx,sy,g,pl){ /* blocs taillés : le plus haut de plusieurs
     const z=h2(I+77,J+31+g)*pl+((h2(I+11,J+7+g)-.5)*dx/sx+(h2(I+5,J+23+g)-.42)*dy/sy)*pl*1.9-pl*2.6*Math.max(0,Math.max(ax,ay)-.4);if(z>b)b=z}
   return b}
 /* ressauts où la neige s'accroche, pour le décor : trop étroits pour s'y tenir */
-const RESSAUTS=[[3.05,.34,-2.4,-.6],[2.35,.26,2.2,3.4],[4.7,.3,1.3,2.9],[6.55,.3,2.2,3.7],[8.1,.3,-5.9,-4.4],[11.9,.26,-4.6,-2.4],[13.6,.34,-7.3,-6.4],[12.7,.3,4.6,6.6],[15.4,.34,1.9,3.6],[16.3,.3,4.4,6.9],[14.4,.28,-4.7,-2.9],[19.7,.3,2.2,4.3],[20.9,.28,-6.6,-4.4],[22.4,.3,3.1,5.4],[18.6,.3,5.2,7.2]];
+const RESSAUTS=[[3.05,.34,-2.4,-.6],[2.35,.26,2.2,3.4],[4.7,.3,1.3,2.9],[6.55,.3,2.2,3.7],[8.1,.3,-5.9,-4.4],[11.9,.26,-4.6,-2.4],[13.6,.34,-7.3,-6.4],[12.7,.3,4.6,6.6],[15.4,.34,1.9,3.6],[16.3,.3,4.4,6.9],[14.4,.28,-3.6,-2.5],[19.7,.3,2.2,4.3],[20.9,.28,-6.6,-4.4],[22.4,.3,3.1,5.4],[18.6,.3,5.2,7.2]];
 const dansX=(x,a,b,m=.3)=>ss(a-m,a+m*.3,x)*ss(b+m,b-m*.3,x);
 /* ----- La forme de la falaise ----- z = forme(x, y). Tout y est : vires, toits, cheminée, dalle, écaille, niche */
 function forme(x,y){
@@ -33,8 +33,6 @@ function forme(x,y){
   if(x>1.4&&x<4.6&&y>10&&y<15){const g=x-(1.86+(y-10.5)*.306),d=(2.95+(y-10.5)*.3)-x,h=(14.72-.25*(x-3))-y;z+=.2*ss(-.02,.05,g)*ss(-.02,.05,d)*ss(-.03,.04,h)*ss(10.3,10.75,y)}
   /* fissures : un sillon */
   {const f=fissure(x,y,.34);if(f.d<.34){const q=f.f.lg(f.t),d=f.d/q[1];z-=q[2]*Math.exp(-d*d)}}
-  /* veine de quartz en léger relief, et la niche qu'elle rejoint */
-  if(x>4&&y>4.8&&y<8.2){const d=surVeine(x,y);z+=.022*ss(.11,.05,d);const e=Math.hypot((x-NICHE.x)/NICHE.rx,(y-NICHE.y)/NICHE.ry)+.12*(n2(x*7,y*7)-.5);z-=.75*ss(1.1,.86,e)}
   /* les ailes s'avancent et ferment le cirque */
   z+=ss(7.2,14.5,ax)*2.7;
   const hc=HR+(1.5*n2(x*.55+4,2)+.5*n2(x*1.9,6)-.35)*(1-ss(-3.6,-2.8,x)*ss(2.6,1.9,x));if(y>hc)z-=1.05*(y-hc)**2+.12*(y-hc);return z}
@@ -130,7 +128,7 @@ function dur(g){const h=g.index?g.toNonIndexed():g;h.computeVertexNormals();retu
 /* La paroi est découpée en morceaux de 3,75 m sur 4,5 m, chacun en deux finesses : complète de près, quatre fois plus légère de loin.
    Le casque ne dessine que les morceaux qui sont dans la vue. */
 const falaise={pret:false,B:[],
-  faire(sc){if(this.pret)return;this.pret=true;const L=LIEU,H0=HAUT;mettreLieu('roche');carter();semer();
+  faire(sc){if(this.pret)return;this.pret=true;const L=LIEU,H0=HAUT;mettreLieu('roche');carter();semer();Four.preparer();
     const G=this.g=new T3.Group(),mat=this.mat=matRoche();mat.defines.HAUTE=1;sc.add(G);const nx=60,ny=72;
     /* où ranger chaque prise */
     const D={},cle=(a,b)=>a+'_'+b;prises.forEach((p,k)=>{if(p.ty==='fissure')return;p.vx=[];const a=clamp(Math.floor((p.x-CARTE.x0)/CEL/nx),0,3),b=Math.floor((p.y+.5)/CEL/ny);(D[cle(a,b)]??=[]).push([p,k])});
@@ -148,12 +146,15 @@ const falaise={pret:false,B:[],
   gradin([gx,h,l,b]){const o={P:[],N:[],C:[],E:[],A:[],I:[]},c=new T3.Color(),n=V(),nx=22,Y=[-.70,-.56,-.42,-.30,-.20,-.11,-.05,-.012,.012,.03,.05,.075,.12,.22],Z=(x,y)=>forme(x,y)+l*dansX(x,gx-b,gx+b,.28)*(1+.25*(n2(x*2.3,h)-.5))*ss(h-.62,h-.05,y)*ss(h+.080,h+.008,y);
     Y.forEach((dy,j)=>{for(let i=0;i<=nx;i++){const x=gx+(i/nx*2-1)*(b+.42),y=h+dy,bo=!i||i===nx||!j||j===Y.length-1,e=.03;n.set(Z(x-e,y)-Z(x+e,y),Z(x,y-e)-Z(x,y+e),2*e).normalize();o.P.push(x,y,Z(x,y)+(bo?-.12:.03));o.N.push(n.x,n.y,n.z);this.teinte(x,y,c);o.C.push(c.r,c.g,c.b);o.E.push(Math.abs(dy+.012)<.01?.75:0);o.A.push(0)}});
     for(let j=0;j<Y.length-1;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,q=a+1,d=a+nx+1,e=d+1;(i+j)%2?o.I.push(a,q,d,q,e,d):o.I.push(a,q,e,a,e,d)}return o},
-  /* un morceau de paroi lu dans la carte ; pas = 1 ou 2 mailles. Une jupe rentrée masque les raccords entre deux finesses */
-  morceau(i0,j0,nx,ny,pas){const c=CARTE,w=c.nx+1,H=c.H,o={P:[],N:[],C:[],E:[],A:[],I:[]},co=new T3.Color(),at=(i,j)=>H[clamp(j,0,c.ny)*w+clamp(i,0,c.nx)],mx=nx/pas,my=ny/pas,R=mx+3,encre=(i,j)=>{const z=at(i,j),q=(at(i+1,j)+at(i-1,j)+at(i,j+1)+at(i,j-1))/4-z;return clamp(q>0?q/.0195:-q/.035)};
+  /* un morceau de paroi lu dans la carte ; pas = 1 ou 2 mailles. Une jupe rentrée masque les raccords entre deux finesses. plein : sans les trous des fours */
+  morceau(i0,j0,nx,ny,pas,plein){const c=CARTE,w=c.nx+1,H=c.H,o={P:[],N:[],C:[],E:[],A:[],I:[]},co=new T3.Color(),at=(i,j)=>H[clamp(j,0,c.ny)*w+clamp(i,0,c.nx)],mx=nx/pas,my=ny/pas,R=mx+3,tr=plein?[]:Four.T.filter(f=>f.R&&f.R.i0<=i0+nx&&f.R.i0+f.R.n>=i0&&f.R.j0<=j0+ny&&f.R.j0+f.R.m>=j0),vi=tr.length?new Uint8Array(R*(my+3)):null,encre=(i,j)=>{const z=at(i,j),q=(at(i+1,j)+at(i-1,j)+at(i,j+1)+at(i,j-1))/4-z;return clamp(q>0?q/.0195:-q/.035)};
     for(let v=-1;v<=my+1;v++)for(let u=-1;u<=mx+1;u++){const b=u<0||v<0||u>mx||v>my,i=i0+clamp(u,0,mx)*pas,j=j0+clamp(v,0,my)*pas,x=c.x0+i*CEL,y=c.y0+j*CEL,z=at(i,j);let nX=at(i-1,j)-at(i+1,j),nY=at(i,j-1)-at(i,j+1),nZ=2*CEL,l=1/Math.hypot(nX,nY,nZ);
+      /* dans le trou d'un four : la pierre descend en entonnoir, et ses mailles s'arrêtent net sur l'ovale du fond */
+      let e=9,f=null;for(const q of tr){const a=i-q.R.i0,d=j-q.R.j0;if(a>=0&&d>=0&&a<=q.R.n&&d<=q.R.m&&q.E[d*(q.R.n+1)+a]<e){e=q.E[d*(q.R.n+1)+a];f=q}}
+      if(e<1.1&&!b){const t=ss(1.1,.86,e),k=Math.max(1,.86/Math.max(e,.05)),X=x-f.x,Y=y-f.y,q=ss(1.14,.96,e),m=Math.hypot(X,Y)||1;if(e<=.86)vi[(v+1)*R+u+1]=1;o.P.push(f.x+X*k,f.y+Y*k,lerp(z,f.zf,t));const nx=lerp(nX*l,-X/m,q),ny=lerp(nY*l,-Y/m,q),nz=lerp(nZ*l,.42,q),h=1/Math.hypot(nx,ny,nz);{/* pas assez à plat pour que la neige y tienne : la cassure est fraîche */const Y=Math.min(ny*h,.28),r=Math.sqrt(1-Y*Y)/(Math.hypot(nx,nz)||1);o.N.push(nx*r,Y,nz*r)}this.ton(x,y,co);co.multiplyScalar(1-.5*t);o.C.push(co.r,co.g,co.b);o.E.push(.5*Math.exp(-(((e-1.03)/.05)**2)));o.A.push(0);continue}
       o.P.push(x,y,z-(b?.3:0));o.N.push(nX*l,nY*l,nZ*l);this.ton(x,y,co);const neige=y>HR+.25&&x>-3&&x<2.1||y>HR+1.9||y<.1&&x>-2.95;if(neige)co.setRGB(.8,.87,.95);o.C.push(co.r,co.g,co.b);
       o.E.push(neige||y<.2&&x>-3||y>HR+1.6?0:encre(i,j)*.34+(encre(i+1,j)+encre(i-1,j)+encre(i,j+1)+encre(i,j-1))*.13+(encre(i+1,j+1)+encre(i-1,j+1)+encre(i+1,j-1)+encre(i-1,j-1))*.035);o.A.push(0)}
-    for(let v=0;v<my+2;v++)for(let u=0;u<mx+2;u++){const a=v*R+u,b=a+1,d=a+R,e=d+1;(u+v)%2?o.I.push(a,b,d,b,e,d):o.I.push(a,b,e,a,e,d)}return o},
+    for(let v=0;v<my+2;v++)for(let u=0;u<mx+2;u++){const a=v*R+u,b=a+1,d=a+R,e=d+1;if(vi&&vi[a]&&vi[b]&&vi[d]&&vi[e])continue;(u+v)%2?o.I.push(a,b,d,b,e,d):o.I.push(a,b,e,a,e,d)}return o},
   /* fissures : un ruban qui suit le fond du sillon, noir au milieu, brun au bord, bleu quand la glace le remplit. De loin, le sillon n'existe plus, on pose le ruban par-dessus */
   rubans(x0,y0,l,h,pas){const L=[];FIS.forEach((f,q)=>{let o=null,k=0;const p0=pas>1?.11:.045;for(let t=0;t<=f.l+1e-6;t+=p0){const u=Math.min(t,f.l),p=f.en(u),gl=f.z0(u)==='g',b=.010*(n2(t*9,q)-.5),bo=ss(0,.3,t)*ss(0,.3,f.l-t),w=(f.lg(u)[0]*(.72+.56*n2(t*7,q*5))*lerp(.25,1,bo)+.0015)*(pas>1?1.25:1),x=p.x-p.ty*b,y=p.y+p.tx*b;
       const dedans=x>=x0-.06&&x<x0+l&&y>=y0-.06&&y<y0+h;if(!dedans){o=null;continue}if(!o){o={P:[],N:[],C:[],E:[],A:[],I:[]};L.push(o);k=0}
@@ -206,9 +207,8 @@ const falaise={pret:false,B:[],
   /* couleur de la grande falaise : chaque secteur a la sienne, les creux sont sombres, la veine est blanche */
   ton(x,y,c){this.teinte(x,y,c);const f=(k,t)=>{if(k>.001)c.lerp(t,k)};
     f(.62*ss(-4,-3.2,x)*ss(.7,.1,x)*ss(17.6,19,y),TON3);f(.5*ss(-4.7,-5.2,x)*ss(10.8,12.4,y)*ss(18.5,16.8,y),TON2);f(.45*ss(1.7,2.2,x-(y-10.5)*.3+.3)*ss(3.3,2.9,x-(y-10.5)*.3)*ss(10.3,10.8,y)*ss(15.2,14.6,y),TON4);f(.4*ss(3,4,x)*ss(7.2,5,y)*ss(.5,2,y),TON3);
-    const a=creux(x,y),b=creux(x,y,CARTE.AO2);c.multiplyScalar((1-.5*ss(.04,.36,a))*(1-.55*ss(.1,.62,b))*(1+.12*ss(.04,.3,-a)+.14*ss(.1,.5,-b)));
-    if(x>4.2&&y>4.8&&y<8.2){const d=surVeine(x,y)+.05*(n2(x*9,y*9)-.5);c.lerp(QZ,ss(.075,.045,d))}return c}};
-const TON1=new T3.Color(.27,.215,.165),TON2=new T3.Color(.135,.15,.19),TON3=new T3.Color(.335,.262,.175),TON4=new T3.Color(.30,.19,.13),QZ=new T3.Color(.60,.585,.57);
+    const a=creux(x,y),b=creux(x,y,CARTE.AO2);c.multiplyScalar((1-.5*ss(.04,.36,a))*(1-.55*ss(.1,.62,b))*(1+.12*ss(.04,.3,-a)+.14*ss(.1,.5,-b)));return c}};
+const TON1=new T3.Color(.27,.215,.165),TON2=new T3.Color(.135,.15,.19),TON3=new T3.Color(.335,.262,.175),TON4=new T3.Color(.30,.19,.13);
 
 /* ----- La main sur la prise ----- repère : +Y = les doigts, -Z = la paume, pouce vers -X pour la main droite */
 const repere=(doigts,paume,o=Q())=>{const y=doigts.clone().normalize(),z=paume.clone().negate();z.addScaledVector(y,-z.dot(y)).normalize();const x=V().crossVectors(y,z);return o.setFromRotationMatrix(new T3.Matrix4().makeBasis(x,y,z))};

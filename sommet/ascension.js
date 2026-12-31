@@ -9,7 +9,7 @@ const RECIT=[,
   {h:'11 h',d:'Les vingt-quatre derniers mètres, au soleil. En haut, l\u2019Italie d\u2019un côté, la Suisse de l\u2019autre.'}];
 const metres=v=>`${Math.round(v).toString().replace(/(\d)(\d{3})$/,'$1\u202f$2')} m`;
 /* ni four à cristaux ni bouquetins à cette altitude, et rien du décor de la cascade */
-Object.assign(Four,{faire(){},maj(){},neuf(){},vitrine(){},clic:()=>false,main:()=>false,ligne:()=>'',rouvrir(){}});Object.assign(Bouquetins,{maj(){},neuf(){}});
+Object.assign(Four,{faire(){},chauffer(){},maj(){},neuf(){},vitrine(){},clic:()=>false,main:()=>false,ligne:()=>'',rouvrir(){}});Object.assign(Bouquetins,{maj(){},neuf(){}});
 for(const m of[Decor.cotes,Decor.replat,Decor.stalac])m.geometry=new T3.BufferGeometry();Decor.sac.visible=false;Decor.camp.clear();
 /* le ciel fait tout le tour : au sommet, on regarde aussi derrière le mur, là où l'image se refermait */
 for(const m of sc.children){const f=m.material?.fragmentShader;if(f?.includes('pow(s,900.)')){m.material.fragmentShader=f.replace('texture2D(uN,vec2(atan(d.x,d.z)*.5,d.y*1.7)+.1)','texture2DLodEXT(uN,vec2(atan(d.x,d.z)*.4774648,d.y*1.7)+.1,0.)');m.material.needsUpdate=true}}

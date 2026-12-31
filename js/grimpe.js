@@ -65,7 +65,7 @@ const hap=(a,f,ms)=>{try{const h=a.src?.gamepad?.hapticActuators?.[0];h?.pulse?.
 /* la vire dont on dépasse le bord : la tête est déjà au-dessus, les pieds encore dessous */
 const bordVire=(x,py,ty)=>LIEU==='roche'?PLATS.find(q=>q.y&&py<q.y-.002&&ty>q.y-.35&&ty<q.y+2&&x>q.x0-.05&&x<q.x1+.05):null;
 /* la paroi telle que le corps la sent. La niche aux cristaux n'attire pas la tête à l'intérieur ; au bord d'une vire, on reste dehors tant que les jambes ne sont pas passées */
-const Fc=(x,y,py)=>{let z=F(x,y);if(LIEU!=='roche')return z;if(Math.hypot((x-NICHE.x)/NICHE.rx,(y-NICHE.y)/NICHE.ry)<1.45)z=Math.max(z,(Four.zr??-9)-.08);/* paroi couchée : ni les hanches, ni les genoux, ni les tempes ne rentrent dans la pierre */if(Fc.pente)z=Math.max(z,F(x,y-.65)-.30,F(x,y-1.5)-.76,F(x-.16,y)-.24,F(x+.16,y)-.24);const q=py===undefined?null:bordVire(x,py,y);if(q)z=Math.max(z,lerp(F(clamp(x,q.x0,q.x1),q.y-.14),z,ss(q.y-.95,q.y-.1,py)));return z};
+const Fc=(x,y,py)=>{let z=F(x,y);if(LIEU!=='roche')return z;z=Math.max(z,Four.bord(x,y));/* paroi couchée : ni les hanches, ni les genoux, ni les tempes ne rentrent dans la pierre */if(Fc.pente)z=Math.max(z,F(x,y-.65)-.30,F(x,y-1.5)-.76,F(x-.16,y)-.24,F(x+.16,y)-.24);const q=py===undefined?null:bordVire(x,py,y);if(q)z=Math.max(z,lerp(F(clamp(x,q.x0,q.x1),q.y-.14),z,ss(q.y-.95,q.y-.1,py)));return z};
 const clos=()=>Jeu.etat==='tente'||Jeu.etat==='four';
 /* mains nues, il n'y a rien à appuyer : on tient tant que le poing est fermé */
 const MNUES=Object.fromEntries(Object.entries(MODES).map(([k,m])=>[k,{...m,auto:false}])),M=()=>(Jeu.nues?MNUES:MODES)[Jeu.mode],tenus=()=>P.filter(a=>a.etat==='plante'&&a.tenu),auSol=()=>Jeu.etat==='marche'||rig.position.y<=solSous(tete.p.x,rig.position.y)+.002;
