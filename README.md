@@ -79,6 +79,12 @@ Accroché au mur, on baisse la tête : chaque joystick bouge son pied, on le lâ
 - `facteurPieds` règle la fatigue des bras : × 0,5 avec deux bons pieds, × 1 avec des pieds automatiques, × 2,2 dans le vide. Un appui sous 38 % finit par glisser.
 - **Facile** : pieds automatiques, rien ne lâche. **Normal** : pieds automatiques mais moyens. **Hardcore** : pieds à la main, une chute au sol remet tout à zéro.
 - Debout sur le sol ou sur une vire, baisser la tête ne sélectionne pas les pieds.
+
+### Sans manettes : le pied va là où on regarde (`js/regard.js`)
+Les deux mains tiennent les prises, il n'y a plus de joystick. On baisse la tête, on regarde un pied (0,36 s) : il se lève. On regarde l'appui (0,5 s) : il se pose. Relever la tête trop tôt le ramène d'où il vient. En hardcore, un pied qui pend se lève tout seul, du côté où l'on regarde.
+- Le Quest 2 suit la tête, pas les yeux : `Regard.viser` traduit 36 à 64° d'inclinaison en hauteur de pied, et montre un point de visée. La tête fait la moitié du chemin, les yeux le reste.
+- `Regard.aimant` glisse vers la prise ou la marche la plus proche. Sur un mauvais appui, le cercle se remplit trois fois moins vite.
+- Tête baissée, le casque perd souvent les mains levées. Elles ne lâchent rien tant qu'il ne les a pas revues ouvertes (`Mains.gestes`), et le corps rattrape l'écart en douceur quand il les retrouve (`Mains.voir`).
 - Dans le casque, au sol, le clic du joystick droit change de niveau.
 
 ## Survie, sac et tente (`js/survie.js`, `js/tente.js`)
@@ -136,6 +142,7 @@ Les scripts de `outils/cervin/` téléchargent les données ouvertes et fabrique
 - `js/outils.js` : maths, bruit, textures, et `Couture`, qui coud les formes rondes (piolets, Barnabé)
 - `js/son.js` : sons synthétisés
 - `js/paroi.js` : relief et matière de la glace, lumière commune
+- `js/regard.js` : les pieds au regard, sans manettes
 - `js/oiseau.js` : le petit oiseau qui se pose sur l'index tendu
 - `js/vlog.js` : la grotte de Barnabé, le vlogueur qui se croit sur l'Everest
 - `js/four.js` : les quatre fours à cristaux (veines, cavité, cristaux à emporter), et la collection qu'on retrouve au sommet

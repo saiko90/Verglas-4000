@@ -145,17 +145,18 @@ Object.assign(Mains,{
    Quand le casque perd une main de vue, elle garde la dernière position et ne lâche rien. */
 Jeu.nues=false;
 Object.assign(Mains,{
-  voir(fr_){const av=Jeu.nues;let nu=false;if(fr_)for(const a of P){const n=a.mn,h=a.src?.hand;if(!h){n.nue=null;continue}nu=true;const N=n.nue||(n.nue={o:this.neuve(),G:this.os(),M:new Float32Array(400),wp:V(),wq:Q(),vu:false,perdu:0,serre:!!a.b.serre,pince:!!a.b.gach,pj:null,h:null});if(N.h!==h){N.h=h;N.es=[...h.values()]}
+  voir(fr_){const av=Jeu.nues;let nu=false,man=false;if(fr_)for(const a of P){const n=a.mn,h=a.src?.hand;if(!h){n.nue=null;if(a.src?.gamepad){man=true;a.gv=null}continue}nu=true;const N=n.nue||(n.nue={o:this.neuve(),G:this.os(),M:new Float32Array(400),wp:V(),wq:Q(),vu:false,/* elle avait disparu, elle revient */perdu:a.gv?99:0,pret:!!a.gv,gp:a.gv||null,serre:!!a.b.serre,pince:!!a.b.gach,pj:null,h:null});if(N.h!==h){N.h=h;N.es=[...h.values()]}
       const ref=R.xr.getReferenceSpace();let ok=false;try{if(fr_.fillPoses)ok=fr_.fillPoses(N.es,ref,N.M);else{ok=true;N.es.forEach((e,j)=>{const p=fr_.getJointPose?.(e,ref);if(p)N.M.set(p.transform.matrix,j*16);else ok=false})}}catch(e){ok=false}if(ok&&!(N.M[0]===N.M[0]&&N.M[396]===N.M[396]))ok=false;
-      N.vu=ok;if(!ok){N.perdu+=1;/* la prise de la manette fantôme : là où était la main */if(N.pret){a.grip.position.copy(N.wp).add(tv.copy(a.g0p).applyQuaternion(N.wq));a.grip.quaternion.copy(N.wq).multiply(a.g0q)}continue}N.perdu=0;N.pret=true;
+      N.vu=ok;if(!ok){N.perdu+=1;/* la prise de la manette fantôme : là où était la main */if(N.pret){N.gp?a.grip.position.copy(N.gp):a.grip.position.copy(N.wp).add(tv.copy(a.g0p).applyQuaternion(N.wq));if(N.q1)a.grip.quaternion.copy(N.wq).multiply(a.g0q)}N.dec=null;continue}N.q1=true;const rev=N.perdu>6&&N.pret&&N.gp&&a.etat==='plante';N.perdu=0;N.pret=true;
       const m=m_,q=tmpQ,k=a.k,G=N.G,W=N.wq,wp=N.wp,I=Mains.qi||(Mains.qi=Q());m.fromArray(N.M,0);W.setFromRotationMatrix(m);wp.setFromMatrixPosition(m);I.copy(W).invert();G.q.set([0,0,0,1]);G.p.fill(0,0,3);
       for(let j=1;j<25;j++){m.fromArray(N.M,j*16);q.setFromRotationMatrix(m).premultiply(I);tv.setFromMatrixPosition(m).sub(wp).applyQuaternion(I);G.q[j*4]=q.x;G.q[j*4+1]=q.y*k;G.q[j*4+2]=q.z*k;G.q[j*4+3]=q.w;G.p[j*3]=tv.x*k;G.p[j*3+1]=tv.y;G.p[j*3+2]=tv.z}
       /* chaque articulation par rapport à la précédente */const r=this.r2_||(this.r2_=new Float32Array(8)),o=N.o;for(let j=1;j<25;j++){const p=this.PAR[j];r[0]=-G.q[p*4];r[1]=-G.q[p*4+1];r[2]=-G.q[p*4+2];r[3]=G.q[p*4+3];qMul(r,0,G.q,j*4,o.q,j*4);qTour(r,0,G.p[j*3]-G.p[p*3],G.p[j*3+1]-G.p[p*3+1],G.p[j*3+2]-G.p[p*3+2],o.t,j*3)}
-      a.grip.position.copy(wp).add(tv.copy(a.g0p).applyQuaternion(W));a.grip.quaternion.copy(W).multiply(a.g0q)}
-    Jeu.nues=nu;if(nu!==av){dessineConsigne();if(Jeu.intro)poseConsigne()}},
+      a.grip.position.copy(wp).add(tv.copy(a.g0p).applyQuaternion(W));a.grip.quaternion.copy(W).multiply(a.g0q);
+      /* la main retrouvée n'est pas tout à fait où on l'avait laissée : le corps rattrape l'écart en douceur, sans sursaut */if(rev)(N.dec=V()).copy(N.gp).sub(a.grip.position);if(N.dec){if(a.etat!=='plante'||N.dec.lengthSq()<1e-6)N.dec=null;else{a.grip.position.add(N.dec);N.dec.multiplyScalar(.91)}}a.gv=N.gp||(N.gp=V());N.gp.copy(a.grip.position)}
+    /* tête baissée, le casque perd souvent les deux mains à la fois : seule une manette fait quitter les mains nues */nu=nu||av&&!man;Jeu.nues=nu;if(nu!==av){dessineConsigne();if(Jeu.intro)poseConsigne()}},
   /* des gestes aux boutons */
   gestes(a,dt){const N=a.mn.nue,p=a.pb,g=N.G.p,o=N.o;if(N.vu){const pl=(this.pli(o,2)+this.pli(o,3)+this.pli(o,4))/3,d=Math.hypot(g[12]-g[27],g[13]-g[28],g[14]-g[29]);N.pl=pl;
-      N.serre=N.serre?pl>92:pl>(LIEU==='roche'&&a.vu?112:128);N.pince=N.pince?d<.036:d<.017&&pl<118&&!N.serre;
+      /* il faut voir la main ouverte un instant avant de lâcher ; un peu plus longtemps quand on regarde ses pieds, car le casque voit alors mal les mains levées */if(!N.serre){N.ouv=0;N.serre=pl>(LIEU==='roche'&&a.vu?112:128)}else if(pl>92)N.ouv=0;else if((N.ouv=(N.ouv||0)+dt)>(Jeu.regarde?.30:.045))N.serre=false;N.pince=N.pince?d<.036:d<.017&&pl<118&&!N.serre;
       /* pincer dans le vide, puis déplacer la main : un joystick */
       if(N.pince){if(!N.pj)N.pj={p:a.grip.position.clone(),ok:!Jeu.intro&&a.etat==='main'&&!a.oc&&!a.coin&&!a.br&&!(joue()&&(aLaTaille(a)||LIEU==='roche'&&a.vu))&&!Sac.derriere(a)}}else N.pj=null}
     /* pouce levé, tenu un instant : on passe une étape du tuto */
