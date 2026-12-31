@@ -55,6 +55,15 @@ Tout ce qui décide du trajet est dans ce fichier : le relief, le topo et les pr
 - **Coinceurs** : à poser dans les fissures. La chute s'arrête au dernier coinceur qui tient ; un coinceur mal orienté peut sauter. On peut s'accrocher à sa sangle, et le reprendre en tirant droit vers soi (`Va.tirerCoin`).
 - **Fours à cristaux** (`FOURS` dans `js/voies.js`, `TRESORS` dans `js/four.js`) : quatre poches, une par couleur. Dehors, seulement une veine du minéral (`Four.veiner`), qui court, s'écarte et se referme ; trois coups de piolet au milieu font sauter le bouchon. Il n'existe qu'une cavité : elle se taille par tranches de deux millisecondes pendant qu'on grimpe (`Four.tailler`), prend la place et la couleur de la poche la plus proche (`Four.poser`), et se voit de dehors par le trou (`LUCARNE`). Pour ajouter une poche : une ligne dans `FOURS`, une dans `TRESORS`.
 
+## La grotte de Barnabé (`js/vlog.js`)
+Au bout de L'Écaille, le cul-de-sac n'en est pas un : une lueur, une voix, et un trou où l'on entre comme dans un four à cristaux. Barnabé (personnage inventé, douze abonnés) filme son « Everest » avec une tablette au bout d'une perche.
+- **Sa tablette filme pour de vrai** (`Vlog.filmer`) : une seconde image de la scène, une fois sur deux, avec le grimpeur dedans. Son casque, sa veste et ses jambes (`geoGrimpeur`) n'existent que pour elle.
+- **La scène** (`Vlog.scene`) est une suite d'étapes qui avance image par image ; on peut ressortir et revenir, elle reprend où elle en était. Ses répliques sont dans `PAROLES`, les messages des abonnés dans `CHAT`.
+- **On lui répond avec le corps** : une main levée qui se balance (`coucous`), la tête qui dit oui ou non (`tetes`, `hoche`). À la souris, un clic à gauche ou à droite.
+- **Sa voix** (`S.babil`) suit les voyelles du texte ; il n'y a pas de vrais mots.
+- **La photo souvenir** (`Vlog.tirer`) est gardée dans le navigateur et s'affiche sur l'écran d'accueil.
+- Les prises marquées `'s'` dans `js/voies.js` ne manquent jamais : on peut toujours atteindre l'entrée.
+
 ## En solo : protections et chutes (`js/varappe.js`)
 Personne n'assure. Les broches à glace et les coinceurs posés par le grimpeur arrêtent la chute.
 - **Le matériel est compté** (`REGLES`, `js/corde.js`) : facile, dix protections et corde sans limite ; normal, cinq protections et treize mètres de corde ; hardcore, trois protections et dix mètres et demi. La corde part du dernier relais, passe par chaque protection (`Va.trace`) et retient le grimpeur quand il n'y a plus de mou (`Va.retenir`).
@@ -128,6 +137,7 @@ Les scripts de `outils/cervin/` téléchargent les données ouvertes et fabrique
 - `js/son.js` : sons synthétisés
 - `js/paroi.js` : relief et matière de la glace, lumière commune
 - `js/oiseau.js` : le petit oiseau qui se pose sur l'index tendu
+- `js/vlog.js` : la grotte de Barnabé, le vlogueur qui se croit sur l'Everest
 - `js/four.js` : les quatre fours à cristaux (veines, cavité, cristaux à emporter), et la collection qu'on retrouve au sommet
 - `js/vide.js` : terrasse au bord de l'à-pic, vallée 200 m plus bas (forêt, lac, hameau, brume), Cervin
 - `js/decor.js` : rochers de côté, sommet, stalactites, ciel

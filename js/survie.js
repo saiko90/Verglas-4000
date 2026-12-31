@@ -116,7 +116,7 @@ const Sac={ouvert:false,ou:0,st:{...VIVRES},X:{barre:-.205,thermos:-.108,bandage
     if(der&&app&&Jeu.etat!=='tente'&&!(LIEU==='roche'&&trouver(a.pp.x,a.pp.y,a.pp.z,Jeu.etat==='sol'?.10:.14))&&(g||!arme||a.vs<.6&&a.dr>.18)){if(this.ouvert){this.ouvert=false;S.zip();hap(a,.4,40);return true}a.oc={k:'tire',par:g?'gach':'serre',t:0};S.toile(.6);hap(a,.7,80);return true}
     if(this.ouvert){const n=this.proche(a.hp);if(n!==a.vuO){a.vuO=n;if(n)hap(a,.2,18)}if(n){this.vu={n,t:.15};if(app){this.prendre(a,n,g?'gach':'serre');return true}}else if(app&&a.hp.distanceTo(this.p)<.24)return true}
     const par=g?'gach':'serre';a.mar=false;if(Jeu.etat==='four')return Four.mainDedans(a,dt,app,par);
-    return Four.main(a,dt,app,par)||Va.main(a,dt,app,par)||!a.mar&&Tente.main(a,dt,app,par)},
+    return Four.main(a,dt,app,par)||Vlog.main(a,dt,app)||Va.main(a,dt,app,par)||!a.mar&&Tente.main(a,dt,app,par)},
   tresor(a,o,dt,rel){return Four.tresor(a,o,dt,rel)},
   hisse(a,o,dt,rel){return Va.hisser(a,o,dt,rel)},
   /* le sac suit la main, et s'ouvre dès qu'il est devant */
