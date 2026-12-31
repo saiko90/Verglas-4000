@@ -10,7 +10,7 @@ s=re.sub(r"<fieldset><legend>Ton parcours</legend>.*?</fieldset>",'''<fieldset><
       <label><input type="radio" name="mur" value="roche">Le mur, au lever du jour<small>Quatre vires, plusieurs chemins, la cabane en haut.</small></label>
       <label><input type="radio" name="mur" value="bivouac">La nuit de tempête<small>Coincé sur la Grande Vire, tente dans le sac.</small></label>
     </div></fieldset>''',s,count=1,flags=re.S)
-rp('<p id="novr" hidden>','<p id="credit">Relief et photos : ©swisstopo. Lointains : © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. <a href="/survol/">Survoler toute l\'arête en drone</a> · <a href="/">Retour au jeu</a></p>\n    <p id="novr" hidden>')
+rp('<p id="novr" hidden>','<p id="credit">Relief et photos : ©swisstopo. Lointains : © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. <a href="/sommet/">La suite, du refuge au sommet</a> · <a href="/survol/">Survoler toute l\'arête en drone</a> · <a href="/">Retour au jeu</a></p>\n    <p id="novr" hidden>')
 rp("#charge{font-weight:700;color:var(--eau)}","#charge{font-weight:700;color:var(--eau)}#credit{margin-top:14px;font-size:15px;line-height:1.3;max-width:none;opacity:.8}#credit a{color:var(--eau);font-weight:700}")
 rp('<meta charset="utf-8">','<meta charset="utf-8">\n<base href="/cervin/">')
 s=re.sub(r'<p id="vrai">.*?</p>\n\s*','',s)

@@ -60,12 +60,14 @@ const FORMES={
   bac:{nom:'Bac',q:1,mini:.78},reglette:{nom:'Réglette',q:.74,mini:.4},plat:{nom:'Plat',q:.6,mini:.2},
   fissure:{nom:'Fissure',q:.9,mini:.65},inversee:{nom:'Inversée',q:.85,mini:.3},corde:{nom:'Corde',q:.82,mini:.82},coin:{nom:'Coinceur',q:.84,mini:.84}};
 const prises=[];
+/* d'où à où s'étendent les prises du rebord, tout en haut du mur */
+let bordSom=[-2.3,1.7];
 function semer(){prises.length=0;const mets=(x,y,ty,v,o={})=>{if(prises.some(p=>Math.hypot(p.x-x,p.y-y)<.2))return;prises.push({x,y,ty,voie:v.id,imp:!!v.imp,discret:!!o.d,fragile:!!o.f})};
   for(const v of VOIES){for(const[x,y,ty,o]of v.P||[])mets(x,y,ty,v,{d:o==='d'});
     if(v.pts){const L=[];let l=0;v.pts.forEach((p,i)=>{if(!i)return;const q=v.pts[i-1],d=Math.hypot(p[0]-q[0],p[1]-q[1]);L.push([l,d,q,p]);l+=d});const n=Math.round(l/v.pas);
       for(let k=0;k<=n;k++){const t=k/n*l,[s,d,q,p]=L.find(a=>t<=a[0]+a[1]+1e-6),u=(t-s)/d,tx=(p[0]-q[0])/d,ty=(p[1]-q[1])/d,o=(k%2?1:-1)*v.amp*(.75+.5*h2(k*7,v.n*13+3));mets(lerp(q[0],p[0],u)-ty*o,lerp(q[1],p[1],u)+tx*o+.05*(h2(k,v.n+9)-.5),v.types[k%v.types.length],v,{f:v.f?.includes(k)})}}}
   for(const f of FIS){const L=[];for(let t=.12;t<f.l;t+=.36)L.push(t);for(const[a,b]of f.z||[])for(const t of[a-.06,b+.06])if(t>.05&&t<f.l-.05&&!L.some(u=>Math.abs(u-t)<.1))L.push(t);for(const t of L){const p=f.en(t);prises.push({x:p.x,y:p.y,tx:p.tx,ty:'fissure',fy:p.ty,z:f.z0(t)})}}
-  for(let x=-2.3;x<=1.7;x+=.42)prises.push({x:x+(h2(x*50|0,3)-.5)*.16,y:HR+.12+.14*h2(x*50|0,8),ty:'bac',som:true,voie:'sommet'});
+  for(let x=bordSom[0];x<=bordSom[1];x+=.42)prises.push({x:x+(h2(x*50|0,3)-.5)*.16,y:HR+.12+.14*h2(x*50|0,8),ty:'bac',som:true,voie:'sommet'});
   for(const p of prises){p.n=normale(p.x,p.y,.09);p.n.y*=.4;p.n.normalize();p.p=V(p.x,p.y,F(p.x,p.y));p.roll=(h2(p.x*90|0,p.y*90|0)-.5)*.5;
     p.d=p.ty==='inversee'?V(0,1,0):V(-Math.sin(p.roll)*1.2,-1,0).normalize();p.usee=0;p.cassee=false;p.fend0=p.fragile;p.bord=PLATS.some(q=>q.y>p.y&&q.y-p.y<.42&&p.x>q.x0-.2&&p.x<q.x1+.2)}}
 /* qualité d'une prise pour ce corps-là : on tire dans le bon sens, ou pas. « fc » : alignement de la main dans une fissure (0 à 1) */
