@@ -95,6 +95,18 @@ Une page d'essai à part, `/cervin/` : vingt-quatre mètres de vrai rocher, just
 - `Fc.pente` : sur une paroi couchée, le corps suit la pente et ni les hanches ni les genoux n'entrent dans la pierre.
 - `index.html` est fabriquée par `outils/cervin/page.py` à partir de la page du jeu : la relancer après chaque changement de `index.html`.
 
+## Jusqu'au sommet (`sommet/`)
+Une page d'essai à part, `/sommet/` : du refuge Solvay au sommet (4478 m) en cinq longueurs de vingt-quatre mètres, prises là où l'arête se redresse vraiment. Entre deux murs, le terrain est facile : on le saute, et on regarde l'arête de loin pendant que le mur suivant se fabrique.
+- **`l1.bin` à `l5.bin`** : le relief de chaque mur au pas de 12,5 cm, tiré des points laser, et un anneau de terrain autour. Écrits par `outils/cervin/longueur_data.py`. Les cinq endroits et leur orientation sont dans `longueurs.py`.
+- **`plans.js`** : vires, voies, fissures et cordes, cherchées dans le relief par `outils/cervin/plan_auto.py` : une prise n'est jamais à plus de 95 cm de l'épaule. Un grimpeur simulé a ensuite passé les 55 voies.
+- **`mur.js`** : `Long` charge une longueur, `falaise.monter` la fabrique par petites tranches (`Souffle`) pour ne pas faire sauter d'images, et ne remplace l'ancien mur qu'une fois le nouveau prêt.
+- **`montagne.js`** : toute la montagne autour, avec le relief de `survol/`, tournée pour que le mur soit droit devant (`Repere`). La roche change de finesse avec la distance ; de près, c'est exactement celle du mur.
+- **`vue.js`** : l'heure et le soleil de chaque longueur (`HEURES`), le refuge et la croix du sommet italien à leur vraie place, et le panorama recalculé depuis le sommet (`outils/cervin/bande_sommet.py`).
+- **`cordes.js`** : les grosses cordes des guides, dans la troisième longueur. On les attrape n'importe où. Elles épargnent les doigts, pas le souffle.
+- **`ascension.js`** : l'enchaînement (`Asc`) : interlude, jour qui avance, reprise d'une montée, bilan au sommet. `?l=3` dans l'adresse fait partir de la troisième longueur.
+- Mesuré : la forme des murs, la montagne, la place du refuge et de la croix, le panorama. Inventé : les vires mises à plat, le détail sous 40 cm, les voies et leurs noms, le tracé des cordes, le dessin de la neige et des strates. La dernière longueur est en face sud, ce n'est pas la voie normale.
+- `index.html` est fabriquée par `outils/cervin/page_sommet.py`, à relancer elle aussi après chaque changement de la page du jeu.
+
 `js/cervin.js` contient la vraie silhouette du Cervin vue de Zermatt (5 200 triangles), affichée dans le ciel de tout le jeu.
 
 ## Repérage en drone (`survol/`)
@@ -116,5 +128,6 @@ Les scripts de `outils/cervin/` téléchargent les données ouvertes et fabrique
 - `js/decor.js` : rochers de côté, sommet, stalactites, ciel
 - `js/grimpe.js` : corps, traction, chute, sommet
 - `js/commandes.js` : casque, souris, boucle d'images
+- `bordSom` (`js/roche.js`) : largeur du bord où se trouvent les prises de sortie, changée par chaque longueur de `sommet/`
 
 Aucune étape de construction : ce sont des fichiers statiques. Moteur : three.js 0.160.1.
