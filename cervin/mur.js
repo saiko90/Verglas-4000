@@ -59,10 +59,10 @@ carter=function(){const c=CARTE,w=c.nx+1,h=c.ny+1,H=new Float32Array(w*h);for(le
   const flou=R=>{const A=new Float32Array(w*h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const r=Math.min(R,i,j,w-1-i,h-1-j),a=i-r,b=i+r+1,d=j-r,e=j+r+1;A[j*w+i]=(S[e*W+b]-S[d*W+b]-S[e*W+a]+S[d*W+a])/((b-a)*(e-d))-H[j*w+i]}return A};c.AO=flou(6);c.AO2=flou(20);c.H=H};
 /* couleurs relevées sur la photo aérienne : gris clair à peine vert, ocre dans les fractures, sombre dans les creux */
 const GR1=new T3.Color(.300,.292,.262),GR2=new T3.Color(.205,.205,.205),GR3=new T3.Color(.345,.268,.180),GR4=new T3.Color(.140,.150,.172);
-falaise.ton=function(x,y,c){const u=x*cF+y*sF,v=-x*sF+y*cF,q=fb(u*.35+3,v*1.3,3),r=fb(u*.22+40,v*.7+9,3);c.copy(GR2).lerp(GR1,ss(.40,.58,q));c.lerp(GR3,ss(.56,.68,r)*.75);c.lerp(GR4,ss(.42,.32,r)*.7);
-  const a=creux(x,y),b=creux(x,y,CARTE.AO2);c.multiplyScalar((1-.12*ss(.05,.32,a))*(1-.42*ss(.12,.65,b))*(1+.10*ss(.04,.25,-a)+.10*ss(.1,.5,-b)));return c};
+const teinte0=(x,y,c)=>{const u=x*cF+y*sF,v=-x*sF+y*cF,q=fb(u*.35+3,v*1.3,3),r=fb(u*.22+40,v*.7+9,3);c.copy(GR2).lerp(GR1,ss(.40,.58,q));c.lerp(GR3,ss(.56,.68,r)*.75);return c.lerp(GR4,ss(.42,.32,r)*.7)};
+falaise.ton=function(x,y,c){teinte0(x,y,c);const a=creux(x,y),b=creux(x,y,CARTE.AO2);c.multiplyScalar((1-.12*ss(.05,.32,a))*(1-.42*ss(.12,.65,b))*(1+.10*ss(.04,.25,-a)+.10*ss(.1,.5,-b)));return c};
 falaise.faire=function(sc){if(this.pret)return;this.pret=true;const L=LIEU,H0=HAUT;mettreLieu('roche');carter();semer();
-  const G=this.g=new T3.Group(),mat=this.mat=matRoche();mat.defines.HAUTE=1;mat.fragmentShader=mat.fragmentShader.replace('ro*.42','ro*.16').replace('li*.7','li*.45').replace('smoothstep(.56,.62,N.y','smoothstep(.67,.73,N.y')
+  const G=this.g=new T3.Group(),mat=this.mat=matRoche();mat.defines.HAUTE=1;mat.fragmentShader=mat.fragmentShader.replace('ro*.42','ro*.16').replace('li*.7','li*.45').replace('b=texture2D(uN,p*.83+.37).r;','b=mix(texture2D(uN,p*.83+.37).r,a,.65*smoothstep(7.,20.,ds));').replace('smoothstep(.56,.62,N.y','smoothstep(.67,.73,N.y')
     /* le mur est couché : le dessin suit la longueur de la pente, il ne s'étire nulle part */
     .replace('vec2 p=vW.xy+vec2(vW.z*.55,vW.z*.35);','vec2 p=vec2(vW.x+vW.z*.12,vW.y*.8-vW.z*.6);').replace('p=mix(p,vec2(vW.x,vW.z*1.15+vW.y),pla);','')
     /* feuillets du gneiss : bandes claires et sombres, et un trait fin entre deux lits */
