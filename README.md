@@ -97,6 +97,14 @@ Une page d'essai à part, `/cervin/` : vingt-quatre mètres de vrai rocher, just
 
 `js/cervin.js` contient la vraie silhouette du Cervin vue de Zermatt (5 200 triangles), affichée dans le ciel de tout le jeu.
 
+## Repérage en drone (`survol/`)
+Une troisième page, `/survol/` : toute l'arête du Hörnli à taille réelle, de la cabane (3260 m) au sommet (4478 m), pour choisir ce qu'on va grimper. On vole, on ne grimpe pas.
+- **`relief.bin`** : la montagne dans un rayon de 8 km, en 1805 carreaux de 32 mailles rangés en arbre, de 1 m par maille le long de l'arête à 512 m au loin. Écrit par `outils/cervin/relief.py`.
+- **`Relief`** (`survol.js`) : à chaque image, un carreau est coupé en quatre si l'on est à moins de `KA` mailles. Dans le shader, chaque carreau prend peu à peu la forme de son parent avant de lui laisser la place : rien ne saute. `Allure` règle `KA` tout seul dans le casque pour rester fluide.
+- **`Drone`** : vol automatique le long du fil (`chemin`), ou deux manches comme sur une radiocommande (gauche : monter et tourner, droite : avancer et aller de côté). On ne traverse pas la montagne : `Relief.sol` donne la hauteur du terrain.
+- **`arete.js`** : le fil de l'arête, cherché dans chaque coupe du relief, et les sommets d'alentour (noms et places de swisstopo). Orange : de la cabane au refuge. Bleu : du refuge au sommet.
+- Le lointain vient des images de `cervin/`, recalculées selon l'endroit où l'on se trouve.
+
 Les scripts de `outils/cervin/` téléchargent les données ouvertes et fabriquent tous ces fichiers. Sources : ©swisstopo (swissSURFACE3D, swissALTI3D, SWISSIMAGE). Lointains : © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 
 ## Autres fichiers
