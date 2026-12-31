@@ -85,7 +85,7 @@ const Asc={d0:1,mis:0,et:[],inter:null,hors:true,voile:false,charge:false,jeton:
     bilan.d((g,w,h)=>{fond(g,w,h,'rgba(12,28,39,.90)',34);tx(g,'CERVIN',60,96,118,CLAIR,900);tx(g,'4\u202f478 m',w-60,100,92,AMBRE,900,'right');g.fillStyle=EAU;g.fillRect(60,170,w-120,4);
       [[tout?'Du refuge':'Depuis',tout?chrono(s.t)+(neuf&&rec?'  (record)':''):`la longueur ${this.et[0].k}, en ${chrono(s.t)}`],...(this.et.length>1?[['Longueurs',this.et.map(e=>chrono(e.t)).join(' · ')]]:[]),['Prises',`${s.prises||0}, et ${s.coins||0} coinceurs`],['Chutes',s.chutes?`${s.chutes}, jusqu\u2019à ${fr(s.vol)} m${Cause.resume()?' : '+Cause.resume():''}`:'aucune'],['Niveau',NIVEAUX[Jeu.niv].nom.toLowerCase()]].forEach(([a,b],i)=>{tx(g,a,60,228+i*74,48,AMBRE,700);tx(g,b,340,228+i*74,50,CLAIR,700,'left',w-400)});
       if(an)tx(g,an,w-60,h-70,64,CORAIL,900,'right');tx(g,Jeu.vr?'Gâchette pour recommencer':'Clique pour recommencer',60,h-64,44,EAU,500)});
-    {const[a,b,c]=Jeu.vr?[-.98,1.42,-1]:ETROIT()?[0,1.12,-2.35]:[-.66,1.40,-1.5];bilan.m.position.set(so.x+a,y+b,z+c);bilan.m.lookAt(so.x,y+1.62,z)}bilan.m.visible=true;Faune.sommet();this.la=true;/* là-haut, on ne grimpe plus : tout l'effort va au paysage */Mont.regler(Jeu.vr?32:60);await this.remplir();await wait(.3);S.cor();await fondu(0,1.4);await wait(.5);Jeu.fin=true;await wait(1.2);if(Jeu.etat==='sommet')etiquette(tete.p.clone().add(cote(.12,.16,-.62)),'Regarde autour de toi','les montagnes disent leur nom',EAU,4.5)}};
+    {const[a,b,c]=Jeu.vr?[-.98,1.42,-1]:ETROIT()?[0,1.12,-2.35]:[-.66,1.40,-1.5];bilan.m.position.set(so.x+a,y+b,z+c);bilan.m.lookAt(so.x,y+1.62,z)}bilan.m.visible=true;Faune.sommet();this.la=true;/* là-haut, on ne grimpe plus : tout l'effort va au paysage */Mont.regler(Jeu.vr?32:60);await this.remplir();await wait(.3);S.cor();await fondu(0,1.4);await wait(.5);Jeu.fin=true;await wait(1.2);if(Jeu.etat==='sommet')etiquette(tete.p.clone().add(cote(.12,.16,-.62)),'Regarde autour de toi',Jeu.vr?'les montagnes disent leur nom':'glisse pour tourner, elles disent leur nom',EAU,4.5)}};
 const ETROIT=()=>innerWidth<innerHeight*.9,NBL=LONGUEURS.length,finesseM=()=>Jeu.vr?17:innerWidth>1100?34:24;
 
 /* ----- On se branche sur le jeu ----- */
@@ -93,6 +93,11 @@ const partir0=()=>depart0();const depart0=depart;
 depart=function(suite){if(suite||Asc.charge){depart0(suite);return}Tuto.retirer('longueur');Asc.la=false;Asc.neuf();Asc.finInter();const b=Jeu.intro&&Sauve.choisi?Sauve.lire()?.k||Asc.d0:Asc.d0;Mont.regler(finesseM());depart0();if(Long.k!==b||Asc.hors)Asc.revenir(b)};
 arrivee=function(){return Long.k<NBL?Asc.relais():Asc.sommet()};
 {const r0=recommencer;recommencer=function(){return Asc.inter?Asc.suite():r0()}}
+/* écran plat : au sommet, on fait glisser le paysage pour se tourner ; un simple clic recommence */
+{let g=null;const la=()=>!Jeu.vr&&Jeu.etat==='sommet'&&Asc.la&&!Asc.inter;
+ addEventListener('pointerdown',e=>{if(!la()||e.target!==R.domElement)return;e.stopImmediatePropagation();g={id:e.pointerId,x:e.clientX,x0:e.clientX,y0:e.clientY,b:0}},true);
+ addEventListener('pointermove',e=>{if(g?.id!==e.pointerId)return;const d=e.clientX-g.x;g.x=e.clientX;g.b=Math.max(g.b,Math.hypot(e.clientX-g.x0,e.clientY-g.y0));if(g.b>7&&la())pivoter(d/innerHeight*1.9)},true);
+ addEventListener('pointerup',e=>{if(g?.id!==e.pointerId)return;const c=g.b<=7;g=null;if(c&&la()&&Jeu.fin)recommencer()},true);addEventListener('pointercancel',()=>{g=null},true)}
 /* A ou X à l'accueil : longueur suivante, et la montée enregistrée après la dernière */
 {const c0=changerMur;changerMur=async function(l){if(LIEU!=='roche')return c0('roche');if(l==='aventure'){Asc.d0=1}else if(Asc.d0===NBL&&Jeu.intro&&Sauve.lire()){Asc.d0=1;Sauve.choisi=true;await Asc.preparer(Sauve.lire().k);dessineConsigne();return}else Asc.d0=Asc.d0%NBL+1;memo.ecrire({long:Asc.d0});await Asc.preparer(Asc.d0);await Asc.remplir()}}
 {const a0=falaise.affiner;falaise.affiner=function(p){Asc.image();a0.call(this,p)}}
