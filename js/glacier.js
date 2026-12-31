@@ -88,7 +88,9 @@ dechirer(k,a,b){this.pointe(k,a-1,-1);this.pointe(k,b+1,1)},
   allonger(dt){this.tb+=dt;this.b.forEach((b,i)=>{const d=-t1.set(0,-1,0).applyQuaternion(b.q).y,h=P[i].hp.y-this.haut(P[i].hp.x,P[i].hp.z),but=d>(Pos.assis?.35:.55)&&h<tete.p.y-rig.position.y-.28?clamp((h-.03)/d,.95,2.1):b.L;
     this.tube(b,b.L+(but-b.L)*(1-Math.exp(-dt/(this.tb<2.5?.35:4))))})},
   batons(dt){let dx=0,dz=0,n=0;this.allonger(dt);
-    this.b.forEach((b,i)=>{const a=P[i];a.hp.copy(a.hl).applyQuaternion(rig.quaternion).add(rig.position);this.tenir(b,a);if(Sac.main(a,dt)){b.pl=false;b.t=0;b.m.visible=false;return}b.m.visible=true;const Lb=b.L,dir=t1.set(0,-1,0).applyQuaternion(b.q),tip=t0.copy(a.hp).addScaledVector(dir,Lb),g=this.haut(tip.x,tip.z);b.t+=dt;
+    this.b.forEach((b,i)=>{const a=P[i];a.hp.copy(a.hl).applyQuaternion(rig.quaternion).add(rig.position);this.tenir(b,a);if(Sac.main(a,dt)){b.pl=false;b.t=0;b.m.visible=false;return}b.m.visible=true;
+      /* la main tend l'index : le bâton pend au poignet, par sa dragonne */
+      if(b.dr=Oiseau.tient(a)){b.pl=false;b.t=0;const w=Mains.ou(a,0,tv);b.pd=(b.pd||V()).lerp(t1.copy(w).sub(b.pw||w),.2);b.pw=(b.pw||V()).copy(w);b.m.position.set(w.x,w.y-.115,w.z);b.m.quaternion.setFromUnitVectors(HAUTY,t1.set(clamp(b.pd.x*22,-.5,.5),1,clamp(b.pd.z*22,-.5,.5)).normalize());return}const Lb=b.L,dir=t1.set(0,-1,0).applyQuaternion(b.q),tip=t0.copy(a.hp).addScaledVector(dir,Lb),g=this.haut(tip.x,tip.z);b.t+=dt;
       const serre=M().auto||a.b.serre,ty=tip.y;b.p.copy(tip);
       if(!b.pl&&tip.y<g&&dir.y<-.25&&serre){const t=clamp((a.hp.y-this.haut(tip.x,tip.z))/-dir.y,.3,Lb);b.a.copy(a.hp).addScaledVector(dir,t);b.a.y=this.haut(b.a.x,b.a.z);b.pl=true;if(b.t>.12)b.e=this.sonde(b.a.clone(),a);b.t=0;b.ref.copy(a.hl)}
       else if(b.pl&&(ty>g+.035||!serre)){b.pl=false;b.t=0}
@@ -120,7 +122,7 @@ dechirer(k,a,b){this.pointe(k,a-1,-1);this.pointe(k,b+1,1)},
       [['70 m en',chrono(s.t)+(neuf&&old?'  (record)':'')],['Sondages',String(this.sondes)],['Crevasses',s.chutes?`${s.chutes} chute${s.chutes>1?'s':''}, jusqu\u2019à ${fr(s.vol)} m${Cause.resume()?' : '+Cause.resume():''}`:'aucune chute']].forEach(([a,b],i)=>{tx(g,a,60,254+i*90,54,AMBRE,700);tx(g,b,400,254+i*90,58,CLAIR,700,'left',w-440)});tx(g,Jeu.vr?'Gâchette pour recommencer':'Clique pour recommencer',60,h-66,50,EAU,500)});
     bilan.m.position.copy(cote(-.5,.1,-1.6)).add(tete.p);bilan.m.lookAt(tete.p);bilan.m.visible=true;S.cor();for(const b of this.b)b.m.visible=false;await wait(.8);Jeu.fin=true},
   /* pieds, gants et bras pendant la marche */
-  corps(dt){for(const a of P){const b=this.b[a.i];a.p.copy(a.hp);if(b.m.visible){/* la main suit le bâton : son axe est le sien, l'avant-bras reste du côté du corps */if(Jeu.vr)a.q.copy(b.q);else a.q.copy(rig.quaternion);tv.set(0,1,0).applyQuaternion(a.q);a.q.premultiply(tmpQ.setFromUnitVectors(tv,t1.set(0,1,0).applyQuaternion(b.m.quaternion)))}imageMain(a,dt,b.m.visible?'baton':'main')}
+  corps(dt){for(const a of P){const b=this.b[a.i];a.p.copy(a.hp);if(b.m.visible&&!b.dr){/* la main suit le bâton : son axe est le sien, l'avant-bras reste du côté du corps */if(Jeu.vr)a.q.copy(b.q);else a.q.copy(rig.quaternion);tv.set(0,1,0).applyQuaternion(a.q);a.q.premultiply(tmpQ.setFromUnitVectors(tv,t1.set(0,1,0).applyQuaternion(b.m.quaternion)))}imageMain(a,dt,b.m.visible&&!b.dr?'baton':'main')}
     /* à l'arrêt, les deux pieds se rejoignent sous les hanches */const f=Jeu.cap,u=clamp(this.pas/.62),mv=now-(this.vt||-9)<.35;this.fo=damp(this.fo||0,mv?1:0,mv?9:3.5,dt);for(const b of bottes){const av=(b.k===(this.cote||1)?1:-1)*(u-.5)*.36*this.fo-.040,x=tete.d.x+b.k*.115*Math.cos(f)-Math.sin(f)*av,z=tete.d.z-b.k*.115*Math.sin(f)-Math.cos(f)*av;b.p.lerp(tv.set(x,this.haut(x,z)+.03+(b.k===(this.cote||1)?.05*Math.sin(u*Math.PI)*this.fo:0),z),1-Math.exp(-26*dt));b.m.position.copy(b.p);b.m.rotation.set(0,f,0);b.t=1;b.q=1;b.man=false;b.pend=false}}
 };
 const v3c=new T3.Color();

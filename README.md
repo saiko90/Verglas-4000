@@ -42,6 +42,8 @@ Tout ce qui décide du trajet est dans ce fichier : le relief, le topo et les pr
 - **`Rapaces`** : un aigle royal et un gypaète barbu tournent dans le vide et longent parfois la paroi (`passer`). Leur ombre est calculée dans le shader de la roche (`uAi`, `uAa`, `uAb`), elle épouse donc le relief. L'aigle revient au sommet.
 - **`Bouquetins`** : un mâle au pied du mur, une femelle et son cabri sur leurs gradins (`GRADINS`, ajoutés à l'aile droite par `falaise.gradin`), un autre au sommet. Ils broutent, regardent le joueur, et fuient de gradin en gradin.
 
+- **L'oiseau sur le doigt** (`js/oiseau.js`) : un geste secret, seulement dans le casque. Bras levé, poing fermé, index tendu à l'horizontale (doigt décollé de la gâchette), sans bouger pendant trois secondes, loin d'une prise. Un tichodrome (rocher) ou une niverolle (neige, sommet) vient se poser. On peut l'approcher lentement ; au-dessus de 0,30 m/s, ou si on relâche, il s'envole (`Oiseau.geste`, `poser`, `partir`). Sur le glacier, le bâton de cette main pend à sa dragonne. Les deux espèces sont décrites dans `ESPECES`.
+
 ## Le rocher (`js/roche.js`, `js/varappe.js`)
 - **Relief** (`forme`, `carter`) : calculé une fois dans une carte de hauteurs, au pas de 6,25 cm. La paroi est découpée en trente morceaux, chacun en deux finesses (`falaise.affiner`) : 80 000 à 190 000 triangles par vue.
 - **Prises** (`falaise.sculpter`) : taillées dans le relief et de la même couleur que la paroi. Formes : bac, réglette, plat, fissure, inversée. La qualité dépend de la forme et de la position du corps.
@@ -125,6 +127,7 @@ Les scripts de `outils/cervin/` téléchargent les données ouvertes et fabrique
 - `js/outils.js` : maths, bruit, textures
 - `js/son.js` : sons synthétisés
 - `js/paroi.js` : relief et matière de la glace, lumière commune
+- `js/oiseau.js` : le petit oiseau qui se pose sur l'index tendu
 - `js/four.js` : les quatre fours à cristaux (veines, cavité, cristaux à emporter), et la collection qu'on retrouve au sommet
 - `js/vide.js` : terrasse au bord de l'à-pic, vallée 200 m plus bas (forêt, lac, hameau, brume), Cervin
 - `js/decor.js` : rochers de côté, sommet, stalactites, ciel
