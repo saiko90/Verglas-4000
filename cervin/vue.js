@@ -3,9 +3,20 @@
    Les images ne contiennent pas de couleurs mais des informations (rocher, forêt, soleil, altitude, distance) : la lumière du jeu les éclaire en direct, du petit matin à la tempête. */
 /* le soleil descend sur les montagnes : hauteur de la limite d'ombre, en mètres depuis le pied du mur */
 const GV=`float ligne(){return mix(210.,-1500.,smoothstep(.34,.80,uJ));}`;
-const matTerre=(s,encre)=>new T3.ShaderMaterial({uniforms:{...U,uB:{value:1/26000},uE:{value:s},uI:{value:encre}},vertexColors:true,
-  vertexShader:GL+`uniform float uB;varying vec3 vW,vN,vC;varying vec4 vF;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normal;vC=color;vec3 d=w.xyz-cameraPosition;float l=length(d);d/=l;vF=vec4(brumeB(d),1.-exp(-l*uB-max(l-1.3,0.)*uG));gl_Position=projectionMatrix*viewMatrix*w;}`,
+const matTerre=(s,encre,pres)=>new T3.ShaderMaterial({defines:pres?{PRES:1}:{},uniforms:{...U,uB:{value:1/26000},uE:{value:s},uI:{value:encre}},vertexColors:true,
+  vertexShader:GL+`uniform float uB;varying vec3 vW,vN,vC;varying vec4 vF;
+  #ifdef PRES
+  attribute vec3 aT;varying vec3 vT;
+  #endif
+  void main(){
+  #ifdef PRES
+  vT=aT;
+  #endif
+  vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normal;vC=color;vec3 d=w.xyz-cameraPosition;float l=length(d);d/=l;vF=vec4(brumeB(d),1.-exp(-l*uB-max(l-1.3,0.)*uG));gl_Position=projectionMatrix*viewMatrix*w;}`,
   fragmentShader:GL+GV+`uniform float uE,uI;varying vec3 vW,vN,vC;varying vec4 vF;
+  #ifdef PRES
+  varying vec3 vT;
+  #endif
   void main(){vec3 Nf=normalize(cross(dFdx(vW),dFdy(vW))),N=normalize(normalize(vN)+Nf*.8);float ds=length(cameraPosition-vW),q=length(vW),lo=smoothstep(60.,500.,q);
   /* le grain du rocher suit les lames du gneiss, qui montent vers la droite */
   const vec3 T1=vec3(.80,.46,-.38),T2=vec3(-.42,.85,.31);vec2 p=vec2(dot(vW,T1),dot(vW,T2))*uE;
@@ -16,7 +27,14 @@ const matTerre=(s,encre)=>new T3.ShaderMaterial({uniforms:{...U,uB:{value:1/2600
   float t=k+(vC.b-.5)*.30+(D.r-.5)*.10*pr;vec3 r=mix(vec3(.120,.128,.148),vec3(.180,.178,.174),smoothstep(.42,.44,t));r=mix(r,vec3(.262,.252,.224),smoothstep(.535,.555,t));r=mix(r,vec3(.290,.215,.142),smoothstep(.56,.60,texture2D(uN,p*vec2(.12,.31)+.6).r)*.6);
   vec3 n=mix(vec3(.60,.71,.88),vec3(.83,.89,.96),smoothstep(.43,.49,k));
   float en=smoothstep(.30,.52,texture2D(uN,p*vec2(.33,.30)+b*.03).g)*uI*(1.-ne)*mix(1.,.3,smoothstep(20.,200.,ds));
-  float l=dot(N,uS),bd=(smoothstep(.0,.05,l+(b-.5)*.16)*.55+smoothstep(.42,.48,l+(b-.5)*.16)*.45)*smoothstep(.3,.7,vC.g);
+  #ifdef PRES
+  /* autour du mur que l'on grimpe, exactement le même rocher que lui : on ne voit pas où l'un finit et où l'autre commence */
+  {float W=1.-smoothstep(10.5,16.5,length(vW.xz));vec2 w=vec2(vW.x+vW.z*.12,vW.y*.8-vW.z*.6),fe=vec2(w.x*.866+w.y*.5,w.y*.866-w.x*.5);float a2=texture2D(uN,w*.21).r,b2=mix(texture2D(uN,w*.83+.37).r,a2,.65*smoothstep(7.,20.,ds)),k2=a2*.62+b2*.38,f1=texture2D(uN,fe*vec2(.13,1.05)).r,f2=texture2D(uN,fe*vec2(.31,2.9)+.4).r;
+  vec3 c2=mix(vT*mix(vec3(.66,.68,.78),vec3(1.),smoothstep(.455,.475,k2)),vT*vec3(1.42,1.26,1.05)+.012,smoothstep(.57,.585,k2))*mix(.80,1.10,smoothstep(.46,.485,f1*.6+f2*.4));
+  float n2=smoothstep(.67,.73,N.y+(b2-.5)*.40-smoothstep(12.,60.,ds)*.10),e2=max(smoothstep(.30,.52,texture2D(uN,w*vec2(.27,.2)+b2*.018).g)*mix(1.,.55,smoothstep(6.,40.,ds)),smoothstep(.014,.002,abs(f1-.515))*.62)*(1.-n2);
+  r=mix(r,c2,W);n=mix(n,mix(vec3(.60,.71,.88),vec3(.83,.89,.96),smoothstep(.43,.49,k2)),W);ne=mix(ne,max(ne,n2),W);en=mix(en,e2,W);b=mix(b,b2,W);}
+  #endif
+  float l=dot(N,uS)+(b-.5)*mix(.05,.16,smoothstep(.1,.5,N.y)),bd=(smoothstep(.0,.05,l)*.55+smoothstep(.42,.48,l)*.45)*smoothstep(.3,.7,vC.g);
   float o=smoothstep(-1.,1.,(vW.y-mix(uL,ligne(),smoothstep(30.,260.,q))+(a-.5)*mix(1.4,160.,smoothstep(30.,400.,q)))/mix(.7,70.,smoothstep(30.,400.,q)));
   vec3 am=mix(mix(vec3(.24,.25,.35),vec3(.38,.38,.44),uJ),mix(vec3(.42,.53,.78),vec3(.62,.78,1.0),uJ),N.y*.5+.5),al=mix(mix(vec3(.13,.15,.24),vec3(.30,.30,.36),uJ),mix(vec3(.24,.34,.56),vec3(.50,.68,.92),uJ),N.y*.5+.5);
   vec3 c=mix(r*(am*1.3+soleil()*bd*o*.92),mix(n*(am*.98+soleil()*bd*o*.86),vec3(.80,.87,.95)*(al+soleil()*bd*o),lo),ne);c=mix(c,vec3(.012,.014,.026)+c*.10,en*.9);
@@ -44,7 +62,8 @@ Vide.menu=[-7.5,4.5,17];
 Vide.faire=function(sc){const G=this.sol.roche=new T3.Group();this.sol.glace=new T3.Group();sc.add(G);this.loin=G;this.bas=[];
   /* trois anneaux de relief, découpés en parts pour ne dessiner que ce qu'on regarde */
   for(const[k,s,en,parts]of[['P',.42,1,3],['A',.30,1,4],['B',.10,.75,6],['C',.022,.4,8]]){const D=CERVIN[k],q=new Int16Array(octets(D.p)),P=new Float32Array(q.length);for(let i=0;i<q.length;i++)P[i]=q[i]*D.e;
-    const at={position:new T3.BufferAttribute(P,3),normal:new T3.BufferAttribute(new Int8Array(octets(D.n)),3,true),color:new T3.BufferAttribute(new Uint8Array(octets(D.c)),3,true)},I=new Uint16Array(octets(D.i)),L=[...Array(parts)].map(()=>[]),m=matTerre(s,en);
+    const at={position:new T3.BufferAttribute(P,3),normal:new T3.BufferAttribute(new Int8Array(octets(D.n)),3,true),color:new T3.BufferAttribute(new Uint8Array(octets(D.c)),3,true)},I=new Uint16Array(octets(D.i)),L=[...Array(parts)].map(()=>[]),m=matTerre(s,en,k==='P');
+    if(k==='P'){const A=new Float32Array(P.length),co=new T3.Color();for(let i=0;i<P.length;i+=3){teinte0(P[i],P[i+1],co);A[i]=co.r;A[i+1]=co.g;A[i+2]=co.b}at.aT=new T3.BufferAttribute(A,3)}
     for(let i=0;i<I.length;i+=3){let x=0,z=0;for(let j=0;j<3;j++){x+=P[I[i+j]*3];z+=P[I[i+j]*3+2]}const a=Math.floor((Math.atan2(x,z)/Math.PI/2+.5)*parts*.9999);L[a].push(I[i],I[i+1],I[i+2])}
     for(const l of L){if(!l.length)continue;const g=new T3.BufferGeometry();for(const n in at)g.setAttribute(n,at[n]);g.setIndex(l);const b=new T3.Box3(),v=V();for(const i of l)b.expandByPoint(v.fromArray(P,i*3));g.boundingBox=b;g.boundingSphere=b.getBoundingSphere(new T3.Sphere());G.add(new T3.Mesh(g,m))}}
   /* le panorama */

@@ -1,7 +1,7 @@
 """Trois anneaux de vrai relief autour du mur : lidar (0-46 m), swissALTI3D 0,5 m (42-280 m), swissALTI3D 2 m (260-2700 m)."""
 import numpy as np,pyfqmr,sys
 from terrain import *
-from scipy.ndimage import gaussian_filter
+from scipy.ndimage import gaussian_filter,median_filter
 from scipy.interpolate import LinearNDInterpolator
 from ombres import ombre,soleil,S
 sE,sN,te=soleil(); c=copernic(); d2=relief2(c)
@@ -16,7 +16,9 @@ def vus(H,P,rmax,marge):
     return v
 def grille(H,ri,re,h,flou=0):
     """grille du terrain (altitude en fonction du plan), triangles compris entre deux rayons"""
-    n=int(re/h)+1; g=np.arange(-n,n+1)*h; x,z=np.meshgrid(g,g,indexing='ij'); E,N=lv95(x,z); y=H(E,N)-ALT0; P=np.stack([x,y,z],-1).reshape(-1,3); m=2*n+1; i,j=np.meshgrid(np.arange(m-1),np.arange(m-1),indexing='ij'); a=(i*m+j).ravel(); b=a+1; d=a+m; e=d+1
+    n=int(re/h)+1; g=np.arange(-n,n+1)*h; x,z=np.meshgrid(g,g,indexing='ij'); E,N=lv95(x,z); y=H(E,N)-ALT0
+    if flou: y=gaussian_filter(median_filter(y,3),flou)          # une arête fine, vue par une grille, devient une scie : on l'adoucit
+    P=np.stack([x,y,z],-1).reshape(-1,3); m=2*n+1; i,j=np.meshgrid(np.arange(m-1),np.arange(m-1),indexing='ij'); a=(i*m+j).ravel(); b=a+1; d=a+m; e=d+1
     p=((i+j)%2).ravel()==0; F=np.concatenate([np.stack([a,b,d],1)[p],np.stack([b,e,d],1)[p],np.stack([a,b,e],1)[~p],np.stack([a,e,d],1)[~p]]); r=np.hypot(P[:,0],P[:,2]); R=r[F]; return P,F[(R.max(1)<re)&(R.min(1)>ri)]
 def compacte(P,F): u,i=np.unique(F,return_inverse=True); return P[u],i.reshape(-1,3)
 def reduire(P,F,n,agg=5,bord=True):
@@ -39,19 +41,46 @@ class Tout:   # le meilleur relief disponible à chaque distance
     def __call__(s,E,N):
         x,_,z=local(E,N,0.); r=np.hypot(x,z); y=d2(E,N); m=r<900; y[m]=H05(E[m],N[m]); m=r<50; y[m]=HL(E[m],N[m]); return y
 HT=Tout()
-def anneau(nom,H,ri,re,h,n,marge,agg=5,trou=None,bord=False,elargir=2):
-    P,F=grille(H,ri,re,h); print(nom,'brut',len(F)); vis=vus(HT,P,re*1.02,marge)
+def rogne(P,F,v,q=None):
+    """coupe net le maillage là où v (une valeur par sommet) change de signe, et garde le côté positif : pas de dents sur les bords. q : seulement ces triangles"""
+    q=np.ones(len(F),bool) if q is None else q; s=v>=0; k=s[F].sum(1); reste=F[~q|(k==3)]; T=F[q&(k>0)&(k<3)]; P=list(P); neuf={}; L=[]
+    def coin(a,b):
+        c=(min(a,b),max(a,b))
+        if c not in neuf: t=v[a]/(v[a]-v[b]); neuf[c]=len(P); P.append(np.asarray(P[a])*(1-t)+np.asarray(P[b])*t)
+        return neuf[c]
+    for t in T:
+        o=[]
+        for i in range(3):
+            a,b=int(t[i]),int(t[(i+1)%3])
+            if s[a]: o.append(a)
+            if s[a]!=s[b]: o.append(coin(a,b))
+        for i in range(1,len(o)-1): L.append((o[0],o[i],o[i+1]))
+    return np.array(P,float),np.concatenate([reste,np.array(L,int).reshape(-1,3)])
+def enfonce(P,F,w,d):
+    """repousse des sommets dans la roche, selon la normale : à la jonction de deux anneaux, c'est toujours le plus fin des deux qu'on voit"""
+    n=np.zeros_like(P); f=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]])
+    for i in range(3): np.add.at(n,F[:,i],f)
+    n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-9; return P-n*(np.clip(w,0,1)*d)[:,None]
+def anneau(nom,H,ri,re,h,n,marge,agg=5,trou=None,bord=False,elargir=2,recul=0.,flou=0):
+    P,F=grille(H,max(0,ri-2*h),re+2*h,h,flou); print(nom,'brut',len(F)); vis=vus(HT,P,re*1.02,marge)
     for _ in range(elargir): w=vis[F].any(1); vis=vis.copy(); vis[F[w].ravel()]=True      # on garde aussi les voisins : moins de trous, moins de bords
     F=F[vis[F].any(1)]
-    if trou is not None: F=F[~trou(P[F])]
-    P,F=compacte(P,F); print('  visible',len(F)); P,F=reduire(P,F,n,agg,bord); F=oriente(P,F); P,F=compacte(P,F); print('  réduit',len(F),'sommets',len(P)); return P,F
+    if trou is not None: P,F=trou(P,F)
+    P,F=compacte(P,F); r=np.hypot(P[:,0],P[:,2]); P,F=rogne(P,F,re-r); P,F=compacte(P,F)
+    if ri: r=np.hypot(P[:,0],P[:,2]); P,F=rogne(P,F,r-ri); P,F=compacte(P,F)
+    print('  visible',len(F)); P,F=reduire(P,F,n,agg,bord); F=oriente(P,F); P,F=compacte(P,F)
+    if recul: r=np.hypot(P[:,0],P[:,2]); P=enfonce(P,F,1.6-(r-ri)/(recul*3),recul)
+    print('  réduit',len(F),'sommets',len(P)); return P,F
 def tout():
     # le trou où se place le mur que l'on grimpe
     sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1)); cime=lambda x:24+2.1*sm(2.2,4.8,x)
-    def trou(T):  # T : (n,3,3) sommets de chaque triangle
-        c=T.mean(1); d=c[:,0]>2.2; return (abs(c[:,0])<7.2)&(c[:,1]>-12.)&(c[:,2]>-14.6)&np.where(d,T[:,:,1].max(1)<cime(c[:,0])+.1,T[:,:,1].min(1)<24.05)
-    M={'C':anneau('C',d2,235,2700,7.,14000,.25,elargir=2),'B':anneau('B',H05,37,275,1.,10000,.8,elargir=4,bord=True),'A':anneau('A',HL,15.5,46,.4,8000,1.5,trou=trou,bord=True,elargir=5),
-       'P':anneau('P',HL,0,17.5,.22,9500,3.,trou=trou,bord=True,elargir=8)}
+    def trou(P,F):  # les bords sont coupés net : à la verticale sur les côtés, à l'horizontale en haut
+        def z(): T=P[F]; c=T.mean(1); return T[:,:,1],c[:,0],(c[:,1]>-12.)&(c[:,2]>-14.6)
+        y,x,q=z(); F=F[~(q&(x>-4.9)&(x<2.5)&(y.min(1)<24.25))]          # devant la cabane, c'est le mur qui porte le bord de la terrasse
+        y,x,q=z(); P,F=rogne(P,F,np.maximum(abs(P[:,0])-7.22,P[:,1]-24.),q&(x<=-4.9)&(y.min(1)<24.05))
+        y,x,q=z(); return rogne(P,F,abs(P[:,0])-7.22,q&(x>2.2)&(y.max(1)<cime(x)+.1))
+    M={'C':anneau('C',d2,255,2700,7.,14000,.25,elargir=2,recul=1.5),'B':anneau('B',H05,43.5,272,1.,10000,.8,elargir=4,bord=True,recul=.35,flou=.4),'A':anneau('A',HL,16.6,46,.4,8000,1.5,trou=trou,bord=True,elargir=5,recul=.16,flou=.5),
+       'P':anneau('P',HL,0,17.5,.22,9500,3.,trou=trou,bord=True,elargir=8,flou=.62)}
     P=M['P'][0]; w=(P[:,1]>-12.6)&(P[:,1]<26.6)&(P[:,2]>-15); P[w,2]-=.16*np.clip((8.3-abs(P[w,0]))/.8,0,1)
     np.savez('mailles.npz',**{k+q:v for k,(P,F) in M.items() for q,v in (('P',P.astype(np.float32)),('F',F.astype(np.int32)))})
 
