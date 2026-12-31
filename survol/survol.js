@@ -7,21 +7,31 @@ sc.add(rig);rig.add(cam);U.uN.value=texBruit();U.uJ.value=.86;
 let KA=56;                                                                    /* finesse : un carreau est coupé en quatre quand on est à moins de KA mailles */
 const RL=Array.from({length:NIV},()=>({value:0})),regler=k=>{KA=k;for(let l=0;l<NIV;l++)RL[l].value=l?k*CEL(l-1):1e9};
 /* ----- La matière ----- la même gouache que le jeu, à une échelle qui grandit avec la distance */
-const matSol=l=>new T3.ShaderMaterial({uniforms:{...U,uR:RL[l]},
+/* au loin, deux images donnent la vraie pente (rouge, vert) et le vrai rocher (bleu) : 16 km autour au pas de 10 m, et le Cervin lui-même au pas de 1,4 m, avec la neige des vraies vires. Voir outils/cervin/autour.py et face.py ; même code que sommet/montagne.js */
+const AUTOUR={value:null},FACE={value:null};
+const LOINTAIN=`uniform sampler2D tV,tC;
+  vec4 pente(vec2 g,float ds,out float w){vec2 u=(g-vec2(-339.,-272.))/2560.;float c=smoothstep(.498,.450,max(abs(u.x),abs(u.y)));w=smoothstep(mix(200.,90.,c),mix(560.,280.,c),ds);if(w<.004)return vec4(0.);vec3 q=vec3(0.);if(c<.996)q=texture2D(tV,g/16384.+.5).rgb*(1.-c);if(c>.004)q+=texture2D(tC,u+.5).rgb*c;q.xy=q.xy*2.-1.;return vec4(q.x,sqrt(max(.02,1.-dot(q.xy,q.xy))),q.y,q.z);}`;
+const matSol=l=>new T3.ShaderMaterial({uniforms:{...U,uR:RL[l],tV:AUTOUR,tC:FACE},
   vertexShader:GL+`uniform float uR;attribute float aM,aL;attribute vec3 aQ;varying vec3 vW,vN;varying float vL;varying vec4 vF;
   void main(){vec4 w=modelMatrix*vec4(position,1.);float m=smoothstep(.68,.95,length(w.xyz-cameraPosition)/uR);w.y+=(aM-position.y)*m;vW=w.xyz;vN=mix(normal,aQ,m);vL=aL;
     vec3 d=w.xyz-cameraPosition;float l=length(d);d/=l;vF=vec4(brumeB(d),1.-exp(-l/26000.));gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader:GL+`varying vec3 vW,vN;varying float vL;varying vec4 vF;
-  void main(){vec3 Nd=normalize(vN),Nf=normalize(cross(dFdx(vW),dFdy(vW))),N=normalize(Nd+Nf*.75);float ds=length(cameraPosition-vW),alt=vW.y+3979.4,lo=smoothstep(60.,600.,ds);
+  fragmentShader:GL+LOINTAIN+`varying vec3 vW,vN;varying float vL;varying vec4 vF;
+  void main(){float ds=length(cameraPosition-vW),wT,ro;vec3 Nd=normalize(vN);vec4 pt=pente(vW.xz,ds,wT);ro=pt.w;if(wT>.004)Nd=normalize(mix(Nd,pt.xyz,wT));
+  vec3 Nf=normalize(cross(dFdx(vW),dFdy(vW))),N=normalize(Nd+Nf*.75*(1.-wT));float alt=vW.y+3979.4,lo=smoothstep(60.,600.,ds);
   const vec3 T1=vec3(.80,.46,-.38),T2=vec3(-.42,.85,.31);vec2 p=vec2(dot(vW,T1),dot(vW,T2));
   /* deux échelles de dessin, fondues l'une dans l'autre */
   float L=max(log2(ds/11.)*.5,0.),l0=floor(L),q=smoothstep(.2,.8,L-l0),s0=.40*exp2(-2.*l0),s1=s0*.25;
   vec4 A=mix(texture2D(uN,p*s0*vec2(.21,.46)),texture2D(uN,p*s1*vec2(.21,.46)),q),B=mix(texture2D(uN,p*s0*vec2(.70,1.9)+.37),texture2D(uN,p*s1*vec2(.70,1.9)+.37),q);float a=A.r,b=B.r,k=a*.62+b*.38;
-  float ny=Nd.y,ne=smoothstep(.83,.71,ny+(b-.5)*.10)*smoothstep(1750.,2350.,alt);ne=1.-smoothstep(.46,.53,ne+((b-.5)*.85+(a-.5)*.45)*min(1.,ne*(1.-ne)*3.4+.06));
+  float ny=Nd.y,ne=mix(smoothstep(.83,.71,ny+(b-.5)*.10),ro,wT)*smoothstep(1750.,2350.,alt);ne=1.-smoothstep(.46,.53,ne+((b-.5)*.85+(a-.5)*.45)*min(1.,ne*(1.-ne)*3.4+.06));
   float fo=smoothstep(2260.,2020.,alt+(a-.5)*420.)*smoothstep(.50,.72,ny+(b-.5)*.3);
   vec3 g=(B.b-.5)*T1*1.5+(B.a-.5)*T2*2.1;N=normalize(N+g*mix(1.,.25,ne));
   vec3 r=mix(vec3(.120,.128,.148),vec3(.180,.178,.174),smoothstep(.42,.44,k));r=mix(r,vec3(.262,.252,.224),smoothstep(.535,.555,k));r=mix(r,vec3(.290,.215,.142),smoothstep(.56,.60,texture2D(uN,p*s1*vec2(.31,.80)+.6).r)*.6);
   vec3 n=mix(vec3(.60,.71,.88),vec3(.83,.89,.96),smoothstep(.43,.49,k));
+  /* les bancs de gneiss : de longues strates presque horizontales, sombres et claires ; de près, la neige s'y accroche (comme dans sommet/montagne.js) */
+  float pe=smoothstep(.88,.62,ny)*(1.-smoothstep(1500.,3600.,ds))*smoothstep(2350.,2900.,alt);
+  if(pe>.004){const vec2 O=vec2(-.2756,-.9613);float G=texture2D(uN,vW.xz*.00061+.2).r,h=dot(vW.xz,vec2(.9613,-.2756)),st=alt+.17*dot(vW.xz,O)+(G-.5)*46.,b1=texture2D(uN,vec2(h*.0011,st*.0125)).r,b2=.49;if(ds<900.)b2=mix(texture2D(uN,vec2(h*.0068+(texture2D(uN,vW.zx*.0021).r-.5)*.10,st*.052)+.31).r,.49,smoothstep(220.,900.,ds));
+   r*=mix(1.,mix(.76,.98,smoothstep(.41,.50,b1))*mix(.88,1.06,smoothstep(.44,.52,b2))*mix(1.,1.12,smoothstep(.58,.65,b1)),pe);
+   ne=max(ne,smoothstep(.655,.685,b2*.72+b1*.28+(b-.5)*.20+(a-.5)*.46)*smoothstep(.24,.46,ny+(a-.5)*.2)*pe*(1.-wT));}
   float en=smoothstep(.30,.52,texture2D(uN,p*s0*vec2(.33,.30)+b*.03).g)*(1.-ne)*(1.-q)*(1.-smoothstep(70.,260.,ds));
   float l=dot(N,uS)+(b-.5)*mix(.05,.16,smoothstep(.1,.5,N.y)),bd=(smoothstep(.0,.05,l)*.55+smoothstep(.42,.48,l)*.45)*smoothstep(.3,.7,vL);
   vec3 am=mix(mix(vec3(.24,.25,.35),vec3(.38,.38,.44),uJ),mix(vec3(.42,.53,.78),vec3(.62,.78,1.0),uJ),N.y*.5+.5),al=mix(mix(vec3(.13,.15,.24),vec3(.30,.30,.36),uJ),mix(vec3(.24,.34,.56),vec3(.50,.68,.92),uJ),N.y*.5+.5);
@@ -32,8 +42,8 @@ const matSol=l=>new T3.ShaderMaterial({uniforms:{...U,uR:RL[l]},
 /* ----- L'arbre de carreaux ----- */
 const Relief={T:[],M:new Map(),mats:[],file:[],vus:0,g:new T3.Group(),n:0,
   cle:(l,i,j)=>l*1e8+i*1e4+j,
-  async charger(suivi){const r=await fetch('relief.bin');if(!r.ok)throw new Error('relief '+r.status);const tot=+r.headers.get('content-length')||2.05e6;let lu=0;
-    const s=r.body.pipeThrough(new TransformStream({transform(b,c){lu+=b.byteLength;suivi(Math.min(1,lu/tot));c.enqueue(b)}})).pipeThrough(new DecompressionStream('gzip')),b=await new Response(s).arrayBuffer();this.lire(b)},
+  async charger(suivi){const lit=f=>new T3.TextureLoader().loadAsync(f).then(t=>{t.flipY=false;t.colorSpace=T3.NoColorSpace;t.anisotropy=4;return t}),im=Promise.all([lit('../sommet/autour.jpg'),lit('../sommet/cervin.jpg')]),r=await fetch('relief.bin');if(!r.ok)throw new Error('relief '+r.status);const tot=+r.headers.get('content-length')||2.05e6;let lu=0;
+    const s=r.body.pipeThrough(new TransformStream({transform(b,c){lu+=b.byteLength;suivi(Math.min(1,lu/tot));c.enqueue(b)}})).pipeThrough(new DecompressionStream('gzip')),b=await new Response(s).arrayBuffer(),[t,f]=await im;AUTOUR.value=t;FACE.value=f;this.lire(b)},
   /* hauteurs : différences ligne à ligne, octets forts et faibles séparés */
   lire(b){const[n,H,S]=new Int32Array(b,0,3),E=new Int32Array(b,12,n*5),o=12+n*20,m=H*H,hi=new Uint8Array(b,o,n*m),lo=new Uint8Array(b,o+n*m,n*m),su=new Uint8Array(b,o+2*n*m,n*S*S);
     for(let k=0;k<n;k++){const[l,i,j,b0,q0]=E.subarray(k*5,k*5+5),c=CEL(l),pas=.015*c,h=new Float32Array(m);let g=q0,y0=1e9,y1=-1e9;

@@ -9,7 +9,10 @@ const Repere={k:0,c:1,s:0,tx:0,tz:0,ty:0,alt:ALT0,G:new T3.Matrix4(),
   /* du repère du refuge vers ici, et retour */
   ici(p,o=V()){return o.set(this.c*p.x+this.s*p.z+this.tx,p.y+this.ty,-this.s*p.x+this.c*p.z+this.tz)},
   la(p,o=V()){const x=p.x-this.tx,z=p.z-this.tz;return o.set(this.c*x-this.s*z,p.y-this.ty,this.s*x+this.c*z)}};
-const UM={uRo:{value:new T3.Vector2(1,0)},uA0:{value:ALT0},uTr:{value:0},uOm:{value:0},uT0:{value:V()},uTo:{value:new T3.Vector4(1,1,1,0)},uTq:{value:new T3.Vector2(.75,.7)},uZt:{value:-10},uOu:{value:new T3.Vector2(1,0)}};
+const UM={uRo:{value:new T3.Vector2(1,0)},uA0:{value:ALT0},uTr:{value:0},uOm:{value:0},uT0:{value:V()},uTo:{value:new T3.Vector4(1,1,1,0)},uTq:{value:new T3.Vector2(.75,.7)},uZt:{value:-10},uOu:{value:new T3.Vector2(1,0)},tV:{value:null},tC:{value:null}};
+/* deux images du relief, lues au loin (outils/cervin/autour.py et face.py) : 16 km autour au pas de 10 m, et le Cervin lui-même au pas de 1,4 m. Pente en rouge et vert, rocher en bleu */
+const LOINTAIN=`uniform sampler2D tV,tC;
+  vec4 pente(vec2 g,float ds,out float w){vec2 u=(g-vec2(-339.,-272.))/2560.;float c=smoothstep(.498,.450,max(abs(u.x),abs(u.y)));w=smoothstep(mix(200.,90.,c),mix(560.,280.,c),ds);if(w<.004)return vec4(0.);vec3 q=vec3(0.);if(c<.996)q=texture2D(tV,g/16384.+.5).rgb*(1.-c);if(c>.004)q+=texture2D(tC,u+.5).rgb*c;q.xy=q.xy*2.-1.;return vec4(q.x,sqrt(max(.02,1.-dot(q.xy,q.xy))),q.y,q.z);}`;
 /* une seule matière pour la montagne et pour l'anneau proche ; PRES ajoute, autour du mur, le dessin exact de la paroi */
 /* ----- L'heure ----- La lumière du jeu va de la nuit à une matinée dorée. Ici la journée continue : uMer (la mer de nuages du jeu, inutile ici) porte la part de plein midi, ciel profond et soleil blanc. */
 const MIDI=[['vec3(.07,.22,.52),uJ)','mix(vec3(.07,.22,.52),vec3(.030,.135,.44),uMer),uJ)'],['vec3(.36,.58,.82),uJ)','mix(vec3(.36,.58,.82),vec3(.25,.50,.84),uMer),uJ)'],['vec3(1.0,.62,.36),uJ)','mix(vec3(1.0,.62,.36),vec3(.50,.73,1.0),uMer),uJ)'],['vec3(.95,.52,.2),uJ)','mix(vec3(.95,.52,.2),vec3(.42,.42,.38),uMer),uJ)'],['vec3(2.4,1.7,1.02),uJ)','mix(vec3(2.4,1.7,1.02),vec3(1.74,1.58,1.38),uMer),uJ)'],['vec3(.30,.44,.68),uJ)','mix(vec3(.30,.44,.68),vec3(.30,.48,.76),uMer),uJ)'],['vec3(1.25,.86,.66),uJ)','mix(vec3(1.25,.86,.66),vec3(1.15,1.18,1.22),uMer),uJ)']];
@@ -21,13 +24,13 @@ const matMont=(R,pres)=>new T3.ShaderMaterial({defines:pres?{PRES:1}:{},uniforms
   #ifdef PRES
   attribute vec3 aT;varying vec3 vT;
   #else
-  attribute float aM;attribute vec3 aQ;
+  attribute float aM;attribute vec3 aQ;uniform vec3 uT0;varying vec2 vG;
   #endif
   void main(){vec4 w=modelMatrix*vec4(position,1.);
   #ifdef PRES
   vN=normal;vT=aT;
   #else
-  float m=smoothstep(.68,.95,length(w.xyz-cameraPosition)/uR);w.y+=(aM-position.y)*m;vec3 n=mix(normal,aQ,m);vN=vec3(uRo.x*n.x+uRo.y*n.z,n.y,-uRo.y*n.x+uRo.x*n.z);
+  float m=smoothstep(.68,.95,length(w.xyz-cameraPosition)/uR);w.y+=(aM-position.y)*m;vec3 g=w.xyz-uT0;vG=vec2(uRo.x*g.x-uRo.y*g.z,uRo.y*g.x+uRo.x*g.z);vec3 n=mix(normal,aQ,m);vN=vec3(uRo.x*n.x+uRo.y*n.z,n.y,-uRo.y*n.x+uRo.x*n.z);
   /* sous l'anneau proche, la montagne rentre dans la roche : c'est toujours le plus fin des deux qu'on voit */
   w.xyz-=normalize(vN)*3.5*uTr*(1.-smoothstep(15.4,17.3,length(w.xz)));
   #endif
@@ -38,15 +41,23 @@ const matMont=(R,pres)=>new T3.ShaderMaterial({defines:pres?{PRES:1}:{},uniforms
    vec3 c=mix(vec3(.205),vec3(.300,.292,.262),smoothstep(.36,.60,q));c=mix(c,vec3(.345,.268,.180),min(1.,smoothstep(.55,.70,r)*uTq.x));return mix(c,vec3(.140,.150,.172),min(1.,smoothstep(.41,.28,r)*uTq.y))*uTo.rgb;}
   #ifdef PRES
   varying vec3 vT;
+  #else
+  uniform vec2 uRo;varying vec2 vG;
+  `+LOINTAIN+`
   #endif
-  void main(){vec3 Nd=normalize(vN),Nf=normalize(cross(dFdx(vW),dFdy(vW))),N=normalize(Nd+Nf*.75),r=vec3(0.),n=vec3(0.);float ds=length(cameraPosition-vW),alt=vW.y+uA0,rq=length(vW),lo=smoothstep(60.,600.,ds),ny=Nd.y,ne=0.,en=0.,fo=0.,a=.5,b=.5,
+  void main(){float ds=length(cameraPosition-vW),wT=0.,ro=0.;vec3 Nd=normalize(vN);
+  #ifndef PRES
+  /* au loin, les triangles sont grands : l'image donne la vraie pente, le vrai rocher et la neige des vraies vires */
+  {vec4 q=pente(vG,ds,wT);if(wT>.004){ro=q.w;Nd=normalize(mix(Nd,vec3(uRo.x*q.x+uRo.y*q.z,q.y,uRo.x*q.z-uRo.y*q.x),wT));}}
+  #endif
+  vec3 Nf=normalize(cross(dFdx(vW),dFdy(vW))),N=normalize(Nd+Nf*.75*(1.-wT)),r=vec3(0.),n=vec3(0.);float alt=vW.y+uA0,rq=length(vW),lo=smoothstep(60.,600.,ds),ny=Nd.y,ne=0.,en=0.,fo=0.,a=.5,b=.5,
    W=uTr*(1.-smoothstep(26.,58.,length(vec2(vW.x,vW.z-uZt*clamp(vW.y/24.,0.,1.)))));
   /* de loin : on ne lit que les images qui servent à cette distance, la carte graphique du casque a peu de temps */
   if(W<.996){const vec3 T1=vec3(.80,.46,-.38),T2=vec3(-.42,.85,.31);vec2 p=vec2(dot(vW,T1),dot(vW,T2));
    float L=max(log2(ds/11.)*.5,0.),l0=floor(L),q=smoothstep(.25,.75,L-l0),s0=.40*exp2(-2.*l0),s1=s0*.25;vec4 A=vec4(0.),B=vec4(0.);
    if(q<.998){A=texture2D(uN,p*s0*vec2(.21,.46))*(1.-q);B=texture2D(uN,p*s0*vec2(.70,1.9)+.37)*(1.-q);}if(q>.002){A+=texture2D(uN,p*s1*vec2(.21,.46))*q;B+=texture2D(uN,p*s1*vec2(.70,1.9)+.37)*q;}
    a=A.r;b=B.r;float k=a*.62+b*.38;
-   ne=smoothstep(.83,.71,ny+(b-.5)*.10)*smoothstep(1750.,2350.,alt);ne=1.-smoothstep(.46,.53,ne+((b-.5)*.85+(a-.5)*.45)*min(1.,ne*(1.-ne)*3.4+.06));
+   ne=mix(smoothstep(.83,.71,ny+(b-.5)*.10),ro,wT)*smoothstep(1750.,2350.,alt);ne=1.-smoothstep(.46,.53,ne+((b-.5)*.85+(a-.5)*.45)*min(1.,ne*(1.-ne)*3.4+.06));
    vec3 g=(B.b-.5)*T1*1.5+(B.a-.5)*T2*2.1;N=normalize(N+g*mix(1.,.25,ne)*(1.-W));
    r=mix(vec3(.120,.128,.148),vec3(.180,.178,.174),smoothstep(.42,.44,k));r=mix(r,vec3(.262,.252,.224),smoothstep(.535,.555,k));r=mix(r,vec3(.290,.215,.142),smoothstep(.56,.60,texture2D(uN,p*s1*vec2(.31,.80)+.6).r)*.6);
    n=mix(vec3(.60,.71,.88),vec3(.83,.89,.96),smoothstep(.43,.49,k));
@@ -54,8 +65,8 @@ const matMont=(R,pres)=>new T3.ShaderMaterial({defines:pres?{PRES:1}:{},uniforms
    if(pe+bas>.004){float G=texture2D(uN,vW.xz*.00061+.2).r,G2=texture2D(uN,vW.zx*.0021).r;if(bas>.5)fo=smoothstep(2215.,2150.,alt+(G-.5)*560.)*smoothstep(.50,.62,ny+(G2-.5)*.3)*smoothstep(.36,.42,G2*.6+G*.4);
     /* les bancs de gneiss : de longues strates presque horizontales, sombres et claires, où la neige s'accroche. De loin, elles se fondent */
     if(pe>.004){float h=dot(vW.xz,vec2(-uOu.y,uOu.x)),s=alt+.17*dot(vW.xz,uOu)+(G-.5)*46.,b1=texture2D(uN,vec2(h*.0011,s*.0125)).r,b2=.49;if(ds<900.)b2=mix(texture2D(uN,vec2(h*.0068+(G2-.5)*.10,s*.052)+.31).r,.49,smoothstep(220.,900.,ds));
-     r*=mix(1.,mix(.60,.98,smoothstep(.43,.48,b1))*mix(.80,1.10,smoothstep(.46,.50,b2))*mix(1.,1.22,smoothstep(.60,.63,b1)),pe);
-     ne=max(ne,smoothstep(.590,.625,b2*.66+b1*.34+(b-.5)*.12)*smoothstep(.20,.42,ny+(a-.5)*.2)*smoothstep(2350.,2900.,alt)*pe);}}
+     r*=mix(1.,mix(.76,.98,smoothstep(.41,.50,b1))*mix(.88,1.06,smoothstep(.44,.52,b2))*mix(1.,1.12,smoothstep(.58,.65,b1)),pe);
+     ne=max(ne,smoothstep(.655,.685,b2*.72+b1*.28+(b-.5)*.20+(a-.5)*.46)*smoothstep(.24,.46,ny+(a-.5)*.2)*smoothstep(2350.,2900.,alt)*pe*(1.-wT));}}
    if(ds<260.)en=smoothstep(.30,.52,texture2D(uN,p*s0*vec2(.33,.30)+b*.03).g)*(1.-ne)*(1.-q)*(1.-smoothstep(70.,260.,ds));}
   /* autour du mur, exactement son rocher : on ne voit pas où l'un finit et où l'autre commence */
   if(W>.004){vec2 w=abs(Nd.x)>abs(Nd.z)*1.2&&abs(vW.x)>8.4?vec2(vW.z,vW.y*.8-vW.x*.6*sign(Nd.x)):vec2(vW.x+vW.z*.12,vW.y*.8-vW.z*(Nd.z<-.12?-.6:.6));vec2 fe=vec2(w.x*.866+w.y*.5,w.y*.866-w.x*.5);/* au-delà de quinze mètres, le même dessin à plus grande échelle : l'image ne se répète pas sous les yeux */float z=smoothstep(13.,32.,ds),a2=0.,b2;if(z<.99)a2=texture2D(uN,w*.21).r*(1.-z);if(z>.01)a2+=texture2D(uN,vec2(w.x*.047+w.y*.013,w.y*.052-w.x*.011)+.23).r*z;b2=a2;if(ds<34.)b2=mix(texture2D(uN,w*.83+.37).r,a2,smoothstep(7.,34.,ds));float k2=a2*.62+b2*.38,f1=texture2D(uN,fe*vec2(.13,1.05)).r,f2=texture2D(uN,fe*vec2(.31,2.9)+.4).r;
@@ -77,7 +88,7 @@ const matMont=(R,pres)=>new T3.ShaderMaterial({defines:pres?{PRES:1}:{},uniforms
 const Mont={T:[],M:new Map(),mats:[],file:[],vus:0,g:new T3.Group(),n:0,KA:17,RL:Array.from({length:NIVM},()=>({value:0})),
   regler(k){this.KA=k;for(let l=0;l<NIVM;l++)this.RL[l].value=l?k*CELM(l-1):1e9},
   cle:(l,i,j)=>l*1e8+i*1e4+j,
-  async charger(){const r=await fetch('../survol/relief.bin');if(!r.ok)throw new Error('relief '+r.status);this.lire(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())},
+  async charger(){const im=f=>new T3.TextureLoader().loadAsync(f).then(t=>{t.flipY=false;t.colorSpace=T3.NoColorSpace;t.anisotropy=4;return t}),[r,a,c]=await Promise.all([fetch('../survol/relief.bin'),im('autour.jpg'),im('cervin.jpg')]);UM.tV.value=a;UM.tC.value=c;if(!r.ok)throw new Error('relief '+r.status);this.lire(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())},
   lire(b){const[n,H,S]=new Int32Array(b,0,3),E=new Int32Array(b,12,n*5),o=12+n*20,m=H*H,hi=new Uint8Array(b,o,n*m),lo=new Uint8Array(b,o+n*m,n*m),su=new Uint8Array(b,o+2*n*m,n*S*S);
     for(let k=0;k<n;k++){const[l,i,j,b0,q0]=E.subarray(k*5,k*5+5),c=CELM(l),pas=.015*c,h=new Float32Array(m);let g=q0,y0=1e9,y1=-1e9;
       for(let v=0;v<H;v++){let q=0;for(let u=0;u<H;u++){const a=k*m+v*H+u,e=hi[a]<<8|lo[a],d=e&1?-(e+1)/2:e/2;if(!u){g+=d;q=g}else q+=d;const y=(q+b0)*pas;h[v*H+u]=y;if(y<y0)y0=y;if(y>y1)y1=y}}
