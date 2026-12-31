@@ -37,6 +37,7 @@ legend{padding:0 0 7px;font-weight:700}
 .choix label:has(:focus-visible){outline:3px solid var(--eau);outline-offset:3px}
 #novr{margin-top:16px;font-size:18px;opacity:.88}
 #charge{font-weight:700;color:var(--eau)}.bloc #vrai{margin:14px 0 0;font-size:18px;max-width:none}#vrai a{color:var(--ambre);font-weight:700}
+#photo{display:block;width:min(100%,330px);margin-top:22px;color:var(--ambre);font-weight:700;text-decoration:none}#photo img{display:block;width:100%;border-radius:3px;transform:rotate(-1.6deg);box-shadow:0 14px 40px rgba(0,0,0,.45)}#photo span{display:inline-block;margin-top:14px;padding:9px 14px;border-radius:6px;background:rgba(12,28,39,.80)}#photo:hover span{text-decoration:underline}@media(min-width:1000px){#photo{position:absolute;right:clamp(28px,4vw,64px);top:clamp(28px,4vw,56px);margin:0;text-align:right}}
 #err,#gl{margin-top:16px;color:var(--corail);font-weight:700}
 #hud{position:fixed;inset:0;pointer-events:none;padding:max(16px,env(safe-area-inset-top)) 18px 18px}
 #hud .h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
@@ -91,6 +92,7 @@ legend{padding:0 0 7px;font-weight:700}
     <label class="coche"><input type="checkbox" id="ctuto">Me guider pas à pas au début de chaque épreuve</label>
     <p id="vrai">Le vrai Cervin, d'après le relief de swisstopo : <a href="cervin/">le mur sous le refuge</a>, <a href="sommet/">du refuge au sommet</a>, et <a href="survol/">toute l'arête en drone</a>.</p>
     <p id="novr" hidden>Pour grimper en VR, ouvre cette adresse dans le navigateur de ton casque.</p>
+    <a id="photo" download="verglas-4000-photo-souvenir.jpg" hidden><img alt="Ta photo souvenir avec Barnabé"><span>Garder la photo</span></a>
   </div>
 </main>
 <div id="hud" hidden>
@@ -130,6 +132,7 @@ if(!ok){const p=document.createElement('p');p.id='gl';p.textContent=window.THREE
 <script src="js/choucas.js"></script>
 <script src="js/faune.js"></script>
 <script src="js/oiseau.js"></script>
+<script src="js/vlog.js"></script>
 <script src="js/meteo.js"></script>
 <script src="js/tuto.js"></script>
 <script src="js/sauve.js"></script>

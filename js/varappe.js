@@ -135,7 +135,7 @@ Va.maj=function(dt=0){const p=Jeu.etat==='menu'||Jeu.etat==='four'?null:this.aRe
   /* pendu pour la première fois : comment repartir, comment descendre */
   this.pend=Jeu.etat==='corde'&&!Jeu.el&&!tenus().length?(this.pend||0)+dt:0;if(this.pend>1.2)Tuto.proposer('corde','corde');
   /* bloqué en haut d'un cul-de-sac */
-  const c=Jeu.etat==='grimpe'&&!hard()?CULS.find(c=>tete.p.x>c.x0&&tete.p.x<c.x1&&tete.p.y>c.y&&tete.p.y<c.y+2):null;this.cul=c?(this.cul||0)+dt:0;if(this.cul>6&&!c.dit){c.dit=true;note('culdesac');if(!Tuto.proposer('descente','descend'))etiquette(tete.p.clone().add(V(0,.02,-.5)),'Cul-de-sac',c.mot,AMBRE,3)}};
+  const c=Jeu.etat==='grimpe'&&!hard()?CULS.find(c=>tete.p.x>c.x0&&tete.p.x<c.x1&&tete.p.y>c.y&&tete.p.y<c.y+2):null;this.cul=c?(this.cul||0)+dt:0;if(this.cul>6&&!c.dit){c.dit=true;note('culdesac');if(c.voix||!Tuto.proposer('descente','descend'))etiquette(tete.p.clone().add(V(0,.02,-.5)),'Cul-de-sac',c.mot,AMBRE,3)}};
 /* la voie suivie, pour le bilan */
 Va.trajet=function(){const L=[];for(const id of this.par){const v=VOIES.find(v=>v.n===VOIE[id].n);if(!L.includes(v))L.push(v)}return!L.length?'à la corde':L.length<4?L.map(v=>v.nom).join(', '):`voies ${L.map(v=>v.n).join(', ')}`};
 /* à la souris : on clique la boucle */

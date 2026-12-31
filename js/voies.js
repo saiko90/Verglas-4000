@@ -39,7 +39,7 @@ function fissure(x,y,r=9){let b=null,bd=r;for(const f of FIS){const B=f.b;if(x<B
 
 /* ----- Les voies -----
    pts : le trajet, pas : écart entre les prises, amp : décalage gauche-droite d'une main à l'autre. imp : cul-de-sac.
-   P : prises placées une par une [x, y, forme, options] ; f : casse, d : discrète, sans magnésie. */
+   P : prises placées une par une [x, y, forme, options] ; f : casse, d : discrète, sans magnésie, s : sûre, elle ne manque jamais. */
 const VOIES=[
   {id:'rampe',n:1,nom:'La Rampe',c:'#c8741a',pts:[[-1.75,1.35],[-2.75,2.25],[-4.05,3.7],[-4.75,4.95],[-4.75,5.75]],pas:.4,amp:.17,types:['bac','reglette','bac','bac','reglette','plat','bac'],
     P:[[-5.3,5.87,'bac'],[-4.1,5.86,'bac'],[-3.5,5.88,'reglette']]},
@@ -56,7 +56,7 @@ const VOIES=[
     P:[[-2.1,9.75,'reglette','d'],[-2.55,9.68,'reglette','d'],[-3.0,9.74,'plat','d'],[-3.45,9.66,'reglette','d'],[-3.9,9.72,'reglette','d'],[-4.35,9.64,'plat','d'],[-4.8,9.74,'reglette','d'],[-5.25,9.85,'reglette','d'],[-5.6,10.2,'reglette','d']]},
   {id:'cheminee',n:5,nom:'La Cheminée',c:'#2f6fb0',pts:[[-5.75,12.1],[-5.9,13.5],[-5.6,15.0],[-5.75,16.4]],pas:.4,amp:.3,types:['bac','reglette','bac','plat','reglette','bac'],
     P:[[-5.3,16.75,'bac'],[-4.92,16.95,'reglette'],[-4.55,17.2,'bac'],[-4.2,17.45,'reglette'],[-3.85,17.12,'bac'],[-3.75,17.75,'reglette'],[-3.35,17.13,'bac'],[-2.85,17.12,'bac'],[-4.75,15.75,'reglette','d'],[-4.35,15.95,'reglette','d'],[-3.95,16.15,'reglette','d']]},
-  {id:'ecaille',n:6,nom:'L\u2019\u00c9caille',c:'#a8371f',imp:true,pts:[[1.95,11.05],[2.5,12.2],[3.0,13.3],[3.4,14.3]],pas:.38,amp:.2,types:['bac','bac','reglette','bac'],f:[7,8]},
+  {id:'ecaille',n:6,nom:'L\u2019\u00c9caille',c:'#a8371f',imp:true,pts:[[1.95,11.05],[2.5,12.2],[3.0,13.3],[3.4,14.3]],pas:.38,amp:.2,types:['bac','bac','reglette','bac'],f:[7,8],P:[[3.10,14.60,'bac','s'],[3.60,14.64,'bac','s'],[4.06,14.30,'reglette','s']]},
   {id:'g3',n:0,nom:'',P:[[-3.25,18.5,'bac'],[-2.7,18.42,'reglette'],[-2.2,18.55,'bac'],[-1.65,18.45,'reglette'],[-1.1,18.55,'bac'],[-.5,18.45,'reglette'],[.05,18.5,'bac']]},
   {id:'dalle',n:7,nom:'La Dalle',c:'#b88a16',pts:[[-2.55,18.95],[-2.85,20.1],[-2.35,21.6],[-1.95,23.6]],pas:.4,amp:.2,types:['plat','reglette','plat','plat','reglette']},
   {id:'diedre',n:8,nom:'Le Dièdre',c:'#2c8a4a',
@@ -70,9 +70,11 @@ const FOURS=[
   {id:'vert',x:-4.62,y:14.12,mx:1,pts:[[-4.12,12.35],[-4.42,12.95],[-4.44,13.55],[-4.62,14.12],[-4.6,14.66],[-4.36,15.12],[-4.3,15.6]]},
   {id:'dore',x:-1.36,y:20.45,mx:-1,pts:[[-2.02,18.95],[-1.8,19.4],[-1.5,19.88],[-1.36,20.45],[-1.3,20.98],[-1.04,21.5],[-.98,22.1]]}];
 for(const f of FOURS){f.rx=.44;f.ry=.5}
+/* la grotte de Barnabé, au bout de L'Écaille : le cul-de-sac n'en est pas un (js/vlog.js) */
+const GROTTE={x:4.05,y:15.22,rx:.42,ry:.50,mx:1};
 
 /* sommets des culs-de-sac : si l'on y reste bloqué, le jeu finit par le dire (sauf en hardcore) */
-const CULS=[{x0:3,x1:5.7,y:7.15,mot:'le toit barre tout, redescends'},{x0:2.3,x1:4.4,y:14.35,mot:'l\u2019écaille s\u2019arrête là, redescends'}];
+const CULS=[{x0:3,x1:5.7,y:7.15,mot:'le toit barre tout, redescends'},{x0:2.3,x1:4.4,y:14.35,voix:true,mot:'on dirait que quelqu\u2019un parle, à droite'}];
 
 /* ----- Où peut-on se tenir debout ? ----- */
 const PIED0={id:'pied',y:0,x0:-2.6,x1:2.6,d:5.2};

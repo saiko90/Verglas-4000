@@ -60,8 +60,8 @@ const FORMES={
 const prises=[];
 /* d'où à où s'étendent les prises du rebord, tout en haut du mur */
 let bordSom=[-2.3,1.7];
-function semer(){prises.length=0;const mets=(x,y,ty,v,o={})=>{if(prises.some(p=>Math.hypot(p.x-x,p.y-y)<.2))return;prises.push({x,y,ty,voie:v.id,imp:!!v.imp,discret:!!o.d,fragile:!!o.f})};
-  for(const v of VOIES){for(const[x,y,ty,o]of v.P||[])mets(x,y,ty,v,{d:o==='d'});
+function semer(){prises.length=0;const mets=(x,y,ty,v,o={})=>{if(prises.some(p=>Math.hypot(p.x-x,p.y-y)<.2))return;prises.push({x,y,ty,voie:v.id,imp:!!v.imp,discret:!!o.d,fragile:!!o.f,sure:!!o.s})};
+  for(const v of VOIES){for(const[x,y,ty,o]of v.P||[])mets(x,y,ty,v,{d:o==='d',s:o==='s'});
     if(v.pts){const L=[];let l=0;v.pts.forEach((p,i)=>{if(!i)return;const q=v.pts[i-1],d=Math.hypot(p[0]-q[0],p[1]-q[1]);L.push([l,d,q,p]);l+=d});const n=Math.round(l/v.pas);
       for(let k=0;k<=n;k++){const t=k/n*l,[s,d,q,p]=L.find(a=>t<=a[0]+a[1]+1e-6),u=(t-s)/d,tx=(p[0]-q[0])/d,ty=(p[1]-q[1])/d,o=(k%2?1:-1)*v.amp*(.75+.5*h2(k*7,v.n*13+3));mets(lerp(q[0],p[0],u)-ty*o,lerp(q[1],p[1],u)+tx*o+.05*(h2(k,v.n+9)-.5),v.types[k%v.types.length],v,{f:v.f?.includes(k)})}}}
   for(const f of FIS){const L=[];for(let t=.12;t<f.l;t+=.36)L.push(t);for(const[a,b]of f.z||[])for(const t of[a-.06,b+.06])if(t>.05&&t<f.l-.05&&!L.some(u=>Math.abs(u-t)<.1))L.push(t);for(const t of L){const p=f.en(t);prises.push({x:p.x,y:p.y,tx:p.tx,ty:'fissure',fy:p.ty,z:f.z0(t)})}}
@@ -147,7 +147,7 @@ const falaise={pret:false,B:[],
     Y.forEach((dy,j)=>{for(let i=0;i<=nx;i++){const x=gx+(i/nx*2-1)*(b+.42),y=h+dy,bo=!i||i===nx||!j||j===Y.length-1,e=.03;n.set(Z(x-e,y)-Z(x+e,y),Z(x,y-e)-Z(x,y+e),2*e).normalize();o.P.push(x,y,Z(x,y)+(bo?-.12:.03));o.N.push(n.x,n.y,n.z);this.teinte(x,y,c);o.C.push(c.r,c.g,c.b);o.E.push(Math.abs(dy+.012)<.01?.75:0);o.A.push(0)}});
     for(let j=0;j<Y.length-1;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,q=a+1,d=a+nx+1,e=d+1;(i+j)%2?o.I.push(a,q,d,q,e,d):o.I.push(a,q,e,a,e,d)}return o},
   /* un morceau de paroi lu dans la carte ; pas = 1 ou 2 mailles. Une jupe rentrée masque les raccords entre deux finesses. plein : sans les trous des fours */
-  morceau(i0,j0,nx,ny,pas,plein){const c=CARTE,w=c.nx+1,H=c.H,o={P:[],N:[],C:[],E:[],A:[],I:[]},co=new T3.Color(),at=(i,j)=>H[clamp(j,0,c.ny)*w+clamp(i,0,c.nx)],mx=nx/pas,my=ny/pas,R=mx+3,tr=plein?[]:Four.T.filter(f=>f.R&&f.R.i0<=i0+nx&&f.R.i0+f.R.n>=i0&&f.R.j0<=j0+ny&&f.R.j0+f.R.m>=j0),vi=tr.length?new Uint8Array(R*(my+3)):null,encre=(i,j)=>{const z=at(i,j),q=(at(i+1,j)+at(i-1,j)+at(i,j+1)+at(i,j-1))/4-z;return clamp(q>0?q/.0195:-q/.035)};
+  morceau(i0,j0,nx,ny,pas,plein){const c=CARTE,w=c.nx+1,H=c.H,o={P:[],N:[],C:[],E:[],A:[],I:[]},co=new T3.Color(),at=(i,j)=>H[clamp(j,0,c.ny)*w+clamp(i,0,c.nx)],mx=nx/pas,my=ny/pas,R=mx+3,tr=plein?[]:[...Four.T,GROTTE].filter(f=>f.R&&f.R.i0<=i0+nx&&f.R.i0+f.R.n>=i0&&f.R.j0<=j0+ny&&f.R.j0+f.R.m>=j0),vi=tr.length?new Uint8Array(R*(my+3)):null,encre=(i,j)=>{const z=at(i,j),q=(at(i+1,j)+at(i-1,j)+at(i,j+1)+at(i,j-1))/4-z;return clamp(q>0?q/.0195:-q/.035)};
     for(let v=-1;v<=my+1;v++)for(let u=-1;u<=mx+1;u++){const b=u<0||v<0||u>mx||v>my,i=i0+clamp(u,0,mx)*pas,j=j0+clamp(v,0,my)*pas,x=c.x0+i*CEL,y=c.y0+j*CEL,z=at(i,j);let nX=at(i-1,j)-at(i+1,j),nY=at(i,j-1)-at(i,j+1),nZ=2*CEL,l=1/Math.hypot(nX,nY,nZ);
       /* dans le trou d'un four : la pierre descend en entonnoir, et ses mailles s'arrêtent net sur l'ovale du fond */
       let e=9,f=null;for(const q of tr){const a=i-q.R.i0,d=j-q.R.j0;if(a>=0&&d>=0&&a<=q.R.n&&d<=q.R.m&&q.E[d*(q.R.n+1)+a]<e){e=q.E[d*(q.R.n+1)+a];f=q}}
@@ -173,7 +173,7 @@ const falaise={pret:false,B:[],
   craie(h){if(!h.vx)return;const q=h.off?0:Math.max(h.mien||0,h.discret||h.fragile?0:h.mag||0);if(h.q===q)return;h.q=q;for(const v of h.vx){const a=v.g.attributes.aM;for(let i=0;i<v.n;i++)a.array[v.o+i]=.0045+(v.K[i]>0?.0015+q*v.K[i]:0);a.needsUpdate=true}},
   craies(){prises.forEach((h,k)=>{const r=h2(k*3,17),b=.34+.5*h2(k,17);h.mag=Jeu.niv==='facile'?1.3*b:Jeu.niv==='hardcore'?0:r<.5?0:(h.imp?.46:.5)+.2*b;this.craie(h)})},
   tirer(){if(!this.g)return;const[pa,nf]={facile:[0,0],normal:[.20,5],hardcore:[.36,9]}[Jeu.niv],R=hard()?.94:.82,melange=L=>{for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}return L};
-    for(const h of prises){h.off=false;h.fragile=h.fend0;h.usee=0}for(const k in TRAJET){const T=TRAJET[k];if(T.r===undefined){T.r=0;while(T.r<1.3&&!passe(k,T.r))T.r+=.02}}const L=melange(prises.filter(h=>h.ty!=='fissure'&&!h.som&&!h.bord&&TRAJET[h.voie]));
+    for(const h of prises){h.off=false;h.fragile=h.fend0;h.usee=0}for(const k in TRAJET){const T=TRAJET[k];if(T.r===undefined){T.r=0;while(T.r<1.3&&!passe(k,T.r))T.r+=.02}}const L=melange(prises.filter(h=>h.ty!=='fissure'&&!h.som&&!h.bord&&!h.sure&&TRAJET[h.voie]));
     let n=Math.round(pa*L.length),k=0;for(const h of L){if(n<=0)break;h.off=true;if(passe(h.voie,R))n--;else h.off=false}
     for(const h of L){if(k>=nf)break;if(h.off||h.fragile||!['bac','reglette'].includes(h.ty)||h.y<1.9)continue;h.off=true;const ok=passe(h.voie,R);h.off=false;if(ok){h.fragile=true;k++}}
     for(const h of prises){h.cassee=h.off;h.mien=0;this.peindre(h,h.off?'absente':h.fragile?'fendue':'')}this.craies()},
