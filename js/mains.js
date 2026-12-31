@@ -27,7 +27,7 @@ const matMain=(k,teinte)=>new T3.ShaderMaterial({side:k>0?T3.FrontSide:T3.BackSi
   fragmentShader:GL+`uniform sampler2D uPe,uGa;uniform vec3 uTe,uLt,uLd,uTr;uniform float uGt,uFr,uLi,uCl;uniform vec4 uP;varying vec3 vW,vN,vT;varying vec4 vF;
   void main(){vec3 N=normalize(vN),W=normalize(cameraPosition-vW),k;float ao=vT.z*vT.z*(1.4-.4*vT.z),n=texture2D(uN,vW.xz*.21+vW.y*.17).r;
   if(uGt<.5){k=texture2D(uPe,vT.xy).rgb;k=mix(k,(k.r*.3+k.g*.5+k.b*.2)*vec3(.98,.86,1.16),uFr*.55);}
-  else{vec3 t=texture2D(uGa,vT.xy).rgb;k=mix(mix(vec3(.040,.050,.062),vec3(.070,.052,.042),t.b),uTe,t.g)*(.30+1.42*t.r);}
+  else{vec3 t=texture2D(uGa,vT.xy).rgb;float q=smoothstep(.34,.66,t.g);k=mix(mix(vec3(.040,.050,.062),vec3(.070,.052,.042),t.b),uTe,q)*(.30+1.42*t.r)*(1.-.42*smoothstep(.10,.42,t.g)*smoothstep(.90,.58,t.g));}
   float l=dot(N,uS),b=smoothstep(-.10,.20,l+(n-.5)*.2)*.5+smoothstep(.34,.52,l+(n-.5)*.2)*.5,o=smoothstep(-.7,.7,vW.y-uL+(n-.5)*1.4);
   vec3 amb=mix(mix(vec3(.13,.15,.24),vec3(.30,.30,.36),uJ),mix(vec3(.24,.34,.56),vec3(.50,.68,.92),uJ),N.y*.5+.5),so=soleil()*o;
   vec3 c=k*(amb*ao+so*b*mix(.5,1.,ao));float fr=pow(1.-max(dot(N,W),0.),3.);

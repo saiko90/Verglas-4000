@@ -68,7 +68,7 @@ const matGrotte=porte=>new T3.ShaderMaterial({side:T3.BackSide,vertexColors:true
     float at=uLi*(.035+.965*smoothstep(.60,.97,dot(-L,uLd)))/(1.+d*.5),l=max(dot(N,L),0.);vec3 e=c*(.22+.78*(smoothstep(.02,.1,l+(b-.5)*.2)*.5+smoothstep(.42,.5,l+(b-.5)*.2)*.5))*at*1.3*vec3(1.,.93,.82);
     float mo=smoothstep(.55,.62,a);e+=mo*pow(max(dot(N,normalize(L+W)),0.),34.)*at*.35;                                  /* parois mouillées */
     {vec3 T=uTr-vW;float q=dot(T,T);T/=sqrt(q);e+=c*vec3(.55,.72,1.)*uCl*(.15+.85*max(dot(N,T),0.))*2.2/(1.+q*1.5);}
-    e*=1.-.75*smoothstep(.34,.56,t.g);e+=ve*pow(max(dot(N,normalize(L+W)),0.),60.)*at*.8*step(.6,fract(sin(dot(floor(vW.xy*90.),vec2(12.99,78.23)))*43758.5));gl_FragColor=vec4(fin(e),1.);
+    e*=1.-.75*smoothstep(.34,.56,t.g);e+=ve*pow(max(dot(N,normalize(L+W)),0.),60.)*at*1.5*step(.5,fract(sin(dot(floor(vW.xy*90.),vec2(12.99,78.23)))*43758.5))*smoothstep(.62,.12,length(fract(vW.xy*90.)-.5)*1.4);gl_FragColor=vec4(fin(e),1.);
     #include <colorspace_fragment>
     }`});
 
@@ -84,7 +84,7 @@ const matVeine=t=>{const u={...U,uC0:{value:new T3.Color()},uC1:{value:new T3.Co
     vec3 amb=mix(mix(vec3(.24,.25,.35),vec3(.38,.38,.44),uJ),mix(vec3(.42,.53,.78),vec3(.62,.78,1.),uJ),M.y*.5+.5),so=soleil()*o;vec3 c=k*(amb*1.25+so*b*.95);
     vec3 R=reflect(-V,M);float fr=pow(1.-max(dot(M,V),0.),3.);c+=(cielB(R)*(.05+.35*fr)+so*pow(max(dot(R,uS),0.),36.)*1.3)*gros*dent;
     /* éclats : chaque grain renvoie la lumière sous un seul angle, il s'allume et s'éteint quand on bouge la tête */
-    {vec3 g=floor(vW*62.);float e=fract(sin(dot(g,vec3(12.99,78.23,37.72)))*43758.5);vec3 a=normalize(vec3(e,fract(e*57.),fract(e*131.))-.5);c+=mix(uC1,vec3(1.),.45)*step(.78,e)*pow(max(dot(a,V),0.),16.)*2.4*(.35+.65*uJ);}
+    {vec3 g=floor(vW*62.),z=abs(fract(vW*62.)-.5);float et=max(0.,1.-2.05*(z.x+z.y+5.*min(z.x,z.y))),e=fract(sin(dot(g,vec3(12.99,78.23,37.72)))*43758.5);vec3 a=normalize(vec3(e,fract(e*57.),fract(e*131.))-.5);c+=mix(uC1,vec3(1.),.45)*step(.60,e)*et*et*pow(max(dot(a,V),0.),14.)*8.*(.35+.65*uJ);}
     /* fêlures en étoile autour du point frappé */
     if(uFe>.01){float r=length(vS.xy),a=atan(vS.y,vS.x),z=0.;for(int j=0;j<9;j++){float J=float(j),hh=fract(sin(J*91.7)*437.5),A=J*.698+hh*.5+.22*sin(r*34.+J*3.)+.12*sin(r*90.+J),D=a-A;D=atan(sin(D),cos(D));z=max(z,step(abs(D),1.2)*smoothstep(.0042,.0012,abs(sin(D))*r)*step(r,uFe*(.14+.20*hh)));}
       z=max(z,smoothstep(.0045,.0015,abs(r-.055-.012*sin(a*5.)))*step(.45,uFe)*step(.2,fract(a*1.7)));c=mix(c,uC0*.12,z*.92);c=mix(c,mix(uC1,vec3(.85,.88,.92),.6)*(amb+so*b),smoothstep(.055*uFe,.0,r-(m-.5)*.03)*.85);}

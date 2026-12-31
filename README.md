@@ -133,7 +133,7 @@ Une troisième page, `/survol/` : toute l'arête du Hörnli à taille réelle, d
 Les scripts de `outils/cervin/` téléchargent les données ouvertes et fabriquent tous ces fichiers. Sources : ©swisstopo (swissSURFACE3D, swissALTI3D, SWISSIMAGE). Lointains : © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 
 ## Autres fichiers
-- `js/outils.js` : maths, bruit, textures
+- `js/outils.js` : maths, bruit, textures, et `Couture`, qui coud les formes rondes (piolets, Barnabé)
 - `js/son.js` : sons synthétisés
 - `js/paroi.js` : relief et matière de la glace, lumière commune
 - `js/oiseau.js` : le petit oiseau qui se pose sur l'index tendu

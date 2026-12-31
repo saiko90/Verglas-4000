@@ -25,17 +25,58 @@ function angles(p,s,vel,n){
   return{lat:Math.hypot(tr,ro*.45,Math.max(0,vl-15)*.4),att:Math.atan2(-p.dot(u),Math.max(.001,p.dot(i)))*DEG}}
 
 /* ----- Formes ----- */
+/* Le piolet : un tube d'aluminium ovale et courbé, deux poignées de gomme, une tête forgée, une lame et un marteau d'acier.
+   aM dit de quoi c'est fait : 0 la gomme, .35 l'aluminium peint, 1 l'acier */
 function geoPiolet(tint){
-  const L=[],tube=(pts,r,c,n=14)=>L.push([new T3.TubeGeometry(new T3.CatmullRomCurve3(pts.map(p=>V(...p))),n,r,7),c]);
-  tube([[0,-.06,0],[0,.05,.002],[0,.2,-.018],[0,.34,-.006],[0,.425,-.038]],.0125,0x20262c);
-  tube([[0,-.062,0],[0,.05,.002],[0,.075,-.001]],.0168,0x11161a,6);tube([[0,.12,-.008],[0,.17,-.015]],.0162,0x11161a,4);
-  tube([[0,.21,-.0185],[0,.3,-.012]],.0133,tint,6);
-  L.push([new T3.BoxGeometry(.03,.018,.05),tint,M4([0,-.066,-.012])],[new T3.BoxGeometry(.02,.014,.03),tint,M4([0,.095,-.022],[.35,0,0])]);
-  L.push([new T3.BoxGeometry(.03,.044,.066),0x8b969e,M4([0,.434,-.036],[-.1,0,0])],[new T3.BoxGeometry(.026,.03,.045),0x9aa6ae,M4([0,.436,.018])],[new T3.CylinderGeometry(.017,.019,.022,9),0xb4bfc6,M4([0,.436,.045],[Math.PI/2,0,0])]);
-  const sh=new T3.Shape(),haut=[[.04,.452],[.085,.459],[.13,.452],[.165,.432],[.192,.398]];sh.moveTo(.03,.418);for(const p of haut)sh.lineTo(...p);
-  for(let i=0;i<=9;i++){const k=i/9,f=lerp(.184,.06,k),y=.405+.026*Math.sin(k*2.2)-.006*k;sh.lineTo(f,y+.0045);sh.lineTo(f-.007,y-.0035)}sh.closePath();
-  const e=new T3.ExtrudeGeometry(sh,{depth:.0056,bevelEnabled:true,bevelSize:.0008,bevelThickness:.0008,bevelSegments:1});e.translate(0,0,-.0028);e.rotateY(Math.PI/2);L.push([e,0xc3ced5]);
-  return fusion(L)}
+  const C=Couture,B=C.bloc(),M=[],D=6.28319,co=new T3.Color(tint),T=[co.r,co.g,co.b],ALU=[.060,.070,.082],ACIER=[.60,.65,.70],GOMME=[.026,.029,.034],CREUX=[.010,.011,.014];
+  const part=(m,f)=>{f();while(M.length<B.P.length/3)M.push(m)},poser=(g,c,m)=>{const q=(g.index?g.toNonIndexed():g).clone();if(m)q.applyMatrix4(m);const a=q.attributes.position,b=B.P.length/3;for(let i=0;i<a.count;i++){B.P.push(a.getX(i),a.getY(i),a.getZ(i));B.C.push(...c);B.I.push(b+i)}};
+  /* l'axe du manche : sa courbe, tous les quatre centimètres depuis y = -.08, et sa pente */
+  const Z=[.0008,0,0,.0015,-.001,-.007,-.0135,-.018,-.0195,-.0175,-.0125,-.008,-.008,-.013,-.020],axe=y=>{const u=clamp((y+.08)/.04,1,Z.length-3.001),i=Math.floor(u),k=u-i,[a,b,c,d]=[Z[i-1],Z[i],Z[i+1],Z[i+2]];return[.5*(2*b+(c-a)*k+(2*a-5*b+4*c-d)*k*k+(3*b-a-3*c+d)*k*k*k),.5*(c-a+2*(2*a-5*b+4*c-d)*k+3*(3*b-a-3*c+d)*k*k)/.04]};
+  const coin=(a,e)=>{const c=Math.cos(a),s=Math.sin(a);return[Math.sign(c)*Math.abs(c)**(2/e),Math.sign(s)*Math.abs(s)**(2/e)]};
+  /* un manchon : des anneaux ovales enfilés sur l'axe. s(y,z) rend les demi-largeurs, c(y,z) la couleur ; z < 0 : devant, sous les doigts */
+  const manchon=(Y,nv,s,c,e=2.3)=>C.nappe(B,Y.length-1,nv,(u,v,i)=>{const y=Y[i][0],k=Y[i][1]??1,[z,p]=axe(y),n=Math.hypot(1,p),[cx,cz]=coin(v*D,e),[rx,rz]=s(y,cz),q=cz*rz*k;return[[cx*rx*k,y-p/n*q,z+q/n],c(y,cz,Y[i][2])]},true);
+  const pas=(a,b,n)=>[...Array(n+1)].map((_,i)=>[lerp(a,b,i/n)]);
+  /* une pièce de la tête : des sections le long de z. [z, demi-largeur, milieu, demi-hauteur] */
+  const bloc=(L,c,e=3.4,nv=20)=>C.nappe(B,L.length-1,nv,(u,v,i)=>{const[z,w,y,h]=L[i],[a,b]=coin(v*D,e);return[[a*w,y+b*h,z],c]},true);
+  /* le tube, peint au milieu, avec deux filets clairs */
+  part(.35,()=>manchon([...pas(-.052,.058,3),...pas(.100,.110,1),...pas(.174,.1865,2),[.187,1,1],[.1885,1,1],[.189,1,2],...pas(.192,.348,13).map(q=>[q[0],1,2]),[.3515,1,2],[.352,1,1],[.3535,1,1],[.354],...pas(.36,.415,5)],18,y=>{const h=ss(.33,.40,y);return[.0098+.0014*h,.0136+.0022*h]},(y,z,k)=>k===1?[.62,.60,.55]:k===2?mel(T,mel(T,[0,0,0],.55),ss(.24,.35,y)):ALU,2.6));
+  /* la poignée : gomme rainurée, quatre creux pour les doigts */
+  const rai=(y,p)=>ss(.30,.95,Math.abs(Math.sin(y/p*Math.PI))),bouts=(a,b,n)=>[[a,.80],[a+.0004,.93],[a+.0016],...pas(a+.004,b-.004,n),[b-.0016],[b-.0004,.93],[b,.80]];
+  part(0,()=>manchon(bouts(-.0545,.0505,42),16,(y,z)=>{const g=.0007*rai(y,.0078);return[.0149+g,.0163+g+(z<0?.0011*Math.cos((y+.004)/.0225*D)*z*z:0)]},y=>mel(CREUX,GOMME,rai(y,.0078))));
+  part(0,()=>manchon(bouts(.112,.172,22),16,y=>{const g=.0007*rai(y,.0085);return[.0126+g,.0162+g]},y=>mel(CREUX,GOMME,rai(y,.0085))));
+  /* la bague et le cran de l'index */
+  part(.35,()=>{manchon([[.0505,.86],[.0510,.96],[.0525],[.0570],[.0590,.95],[.0598,.82]],18,()=>[.0158,.0178],()=>T);C.boule(B,[0,.0600,-.0165],[.0088,.0066,.0205],T,[.26,0,0],10,14)});
+  /* le repose-main, en crochet sous le petit doigt */
+  part(.35,()=>C.tube(B,[[0,-.0530,.0195],[0,-.0545,.0180],[0,-.0595,.0100],[0,-.0620,-.0040],[0,-.0630,-.0190],[0,-.0620,-.0330],[0,-.0575,-.0450],[0,-.0505,-.0535],[0,-.0435,-.0575],[0,-.0423,-.0580]],(u,i)=>[.0006,.0085,.0135,.0156,.0156,.0150,.0138,.0118,.0070,.0006][i],T,14,.40));
+  /* la pique, au bout */
+  part(1,()=>{poser(new T3.CylinderGeometry(.0072,.0064,.0060,10),ACIER,M4([0,-.0680,.002]));poser(new T3.ConeGeometry(.0050,.0260,8),ACIER,M4([0,-.0835,.002],[Math.PI,0,0]))});
+  /* la tête forgée */
+  part(.80,()=>{bloc([[.0360,.0074,.4365,.0090],[.0220,.0088,.4345,.0118],[.0080,.0118,.4298,.0185],[-.0030,.0136,.4262,.0238],[-.0200,.0138,.4262,.0246],[-.0340,.0124,.4298,.0220],[-.0500,.0096,.4345,.0180],[-.0620,.0074,.4372,.0146],[-.0680,.0056,.4385,.0122],[-.0700,.0034,.4390,.0090]],[.105,.115,.130])});
+  /* le marteau, sa face à part pour que l'arête reste vive */
+  part(1,()=>{bloc([[.0330,.0088,.4365,.0098],[.0365,.0118,.4365,.0124],[.0380,.0128,.4365,.0134],[.0560,.0133,.4365,.0139],[.0580,.0122,.4365,.0128]],ACIER,4.6,20);bloc([[.0580,.0122,.4365,.0128],[.0581,.0001,.4365,.0001]],ACIER,4.6,20)});
+  /* la lame : dos bombé, treize dents qui retiennent, deux jours pour l'alléger */
+  part(1,()=>{const s=new T3.Shape();s.moveTo(.030,.4190);for(const p of[[.030,.4515],[.050,.4562],[.075,.4590],[.100,.4590],[.122,.4558],[.142,.4492],[.158,.4402],[.171,.4290],[.182,.4146],[.1890,.4030],[.1916,.3986]])s.lineTo(...p);s.lineTo(.1868,.3990);
+    for(let i=0;i<13;i++){const f=.1835-i*.0088,k=(.184-f)/.124,h=lerp(.0033,.0019,i/12),y=y0=>.4055+.026*Math.sin(y0*2.2)-.006*y0;s.lineTo(f,y(k)+h);s.lineTo(f-.0070,y(k+.056)-h)}s.lineTo(.0640,.4232);s.lineTo(.0500,.4205);s.closePath();
+    for(const[x,y,a,b,r]of[[.0830,.4432,.0078,.0033,.06],[.1070,.4430,.0070,.0030,-.12]]){const h=new T3.Path();h.absellipse(x,y,a,b,0,D,true,r);s.holes.push(h)}
+    const e=new T3.ExtrudeGeometry(s,{depth:.0020,bevelEnabled:true,bevelSize:.0008,bevelThickness:.0010,bevelSegments:1,curveSegments:9});e.translate(0,0,-.0010);e.rotateY(Math.PI/2);poser(e,ACIER)});
+  /* quatre boulons */
+  for(const s of[-1,1])for(const[y,z,x]of[[.4275,-.0135,.0142],[.4335,-.0420,.0117]]){part(.9,()=>poser(new T3.CylinderGeometry(.0044,.0050,.0022,6),[.17,.18,.20],M4([s*x,y,z],[.3,0,-s*Math.PI/2])));part(.35,()=>poser(new T3.CylinderGeometry(.0019,.0019,.0004,6),[.05,.055,.062],M4([s*(x+.0012),y,z],[.3,0,-s*Math.PI/2])))}
+  const g=C.fini(B);g.setAttribute('aM',new T3.Float32BufferAttribute(M,1));return g}
+/* l'acier renvoie le ciel et la neige, la gomme avale la lumière */
+const matOutil=()=>new T3.ShaderMaterial({vertexColors:true,uniforms:{...U,uB:{value:.0011}},
+  vertexShader:GL+`uniform float uB;attribute float aM;varying vec3 vW,vN,vC,vP;varying vec4 vF;varying float vM;
+  void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vP=position;vM=aM;vN=mat3(modelMatrix)*normal;vC=color;vec3 d=w.xyz-cameraPosition;float l=length(d);d/=l;vF=vec4(brumeB(d),1.-exp(-l*uB-max(l-1.3,0.)*uG));gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:GL+`varying vec3 vW,vN,vC,vP;varying vec4 vF;varying float vM;
+  void main(){vec3 N=normalize(vN),W=normalize(cameraPosition-vW);float n=texture2D(uN,vW.xz*.21+vW.y*.17).r,g=texture2D(uN,vP.zy*vec2(3.1,9.)+vP.x*5.).r,nv=max(dot(N,W),0.);
+  float l=dot(N,uS),b=smoothstep(-.02,.12,l+(n-.5)*.2)*.52+smoothstep(.36,.50,l+(n-.5)*.2)*.48,o=smoothstep(-.7,.7,vW.y-uL+(n-.5)*1.4);
+  vec3 amb=mix(mix(vec3(.13,.15,.24),vec3(.30,.30,.36),uJ),mix(vec3(.24,.34,.56),vec3(.50,.68,.92),uJ),N.y*.5+.5),so=soleil()*o;
+  float m=smoothstep(.5,1.,vM),k=smoothstep(.42,.58,g);vec3 c=vC*(.90+.20*k)*(amb+so*b)*(1.-.62*m);
+  vec3 r=reflect(-W,N),e=brumeB(r)*(.72+.28*smoothstep(-.35,.35,r.y));float f=pow(1.-nv,4.);
+  c+=e*mix(vec3(1.),vC*1.5,m)*(mix(.0,.10,step(.2,vM))+m*(.62+.22*k)+f*mix(.12,.55,step(.2,vM)));
+  float s=max(dot(r,uS),0.);c+=so*(pow(s,mix(10.,46.,m))*mix(.05,1.5,vM)+m*pow(s,8.)*.16);
+  c*=mix(.55,1.,smoothstep(.02,.20,nv));c=mix(c,vF.rgb,vF.a);gl_FragColor=vec4(fin(c),1.);
+  #include <colorspace_fragment>
+  }`});
 function geoBotte(cr=true){
   const L=[],b=(w,h,d,c,p,r)=>L.push([new T3.BoxGeometry(w,h,d),c,M4(p,r)]),s=new T3.SphereGeometry(1,10,8);
   b(.094,.022,.29,0x14181b,[0,.011,0]);L.push([s,0xd4581c,M4([0,.055,-.085],[0,0,0],[.049,.046,.066])],[s,0xd4581c,M4([0,.07,.04],[0,0,0],[.05,.066,.1])],[new T3.CylinderGeometry(.057,.052,.10,14),0x22292f,M4([0,.120,.050],[-.12,0,0])],[new T3.TorusGeometry(.0565,.0065,6,16),0x14181b,M4([0,.168,.044],[Math.PI/2-.12,0,0])]);

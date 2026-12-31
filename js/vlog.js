@@ -4,20 +4,6 @@
    Sur sa tablette on voit vraiment ce qu'elle filme : lui, et le grimpeur qui arrive dans son dos. On lui répond avec la main et avec la tête.
    Barnabé est un personnage inventé. Repère de la grotte : l'origine est au sol, sous l'entrée ; z négatif = vers le fond. */
 
-/* ----- De quoi coudre des formes ----- une nappe de points roulée en tube, avec ses couleurs, et des normales lisses jusque sur la couture */
-const Couture={bloc:()=>({P:[],C:[],I:[],co:[]}),
-  /* f(u,v) rend [[x,y,z],[r,v,b]] ; ferme : les deux bords en v se touchent ; dos : l'envers */
-  nappe(B,nu,nv,f,ferme,dos){const b=B.P.length/3;for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const[p,c]=f(i/nu,j/nv,i,j);B.P.push(p[0],p[1],p[2]);B.C.push(c[0],c[1],c[2])}
-    /* un tube fermé sait où est son dehors : loin du centre de ses anneaux. Le sens des mailles se règle tout seul */
-    if(ferme){const W=nv+1,P=B.P;let t=0,m=0;for(let i=0;i<nu;i++){let x=0,y=0,z=0;for(let j=0;j<nv;j++)for(const r of[i,i+1]){const k=(b+r*W+j)*3;x+=P[k];y+=P[k+1];z+=P[k+2]}x/=2*nv;y/=2*nv;z/=2*nv;for(let j=0;j<nv;j++){const A=(b+i*W+j)*3,Q=A+3,C=(b+(i+1)*W+j)*3,ux=P[Q]-P[A],uy=P[Q+1]-P[A+1],uz=P[Q+2]-P[A+2],vx=P[C]-P[A],vy=P[C+1]-P[A+1],vz=P[C+2]-P[A+2],n=(uy*vz-uz*vy)*(P[A]-x)+(uz*vx-ux*vz)*(P[A+1]-y)+(ux*vy-uy*vx)*(P[A+2]-z);t+=n;m+=Math.abs(n)}}if(Math.abs(t)>m*.2&&m>1e-12)dos=t<0}
-    for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=b+i*(nv+1)+j,q=a+1,c=a+nv+1,d=c+1;dos?B.I.push(a,c,q,q,c,d):B.I.push(a,q,c,q,d,c)}if(ferme)for(let i=0;i<=nu;i++)B.co.push([b+i*(nv+1),b+i*(nv+1)+nv]);return B},
-  /* ellipsoïde ; c : couleur ou fonction de la direction ; q : rotation (Euler) */
-  boule(B,p,r,c,q,nu=12,nv=16){const m=q?new T3.Matrix4().makeRotationFromEuler(new T3.Euler(...q)):null,w=V();return this.nappe(B,nu,nv,(u,v)=>{const f=u*Math.PI,a=v*6.28319,d=[Math.sin(f)*Math.cos(a),Math.cos(f),Math.sin(f)*Math.sin(a)];w.set(d[0]*r[0],d[1]*r[1],d[2]*r[2]);if(m)w.applyMatrix4(m);return[[p[0]+w.x,p[1]+w.y,p[2]+w.z],typeof c==='function'?c(d):c]},true)},
-  /* tube le long de points, rayon et couleur au choix */
-  tube(B,L,r,c,n=8,ecr=1){const p=L.map(q=>V(...q)),k=p.length-1;let x=null;const R=p.map((q,i)=>{const d=p[Math.min(i+1,k)].clone().sub(p[Math.max(0,i-1)]).normalize();x=x?x.addScaledVector(d,-d.dot(x)):V(1,0,0).addScaledVector(d,-d.x);if(x.lengthSq()<.02)x.set(0,0,1).addScaledVector(d,-d.z);x=x.clone().normalize();return[x,V().crossVectors(d,x)]});return this.nappe(B,k,n,(u,v,i)=>{const q=typeof r==='function'?r(u,i):r,a=v*6.28319,[X,Y]=R[i],o=p[i].clone().addScaledVector(X,Math.cos(a)*q).addScaledVector(Y,Math.sin(a)*q*ecr);return[o.toArray(),typeof c==='function'?c(u,v):c]},true)},
-  boite(B,p,d,c,q){const g=new T3.BoxGeometry(...d).toNonIndexed(),m=new T3.Matrix4().compose(V(...p),Q().setFromEuler(new T3.Euler(...(q||[0,0,0]))),V(1,1,1));g.applyMatrix4(m);const a=g.attributes.position,b=B.P.length/3;for(let i=0;i<a.count;i++){B.P.push(a.getX(i),a.getY(i),a.getZ(i));B.C.push(...c);B.I.push(b+i)}return B},
-  fini(B){const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(B.P,3));g.setIndex(B.I);g.computeVertexNormals();const N=g.attributes.normal;for(const[a,b]of B.co){const x=N.getX(a)+N.getX(b),y=N.getY(a)+N.getY(b),z=N.getZ(a)+N.getZ(b),l=Math.hypot(x,y,z)||1;N.setXYZ(a,x/l,y/l,z/l);N.setXYZ(b,x/l,y/l,z/l)}g.setAttribute('color',new T3.Float32BufferAttribute(B.C,3));return g}};
-
 /* ----- La lumière de la grotte ----- vRa, vRi : l'anneau lumineux de Barnabé ; vFl : le flash */
 const VL={vRa:{value:V()},vRi:{value:0},vFl:{value:0},vTw:{value:0}};
 const matVlog=(o={})=>new T3.ShaderMaterial({vertexColors:true,side:o.dos?T3.BackSide:o.deux?T3.DoubleSide:T3.FrontSide,defines:{...(o.roc?{ROC:1}:{}),...(o.brille?{BRILLE:1}:{}),...(o.lueur?{LUEUR:1}:{})},uniforms:{...U,...LF,...VL},
@@ -56,7 +42,6 @@ const matVlog=(o={})=>new T3.ShaderMaterial({vertexColors:true,side:o.dos?T3.Bac
 
 /* ----- Barnabé, pièce par pièce ----- chacune dans son repère, le visage tourné vers -z */
 const BN={jaune:[.72,.42,.035],ombre:[.40,.20,.02],violet:[.16,.055,.26],nuit:[.045,.040,.085],rouge:[.52,.035,.030],creme:[.70,.62,.48],turq:[.05,.36,.36],peau:[.62,.345,.225],rose:[.66,.24,.17],poil:[.095,.040,.016],noir:[.020,.020,.026],gris:[.22,.23,.26],orange:[.75,.23,.03]};
-const mel=(a,b,k)=>a.map((v,i)=>lerp(v,b[i],clamp(k)));
 function geoBarnabe(){const C=Couture,D=6.28319,G={};
   /* doudoune : des boudins cousus. rx, rz : demi-largeurs selon la hauteur */
   const boudin=(y,p,k=.055)=>{const f=y/p-Math.floor(y/p);return[1-k+k*1.5*Math.pow(Math.sin(f*Math.PI),.55),Math.pow(Math.sin(f*Math.PI),.4)]};

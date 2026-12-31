@@ -11,8 +11,8 @@ const Pos={mode:['assis','debout'].includes(reg.pos)?reg.pos:'auto',assis:false,
 
 /* ----- Fluidité : mesurée toute seule pendant qu'on joue, montrée au bilan ----- */
 const Flu={e:{},ep:'',t0:0,neuf(){this.e={};this.ep=''},
-  noter(ips){if(!Jeu.vr||Jeu.intro||!['marche','sol','grimpe','corde','crev','chute','tente','four'].includes(Jeu.etat))return;const k=epreuve();if(k!==this.ep){this.ep=k;this.t0=now}if(now-this.t0<3)return;const e=this.e[k]??={n:0,s:0,m:999};e.n++;e.s+=ips;e.m=Math.min(e.m,ips)},
-  texte(){const L=Object.entries(this.e);if(!L.length)return'';const n=L.reduce((a,[,e])=>a+e.n,0),s=L.reduce((a,[,e])=>a+e.s,0),[k,b]=L.reduce((a,b)=>b[1].m<a[1].m?b:a);return`${Math.round(s/n)} i/s en moyenne, ${b.m} au plus bas (${{glacier:'glacier',glace:'cascade',roche:'falaise',bivouac:'tempête'}[k]})`}};
+  noter(ips){if(!Jeu.vr||Jeu.intro||!['marche','sol','grimpe','corde','crev','chute','tente','four'].includes(Jeu.etat))return;const k=Vlog.ici?'grotte':epreuve();if(k!==this.ep){this.ep=k;this.t0=now}if(now-this.t0<3)return;const e=this.e[k]??={n:0,s:0,m:999};e.n++;e.s+=ips;e.m=Math.min(e.m,ips)},
+  texte(){const L=Object.entries(this.e);if(!L.length)return'';const n=L.reduce((a,[,e])=>a+e.n,0),s=L.reduce((a,[,e])=>a+e.s,0),[k,b]=L.reduce((a,b)=>b[1].m<a[1].m?b:a);return`${Math.round(s/n)} i/s en moyenne, ${b.m} au plus bas (${{glacier:'glacier',glace:'cascade',roche:'falaise',bivouac:'tempête',grotte:'grotte'}[k]})`}};
 
 /* ----- L'aventure : glacier, cascade, falaise, d'une traite ----- */
 const Av={t:[],s:null,occupe:false,
