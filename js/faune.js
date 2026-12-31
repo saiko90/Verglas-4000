@@ -123,7 +123,7 @@ const Bouquetins={N:4,L:[],pret:false,
 const replatY=(x,z)=>10.62+(fb(x*.6,z*.6,3)-.5)*.3+ss(-3.5,-9,z)*3.6+ss(2.6,8,Math.abs(x))*1.5-ss(-2.1,-1.15,z)*.42;
 const Faune={neuf(){Rapaces.neuf();Bouquetins.neuf()},
   /* un animal n'arrête jamais une ascension : en cas de pépin, il disparaît et le jeu continue */
-  vivre(o,dt){if(o.casse)return;try{o.maj(dt)}catch(e){o.casse=true;console.error(e);U.uAi.value.w=0;for(const m of[o.m,o.g2,...(o.L||[]).map(e=>e.m)])if(m?.isObject3D)m.visible=false}},
+  vivre(o,dt){if(o.casse)return;try{o.maj(dt)}catch(e){o.casse=true;console.error(e);U.uAi.value.w=0;for(const m of[o.m,o.g2,...(Array.isArray(o.L)?o.L:[]).map(e=>e.m)])if(m?.isObject3D)m.visible=false}},
   /* au sommet, l'aigle vient saluer, à hauteur des yeux */
   sommet(){const e=Rapaces.L[0];if(e&&Meteo.te<.3)Rapaces.passer(e,4.6,.35,1)}};
 Object.assign(S,{
