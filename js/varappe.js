@@ -6,22 +6,24 @@ const REGLES={facile:{corde:60,glace:10,roche:10},normal:{corde:13,glace:5,roche
 const regle=()=>REGLES[Jeu.niv]||REGLES.normal,dot=()=>regle()[LIEU];
 /* camp : la dernière vire atteinte, d'où l'on repart après un malaise ; vus : les vires déjà atteintes */
 const Va={coins:[],stock:STOCK.glace,base:V(.98,.5,0),camp:'pied',ou:'pied',vus:new Set(),par:[],tir:0,love:null};
-const coinG=geoCoinceur(),coinMat=matDecor({brille:true}),mainG=[geoMain(false),geoMain(true)],mainMat=matDecor({lampe:true});
+const coinG=geoCoinceur(),coinMat=matDecor({brille:true}),mainMat=matDecor({lampe:true});
 const brocheG=geoBroche(),degaineG=geoDegaine();
 Va.pied=new T3.Mesh(geoRelais(),coinMat);Va.pied.frustumCulled=false;sc.add(Va.pied);
 /* baudrier : on voit à sa taille ce qu'il reste à poser, et où tendre la main */
 Va.baud=new T3.Group();sc.add(Va.baud);
-{const sp=new T3.SphereGeometry(1,14,10),L=[[sp,0x2f6072,M4([0,.05,.012],[0,0,0],[.158,.225,.112])],[sp,0x22303a,M4([0,-.055,.012],[0,0,0],[.157,.135,.122])],[sp,0xe8641e,M4([0,.205,-.012],[0,0,0],[.075,.045,.06])],[new T3.TorusGeometry(.16,.017,8,30),0x22303a,M4([0,0,0],[Math.PI/2,0,0],[1.06,.82,1.5])],[new T3.BoxGeometry(.05,.05,.02),0x8b969e,M4([.05,0,-.135])],[new T3.TorusGeometry(.026,.007,7,14),0xe8641e,M4([0,-.035,-.142],[0,1.57,0],[1,1.3,1])]];for(const k of[-1,1])L.push([new T3.TorusGeometry(.05,.005,6,16,Math.PI),0xf0b429,M4([k*.178,-.012,0],[Math.PI,Math.PI/2,0],[1.3,.7,1])]);
+{const sp=new T3.SphereGeometry(1,14,10),L=[[sp,0x2f6072,M4([0,.03,.016],[0,0,0],[.154,.185,.098])],[sp,0x22303a,M4([0,-.055,.004],[0,0,0],[.173,.122,.136])],[sp,0xe8641e,M4([0,.150,-.030],[.5,0,0],[.055,.052,.034])],[new T3.TorusGeometry(.16,.017,8,30),0x22303a,M4([0,0,0],[Math.PI/2,0,0],[1.06,.82,1.5])],[new T3.BoxGeometry(.05,.05,.02),0x8b969e,M4([.05,0,-.135])],[new T3.TorusGeometry(.026,.007,7,14),0xe8641e,M4([0,-.035,-.142],[0,1.57,0],[1,1.3,1])]];for(const k of[-1,1])L.push([new T3.TorusGeometry(.05,.005,6,16,Math.PI),0xf0b429,M4([k*.178,-.012,0],[Math.PI,Math.PI/2,0],[1.3,.7,1])]);
  const m=new T3.Mesh(fusion(L),matDecor());m.frustumCulled=false;Va.baud.add(m);
  Va.rack={};for(const[l,g,r]of[['glace',brocheG,[-Math.PI/2,0,0]],['roche',coinG,[0,0,0]]]){const n=STOCK[l],i=new T3.InstancedMesh(g,coinMat,n);i.frustumCulled=false;for(let j=0;j<n;j++){const k=j%2?1:-1,z=-.055+Math.floor(j/2)*.036;i.setMatrixAt(j,M4([k*.186,-.05,z],[r[0],0,k*.12]))}Va.rack[l]=i;Va.baud.add(i)}}
-/* jambes : hanche, genou, cheville */
-const jambeG=(()=>{const g=new T3.CylinderGeometry(.062,.07,1,10,1,true);g.translate(0,.5,0);return fusion([[g,0x26343f]])})(),genouG=fusion([[new T3.SphereGeometry(.066,10,8),0x26343f]]);
-Va.jambes=[0,1].map(()=>[jambeG,jambeG,genouG].map(g=>{const m=new T3.Mesh(g,mainMat);m.frustumCulled=false;sc.add(m);return m}));
-function jambes(vis){Va.jambes.forEach((J,i)=>{for(const m of J)m.visible=vis;if(!vis)return;const k=i?1:-1,b=bottes[i],h=cote(k*.085,-.84,.04).add(tete.p),c=b.p.clone().add(cote(0,.31,.075)),d=c.clone().sub(h),l=d.length(),A=.4,B=.34,x=clamp((A*A-B*B+l*l)/(2*l),.05,l),y=Math.sqrt(Math.max(0,A*A-x*x)),g=h.clone().addScaledVector(d,x/l).add(cote(k*.88,.12,-.25).normalize().multiplyScalar(y));
-  tendre(J[0],h,g);tendre(J[1],g,c);J[2].position.copy(g)})}
+/* jambes : hanche, genou, cheville. Longueurs d'un adulte, à l'échelle de la taille mesurée quand on joue debout : debout, elles sont droites */
+const membre=(R,n=14)=>{const g=new T3.CylinderGeometry(1,1,1,n,R.length-1,true),p=g.attributes.position,C=[],c=new T3.Color(),m=R.length-1;for(let i=0;i<p.count;i++){const j=Math.round((.5-p.getY(i))*m),[y,r,k]=R[m-j];p.setXYZ(i,p.getX(i)*r,y,p.getZ(i)*r);c.set(k);C.push(c.r,c.g,c.b)}g.setAttribute('color',new T3.Float32BufferAttribute(C,3));g.computeVertexNormals();return g};
+const PAN=0x26343f,GUE=0x2f4c5b,cuisseG=membre([[-.06,.070,PAN],[0,.090,PAN],[.18,.091,PAN],[.5,.080,PAN],[.8,.070,PAN],[1,.066,PAN]]),tibiaG=membre([[0,.056,GUE],[.03,.060,GUE],[.05,.0585,0xe8641e],[.09,.0585,0xe8641e],[.11,.061,GUE],[.34,.070,GUE],[.60,.071,GUE],[.625,.074,GUE],[.64,.066,PAN],[.8,.065,PAN],[1,.063,PAN]]),genouG=fusion([[new T3.SphereGeometry(.0675,12,9),PAN]]);
+Va.jambes=[0,1].map(()=>[cuisseG,tibiaG,genouG].map(g=>{const m=new T3.Mesh(g,mainMat);m.frustumCulled=false;sc.add(m);return m}));
+const taille1=()=>Jeu.vr&&!Pos.assis&&Pos.h?clamp(Pos.h/1.66,.84,1.2):1;
+function jambes(vis){const s=taille1(),A=.42*s,B=.40*s;Va.gen=lerp(Va.gen??1,['marche','sol','sommet'].includes(Jeu.etat)?1:0,.08);Va.jambes.forEach((J,i)=>{for(const m of J)m.visible=vis;if(!vis)return;const k=i?1:-1,b=bottes[i],h=cote(k*.086,-.69*s,.075).add(tete.d),c=V(0,.115,.045).applyQuaternion(b.m.quaternion).add(b.p),d=c.clone().sub(h),l=d.length(),x=clamp((A*A-B*B+l*l)/(2*l),.05,l),y=Math.sqrt(Math.max(0,A*A-x*x)),v=cote(lerp(k*.88,k*.16,Va.gen),lerp(.12,0,Va.gen),lerp(-.25,-1,Va.gen));v.addScaledVector(d,-v.dot(d)/(l*l)).normalize();const g=h.clone().addScaledVector(d,x/l).addScaledVector(v,y);
+  tendre(J[0],h,g);tendre(J[1],c,g);J[2].position.copy(g)})}
 const segs=[...Array(17)].map(()=>{const m=cordeM();m.visible=false;return m});
-for(const a of P){a.mains=mainG.map(g=>{const m=new T3.Mesh(g,mainMat);m.scale.x=a.k;m.frustumCulled=false;m.visible=false;sc.add(m);return m});a.cm=new T3.Mesh(coinG,coinMat);a.cm.visible=false;a.cm.frustumCulled=false;sc.add(a.cm);
-  a.mapM=repere(V(0,-1,0),V(-a.k,0,0));a.bm=new T3.Mesh(brocheG,coinMat);a.bm.visible=false;a.bm.frustumCulled=false;sc.add(a.bm);a.br=null;a.coin=false;a.h=null;a.sec=0;a.pp=V();a.lp=V();a.vp=0}
+for(const a of P){a.cm=new T3.Mesh(coinG,coinMat);a.cm.visible=false;a.cm.frustumCulled=false;sc.add(a.cm);
+  a.mapM=a.w0q.clone().multiply(QX.clone().invert());a.bm=new T3.Mesh(brocheG,coinMat);a.bm.visible=false;a.bm.frustumCulled=false;sc.add(a.bm);a.br=null;a.coin=false;a.h=null;a.sec=0;a.pp=V();a.lp=V();a.vp=0}
 Object.assign(S,{
   prise(p,q){if(!this.x)return;const o=this.ou(p,0),t=this.x.currentTime;this.br(o,t,.05,.55,900+500*q,.9);this.br(o,t+.02,.13,.16,3300,1.2);this.to(o,t,.07,.3*q+.1,150,80)},
   clac(p){if(!this.x)return;const o=this.ou(p),t=this.x.currentTime;for(const[u,f]of[[0,1700],[.07,2300],[.21,3100],[.25,2500]]){this.br(o,t+u,.03,.45,f,2.2);this.to(o,t+u,.06,.12,f*1.3)}},
@@ -30,7 +32,7 @@ Object.assign(S,{
   eboule(p,k=1){if(!this.x)return;const o=this.ou(p),t=this.x.currentTime;this.br(o,t,.25,.9*k,420,.7,'lowpass');for(let i=0;i<9;i++){const u=t+rnd(.8*k);this.br(o,u,.05+rnd(.05),.4,700+rnd(1100),1.5);this.to(o,u,.06,.16,190+rnd(120),90)}}});
 
 /* assis, les cuisses gênent : la zone est un peu plus haute, plus en avant et plus large */
-const aLaTaille=a=>Pos.assis?a.hp.distanceTo(cote(a.k*.22,-.6,-.07).add(tete.p))<.29:a.hp.distanceTo(cote(a.k*.2,-.68,.02).add(tete.p))<.24;
+const aLaTaille=a=>Pos.assis?a.hp.distanceTo(cote(a.k*.22,-.6,-.07).add(tete.d))<.29:a.hp.distanceTo(cote(a.k*.2,-.68,.02).add(tete.d))<.25;
 const bassin=()=>[tete.p.x,tete.p.y-.6];
 function trouver(x,y,z,r){ /* prise la plus proche, ou n'importe quel point d'une fissure */
   let b=null,bd=r;for(const h of prises){if(h.cassee)continue;const d=Math.hypot(h.x-x,h.y-y,(h.p.z-z)*(z===undefined?0:.8)||0);if(d<bd){bd=d;b=h}}
@@ -101,7 +103,7 @@ const qualiteBroche=(x,y)=>{const g=glace(x,y);return clamp((g.fin>.5?.2:lerp(1,
 function poserBroche(c,n,q,a){const m=new T3.Group(),b=new T3.Mesh(brocheG,coinMat),d=new T3.Mesh(degaineG,coinMat);b.quaternion.setFromUnitVectors(V(0,0,1),n);b.position.copy(c).addScaledVector(n,.018);d.position.copy(c).addScaledVector(n,.034);m.add(b,d);sc.add(m);S.clac(c);Eclats.glace(c,n,6,.7);
   protege({x:c.x,y:c.y,p:c.clone().addScaledVector(n,.04).add(V(0,-.21,.01)),q,m,nom:'Broche',fem:'e'},'Broche',a,q<.45?(glace(c.x,c.y).fin>.5?'trop peu de glace ici':'mauvaise glace, elle tiendra mal'):'')}
 function viderCoins(){for(const c of Va.coins)if(c.m)sc.remove(c.m);Va.coins.length=0;Va.stock=dot();Va.ou='';Va.tir=0;Va.poserBase();for(const h of prises){if(h.cassee&&!h.off)falaise.peindre(h,h.fragile?'fendue':'');h.cassee=!!h.off;h.usee=0}for(const a of P){a.coin=false;a.br=null;a.h=null;a.sec=0}}
-function cordes(vis){for(const s of segs)s.visible=false;Va.pied.visible=Jeu.etat!=='sommet'&&!Jeu.glacier;Va.baud.visible=vis;jambes(vis);if(!vis)return;Va.baud.position.copy(cote(0,-.7,.03)).add(tete.p);Va.baud.rotation.y=Jeu.cap;for(const l in Va.rack){Va.rack[l].visible=l===LIEU;Va.rack[l].count=Math.max(0,Va.stock-P.filter(a=>a.coin||a.br).length)}const L=[...(Jeu.glacier?[]:[Va.base]),...(LIEU==='roche'?Va.coins:[...Va.coins].sort((a,b)=>a.y-b.y)).map(c=>c.p),...Va.fil().slice(Va.coins.length||!Jeu.glacier?1:0)];if(L.length>segs.length)L.splice(1,L.length-segs.length);for(let i=1;i<L.length;i++){segs[i].visible=true;tendre(segs[i],L[i-1],L[i])}}
+function cordes(vis){for(const s of segs)s.visible=false;Va.pied.visible=Jeu.etat!=='sommet'&&!Jeu.glacier;Va.baud.visible=vis;jambes(vis);if(!vis)return;Va.baud.position.copy(cote(0,-.7,.085)).add(tete.d);Va.baud.scale.set(.93,1,.80);Va.baud.rotation.y=Jeu.cap;for(const l in Va.rack){Va.rack[l].visible=l===LIEU;Va.rack[l].count=Math.max(0,Va.stock-P.filter(a=>a.coin||a.br).length)}const L=[...(Jeu.glacier?[]:[Va.base]),...(LIEU==='roche'?Va.coins:[...Va.coins].sort((a,b)=>a.y-b.y)).map(c=>c.p),...Va.fil().slice(Va.coins.length||!Jeu.glacier?1:0)];if(L.length>segs.length)L.splice(1,L.length-segs.length);for(let i=1;i<L.length;i++){segs[i].visible=true;tendre(segs[i],L[i-1],L[i])}}
 
 /* ----- Relais : à chaque vire, deux points scellés. On s'y vache en arrivant, on y remonte la corde en trois tractions, et tous les coinceurs reviennent avec ----- */
 Va.poserBase=function(){if(LIEU!=='roche'){this.base.set(.98,.5,F(.98,.5)+.09);this.pied.position.set(.98,.56,F(.98,.56)+.02);if(this.reliefs)this.reliefs.visible=false;return}
@@ -187,7 +189,7 @@ function broches(a,dt){
   else{tmpQ.copy(b.q0).invert().multiply(a.hq);const roul=Math.abs(2*Math.atan2(tmpQ.z,tmpQ.w));b.q0.copy(a.hq);const dx=Jeu.mode==='doux';b.v+=dt*(dx?.75:.28)+(roul>3?0:roul)/(dx?14:9);b.s-=dt;if(b.s<0){b.s=.11;S.visse(b.c);hap(a,.3,30);Eclats.glace(b.c,b.n,1,.5)}
     if(b.v>=1){const an=Math.acos(clamp(-b.d.dot(b.n),-1,1))*DEG;poserBroche(b.c,b.n,qualiteBroche(b.c.x,b.c.y)*lerp(1,.3,ss(18,55,an)),a);a.br=null;a.arme=false}}
   return true}
-function voirBroche(a){a.bm.visible=!!a.br&&Jeu.etat!=='menu';if(!a.br)return;const b=a.br,d=b.d;if(b.c)a.bm.position.copy(b.c).addScaledVector(d,-.172*(1-b.v)-.018);else a.bm.position.copy(a.hp).addScaledVector(d,.045);a.bm.quaternion.setFromUnitVectors(V(0,0,-1),d);if(b.c)a.bm.rotateZ(b.v*22)}
+function voirBroche(a){a.bm.visible=!!a.br&&Jeu.etat!=='menu';if(!a.br)return;const b=a.br,d=b.d;if(b.c)a.bm.position.copy(b.c).addScaledVector(d,-.172*(1-b.v)-.018);else Mains.pincee(a,a.bm.position);a.bm.quaternion.setFromUnitVectors(V(0,0,-1),d);if(b.c)a.bm.rotateZ(b.v*22)}
 
 /* ----- Mains : casque ----- */
 const dgt=V(),pau=V();
@@ -208,15 +210,12 @@ function mainsNues(dt){
           else{const h=trouver(a.pp.x,a.pp.y,a.pp.z,R0)||Va.brin(a.pp,R0);if(h&&h!==a.vu&&!h.libre)hap(a,.14,14);a.vu=h;if(!h&&appui&&now-(Va.glace||-9)<.05&&now>(Va.gd||0)){Va.gd=now+2.5;S.ting(a.pp);hap(a,.4,40);etiquette(a.pp.clone().add(V(0,.13,.1)),'Bouchée par la glace','cherche une prise à côté',AMBRE,1.8)}if(h&&appui)prendre(a,h,h.ty==='fissure'?ss(.4,.8,Math.abs(pau.x*(h.fy??1)-pau.y*(h.tx||0))):1)}}}}
     /* image de la main */
     let p=a.hp,q=a.hq;if(a.etat==='plante'&&a.h){if(!a.gp){a.gp=V();a.gq=Q()}poseMain(a.h,a.k,a.gp,a.gq);if(a.ver<1)a.gp.addScaledVector(a.h.n,.022*(1-a.ver)).y-=.05*Math.min(1,(a.gl||0)*3);p=a.gp;q=a.gq}
-    a.p.copy(p);a.q.copy(q);if(a.tr>0){a.tr-=dt;const k=doux(clamp(1-a.tr/.12));a.p.lerpVectors(a.tp,p,k);a.q.copy(a.tq).slerp(q,k)}
+    a.p.copy(p);a.q.copy(q);if(a.tr>0)a.tr-=dt;
     if(a.bge&&a.etat==='plante'){const j=.0032*a.bge;a.p.x+=rnd(-j,j);a.p.y+=rnd(-j,j)}
-    imageMain(a,dt,a.etat==='plante'||a.coin||a.oc||a.mar?1:0);
-    a.cm.visible=a.coin&&Jeu.etat!=='menu';if(a.coin){a.cm.position.set(0,.085,-.03).applyQuaternion(a.q).add(a.p);a.cm.quaternion.copy(a.q)}
+    imageMain(a,dt,a.etat==='plante'&&a.h?'prise':'main');
+    a.cm.visible=a.coin&&Jeu.etat!=='menu';if(a.coin)Mains.coinceur(a)
   }
 }
-function imageMain(a,dt,ferme){a.mains.forEach((m,i)=>{m.visible=i===ferme&&Jeu.etat!=='menu';m.position.copy(a.p);m.quaternion.copy(a.q)});
-  const po=t0.set(0,-.05,.01).applyQuaternion(a.q).add(a.p),ep=t1.set(a.k*.2,-.3,.03).applyQuaternion(rig.quaternion).add(tete.p);ep.lerp(po,.45);ep.y-=.27;ep.add(tv.copy(cote(a.k*.09,0,0)));a.bras.position.copy(po);a.bras.lookAt(ep)}
-
 /* ----- Mains : souris ou doigt ----- */
 const rq=[repere(V(-.12,.75,-.6),V(.75,-.1,-.5)),repere(V(.12,.75,-.6),V(-.75,-.1,-.5))];
 function platRoche(dt){
@@ -255,4 +254,4 @@ function coincer(){if(!joue()||geste||P.some(a=>a.vise))return;const dit=(a,b)=>
 /* ----- Passage d'un mur à l'autre ----- */
 async function changerMur(l){if(l===lieu())return;if(Jeu.glacier&&Jeu.etat!=='menu')Jeu.etat='sol';Jeu.aventure=l==='aventure';Jeu.tempete=l==='bivouac';memo.ecrire({parcours:l});reparer();Traces.vide();if(l==='roche'||Jeu.tempete||Jeu.aventure)falaise.faire(sc),Four.faire();if(l==='glacier'||Jeu.aventure)Glacier.faire(sc);
   Jeu.glacier=l==='glacier'||Jeu.aventure;mettreLieu(l==='roche'||Jeu.tempete?'roche':'glace');Tente.annuler();viderCoins();if(Glacier.pret){Jeu.aventure?Glacier.o.set(0,-YM,-ZM):Glacier.o.set(0,0,0);Glacier.poser0()}appliquerMur()}
-function appliquerMur(){const r=LIEU==='roche';Va.poserBase();mur.m.visible=!r;Vide.voir(LIEU);if(falaise.g)falaise.g.visible=r;if(r)falaise.chauffer();Decor.stalac.visible=Decor.glacon.visible=!r;for(const a of P){a.g.visible=a.gant.visible=!r;a.mains.forEach(m=>m.visible=false);a.cm.visible=a.bm.visible=false}for(const b of bottes)b.m.geometry=r?botteR:botteG;Traces.m.visible=!r;Glacier.voir()}
+function appliquerMur(){const r=LIEU==='roche';Va.poserBase();mur.m.visible=!r;Vide.voir(LIEU);if(falaise.g)falaise.g.visible=r;if(r)falaise.chauffer();Decor.stalac.visible=Decor.glacon.visible=!r;for(const a of P){a.g.visible=!r;a.cm.visible=a.bm.visible=false}for(const b of bottes)b.m.geometry=r?botteR:botteG;Traces.m.visible=!r;Glacier.voir()}

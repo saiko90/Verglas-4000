@@ -48,7 +48,7 @@ const Tente={phase:'sac',rot:0,o:V(),c:V(),k:[0,0],pit:[],ouv:0,porte:0,feu:fals
   refaire(s){rig.position.y=s.av?.y??rig.position.y;tete.p.set(s.x,rig.position.y+1.6,0);this.neuf();this.poser({x:s.x,y:s.y});this.k=[1,1];this.fixer();this.phase='ouverte';this.ouv=1;Sac.st.tente=0;this.av=s.av;this.suite=s.suite;this.eau=s.eau;this.chaud=s.chaud;if(s.base&&this.enParoi())Va.relais('tente',V(this.c.x,this.c.y,F(this.c.x,this.c.y)+.09));Jeu.el=null;Jeu.etat='tente';const p=this.pt(0,0,.38);placer(p.x,this.o.y+TETE-tete.l.y,p.z,true)},
   async sortir(a){if(this.occupe||Jeu.etat!=='tente')return;if(this.porte>.5){this.dit(this.pt(0,.8,.95),'Ouvre d\u2019abord la porte','descends la fermeture',AMBRE);return}this.occupe=true;S.clac(this.pt(.5,.9,.9));await fondu(1,.35);if(Jeu.etat!=='tente'){this.occupe=false;return}for(const a of P){if(a.oc)Sac.rendre(a);a.oc=null}this.dehors();note('sort');await fondu(0,.6);this.occupe=false;
     if(Vie.dormi&&!this.suite&&LIEU==='roche'){this.suite=true;Tuto.lancer(rig.position.y>PLAT.soleil.y-.5?'fin':rig.position.y>PLAT.grande.y-.6?'haut':'matin')}},
-  dehors(){const v=this.av||{y:0,e:'sol',x:0,z:1};if(this.feu){this.feu=false;S.rechaud(false)}Sac.ouvert=false;for(const a of P)for(const m of a.mains)m.visible=false;
+  dehors(){const v=this.av||{y:0,e:'sol',x:0,z:1};if(this.feu){this.feu=false;S.rechaud(false)}Sac.ouvert=false;
     if(v.e==='marche'){Jeu.etat='marche';placer(v.x,v.y,v.z,false);for(const b of Glacier.b){b.pl=false;b.t=0}Glacier.voir();return}
     /* en pleine paroi, on ressort debout sur le toit, vaché aux pitons, si des prises sont à portée de là ; sinon à côté */
     if(LIEU==='roche'&&this.mur&&v.e!=='sol'){const x=clamp(this.c.x,-bordX(),bordX()),y=this.o.y+1.52;let z=-9;for(let u=.3;u<2;u+=.12)z=Math.max(z,F(x,y+u));if(z-F(x,y+.2)<.6&&prises.some(h=>!h.off&&!h.cassee&&!h.fragile&&h.z!=='g'&&Math.abs(h.x-x)<.68&&h.y-y>1.1&&h.y-y<2)){Jeu.etat='corde';Jeu.el=null;resetPieds();placer(x,y,F(x,y+1.6)+(Jeu.vr?.62:.86),false);for(const b of bottes)b.p.set(x+b.k*.14,y,F(x,y+.1)+.3);for(const a of P)a.hp.copy(tete.p).add(V(a.k*.3,-.5,-.3));wait(.7).then(()=>etiquette(tete.p.clone().add(V(0,.02,-.5)),'Debout sur ta tente','ta base : la corde repart d\u2019ici',EAU,2.6));return}}
@@ -95,7 +95,7 @@ const Tente={phase:'sac',rot:0,o:V(),c:V(),k:[0,0],pit:[],ouv:0,porte:0,feu:fals
 
   /* ----- Dedans : corps, mains et matériel ----- */
   vie(dt){for(const a of P){if(Jeu.vr){a.hp.copy(a.hl).applyQuaternion(rig.quaternion).add(rig.position);a.hq.copy(rig.quaternion).multiply(a.grip.quaternion).multiply(a.mapM);Sac.main(a,dt)}else{const w=a.pl;pb.set(a.k*.27,-.42,-.5).applyQuaternion(tete.w).add(tete.p);const k=1-Math.exp(-9*dt);a.hp.lerp(pb,k);a.hq.slerp(qb.copy(tete.w).multiply(rq[a.i]),k)}
-      a.p.copy(a.hp);a.q.copy(a.hq);imageMain(a,dt,Jeu.vr&&(a.oc||a.b.serre||a.b.gach)?1:0)}},
+      a.p.copy(a.hp);a.q.copy(a.hq);imageMain(a,dt)}},
   maj(dt){const ph=this.phase,E=Jeu.etat,vis=E!=='menu'&&ph!=='sac',ouv=this.ouv;if(this.vu&&(this.vu.t-=dt)<=0)this.vu=null;this.lab.m.visible=!!this.vu&&E!=='menu';
     /* pitons, rouleau, sangle */
     this.pits.forEach((m,i)=>{m.visible=vis&&!!this.pit[i];if(m.visible){this.tetePiton(i,m.position);m.quaternion.setFromUnitVectors(V(0,0,-1),this.pit[i].d);m.scale.set(1,1,this.mur?1:4.2);const at=ph==='clous'&&this.k[i]<1;m.material.uniforms.uC2.value=at?.5+.5*Math.sin(now*6+i):0}});

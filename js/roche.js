@@ -210,21 +210,13 @@ const falaise={pret:false,B:[],
     if(x>4.2&&y>4.8&&y<8.2){const d=surVeine(x,y)+.05*(n2(x*9,y*9)-.5);c.lerp(QZ,ss(.075,.045,d))}return c}};
 const TON1=new T3.Color(.27,.215,.165),TON2=new T3.Color(.135,.15,.19),TON3=new T3.Color(.335,.262,.175),TON4=new T3.Color(.30,.19,.13),QZ=new T3.Color(.60,.585,.57);
 
-/* ----- Mains nues ----- repère : +Y = les doigts, -Z = la paume, pouce vers -X pour la main droite */
-function geoMain(prise){
-  const s=new T3.SphereGeometry(1,9,7),PEAU=0xd9a07c,MAG=0xe9e4dd,TAPE=0xf1efe9,L=[[s,PEAU,M4([0,-.002,.004],[0,0,0],[.041,.046,.018])],[s,PEAU,M4([-.026,-.012,-.008],[0,0,.5],[.017,.03,.016])]];
-  const os=(a,b,r,k)=>{const d=V(...b).sub(V(...a)),l=d.length(),m=V(...a).add(V(...b)).multiplyScalar(.5),q=Q().setFromUnitVectors(V(0,1,0),d.divideScalar(l));L.push([new T3.CapsuleGeometry(r,l,2,7),k,new T3.Matrix4().compose(m,q,V(1,1,1))])};
-  for(let j=0;j<4;j++){const x=-.0285+j*.019,y=.041-Math.abs(j-1.2)*.0045,lo=1-Math.abs(j-1.3)*.09;
-    if(prise){os([x,y,.002],[x,y+.033*lo,-.006],.0092,PEAU);os([x,y+.033*lo,-.006],[x,y+.044*lo,-.031],.0086,j%2?TAPE:PEAU);os([x,y+.044*lo,-.031],[x,y+.03*lo,-.046],.0082,MAG)}
-    else{os([x,y,.002],[x*1.08,y+.036*lo,-.003],.0092,PEAU);os([x*1.08,y+.036*lo,-.003],[x*1.12,y+.062*lo,-.012],.0086,j%2?TAPE:PEAU);os([x*1.12,y+.062*lo,-.012],[x*1.14,y+.079*lo,-.024],.008,MAG)}}
-  if(prise){os([-.036,.0,-.006],[-.047,.026,-.02],.0102,PEAU);os([-.047,.026,-.02],[-.035,.043,-.034],.0092,MAG)}else{os([-.036,-.002,-.006],[-.062,.02,-.012],.0102,PEAU);os([-.062,.02,-.012],[-.071,.044,-.018],.0092,MAG)}
-  return fusion(L)}
+/* ----- La main sur la prise ----- repère : +Y = les doigts, -Z = la paume, pouce vers -X pour la main droite */
 const repere=(doigts,paume,o=Q())=>{const y=doigts.clone().normalize(),z=paume.clone().negate();z.addScaledVector(y,-z.dot(y)).normalize();const x=V().crossVectors(y,z);return o.setFromRotationMatrix(new T3.Matrix4().makeBasis(x,y,z))};
 function poseMain(h,k,p,q){ /* main posée sur la prise h */
-  const n=h.n,i=n.clone().negate();let d,pa;
-  if(h.ty==='bac'){d=V(0,.86,0).addScaledVector(i,.5);pa=V(0,-.5,0).addScaledVector(i,.86)}else if(h.ty==='corde'||h.ty==='coin'){d=V(-k,.15,0);pa=i.clone()}else if(h.ty==='fissure'){d=V(0,.3,0).addScaledVector(i,.95);pa=Math.abs(h.tx||0)>.7?V(0,-1,0):V(-k,0,0)}else if(h.ty==='inversee'){d=i.clone().add(V(0,.1,0));pa=V(0,1,0)}else{d=V(0,1,0).addScaledVector(i,h.ty==='plat'?.35:.12);pa=i.clone()}
-  repere(d,pa,q);q.premultiply(Q().setFromAxisAngle(n,h.ty==='fissure'?0:h.roll*.8-k*.12));
-  p.copy(h.p).addScaledVector(n,h.ty==='plat'?.095:h.ty==='fissure'?.05:h.ty==='inversee'?.075:.075).add(V(0,h.ty==='bac'?-.018:h.ty==='inversee'?-.055:h.ty==='fissure'?0:-.03,0))}
+  if(h.ty==='corde'||h.ty==='coin')return Mains.surCorde(h,k,p,q);
+  if(h.ty!=='fissure')return Mains.surPrise(h,k,p,q);
+  /* dans une fente : la main à plat, enfoncée jusqu'aux jointures, le pouce au-dessus */
+  const n=h.n,i=n.clone().negate();repere(V(0,.3,0).addScaledVector(i,.95),Math.abs(h.tx||0)>.7?V(0,-1,0):V(-k,0,0),q);q.premultiply(Q().setFromAxisAngle(n,0));p.copy(h.p).addScaledVector(n,.036)}
 
 /* ----- Coinceurs ----- */
 function geoCoinceur(){const c=(r,h,k,p,o)=>[new T3.CylinderGeometry(r,r,h,9),k,M4(p,o)],Z=[0,0,Math.PI/2];return fusion([[new T3.CylinderGeometry(.021,.021,.007,10,1,false,0,3.9),0xc6d0d6,M4([-.011,.012,0],[0,0,Math.PI/2])],[new T3.CylinderGeometry(.021,.021,.007,10,1,false,2.6,3.9),0xb3bec5,M4([-.003,.012,0],Z)],[new T3.CylinderGeometry(.021,.021,.007,10,1,false,0,3.9),0xc6d0d6,M4([.006,.012,0],Z)],[new T3.CylinderGeometry(.021,.021,.007,10,1,false,2.6,3.9),0xb3bec5,M4([.014,.012,0],Z)],c(.0035,.036,0x3a444c,[0,.012,0],Z),c(.0045,.09,0x5a666e,[0,-.036,0]),[new T3.BoxGeometry(.036,.01,.012),0xf0b429,M4([0,-.045,0])],[new T3.TorusGeometry(.013,.0035,6,12),0x3a444c,M4([0,-.09,0])],[new T3.BoxGeometry(.012,.07,.003),0xd8432b,M4([0,-.135,0])],[new T3.TorusGeometry(.015,.004,6,12),0xc3ced5,M4([0,-.183,0],[0,0,0],[.8,1.3,1])]])}

@@ -36,17 +36,9 @@ function geoPiolet(tint){
   for(let i=0;i<=9;i++){const k=i/9,f=lerp(.184,.06,k),y=.405+.026*Math.sin(k*2.2)-.006*k;sh.lineTo(f,y+.0045);sh.lineTo(f-.007,y-.0035)}sh.closePath();
   const e=new T3.ExtrudeGeometry(sh,{depth:.0056,bevelEnabled:true,bevelSize:.0008,bevelThickness:.0008,bevelSegments:1});e.translate(0,0,-.0028);e.rotateY(Math.PI/2);L.push([e,0xc3ced5]);
   return fusion(L)}
-function geoGant(tint){
-  const s=new T3.SphereGeometry(1,10,8),L=[[s,0x23303a,M4([.012,0,.012],[0,0,0],[.034,.047,.042])]];
-  for(let j=0;j<4;j++){const y=.034-j*.0225;L.push([s,0x2b3a45,M4([.006,y,-.022],[0,0,0],[.029,.0128,.021])],[s,0x1b262e,M4([-.02,y,-.004],[0,0,0],[.014,.0122,.021])])}
-  L.push([s,0x2b3a45,M4([-.016,.044,.004],[0,0,.6],[.013,.026,.016])],[s,tint,M4([.034,.006,.008],[0,0,0],[.012,.03,.03])]);
-  L.push([new T3.CylinderGeometry(.044,.041,.05,12),tint,M4([.008,-.004,.066],[Math.PI/2,0,0])]);
-  return fusion(L)}
-/* avant-bras : part du poignet vers le coude (+Z), il suit le bras */
-function geoManche(){const c=(a,b,h,z,k)=>[new T3.CylinderGeometry(a,b,h,12,1,true),k,M4([0,0,z],[Math.PI/2,0,0])];return fusion([c(.05,.043,.09,.045,0x33505f),c(.06,.05,.19,.185,0x2f4a58),[new T3.SphereGeometry(.06,12,8),0x2f4a58,M4([0,0,.28],[0,0,0],[1,1,1.1])],[new T3.TorusGeometry(.0505,.004,6,14),0xe8edf0,M4([0,0,.088])]])}
 function geoBotte(cr=true){
   const L=[],b=(w,h,d,c,p,r)=>L.push([new T3.BoxGeometry(w,h,d),c,M4(p,r)]),s=new T3.SphereGeometry(1,10,8);
-  b(.094,.022,.29,0x14181b,[0,.011,0]);L.push([s,0xd4581c,M4([0,.055,-.085],[0,0,0],[.049,.046,.066])],[s,0xd4581c,M4([0,.07,.04],[0,0,0],[.05,.066,.1])],[new T3.CylinderGeometry(.056,.05,.15,10),0x22292f,M4([0,.15,.055],[-.12,0,0])],[new T3.CylinderGeometry(.072,.058,.2,10),0x2f4c5b,M4([0,.31,.075],[-.12,0,0])]);
+  b(.094,.022,.29,0x14181b,[0,.011,0]);L.push([s,0xd4581c,M4([0,.055,-.085],[0,0,0],[.049,.046,.066])],[s,0xd4581c,M4([0,.07,.04],[0,0,0],[.05,.066,.1])],[new T3.CylinderGeometry(.057,.052,.10,14),0x22292f,M4([0,.120,.050],[-.12,0,0])],[new T3.TorusGeometry(.0565,.0065,6,16),0x14181b,M4([0,.168,.044],[Math.PI/2-.12,0,0])]);
   if(!cr)return fusion(L);b(.1,.012,.2,0x9aa6ae,[0,-.006,-.02]);const c=new T3.ConeGeometry(.007,.042,5);
   for(const x of[-.036,.036]){for(const z of[-.09,-.02,.06,.12])L.push([c,0xb4bfc6,M4([x,-.03,z],[Math.PI,0,0])]);L.push([c,0xc3ced5,M4([x*.6,-.004,-.162],[-Math.PI/2-.2,0,0],[1.1,1.35,1.1])])}
   return fusion(L)}
