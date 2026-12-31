@@ -62,9 +62,14 @@ const VOIES=[
   {id:'diedre',n:8,nom:'Le Dièdre',c:'#2c8a4a',
     P:[[-.52,18.95,'reglette'],[.34,19.2,'bac'],[-.44,19.6,'plat'],[.4,19.95,'reglette'],[-.55,20.3,'reglette'],[.36,20.65,'bac'],[-.42,21.0,'reglette'],[.42,21.35,'reglette'],[-.55,21.75,'plat'],[.36,22.1,'bac'],[-.44,22.5,'reglette'],[.42,22.85,'reglette'],[-.5,23.25,'bac'],[.36,23.6,'bac']]}];
 const VOIE={};for(const v of VOIES)VOIE[v.id]=v;
-/* la veine de quartz : elle part des Grandes Prises et file à droite, vers la niche */
-const VEINE=[[4.62,5.25],[5.1,5.62],[5.5,6.32],[5.95,6.85],[6.2,7.2]],NICHE={x:6.2,y:7.32,rx:.44,ry:.5};
-const surVeine=(x,y)=>{let d=9;for(let i=1;i<VEINE.length;i++){const[u,v]=VEINE[i-1],[p,q]=VEINE[i],l=Math.hypot(p-u,q-v),k=clamp(((x-u)*(p-u)+(y-v)*(q-v))/l/l);d=Math.min(d,Math.hypot(u+(p-u)*k-x,v+(q-v)*k-y))}return d};
+/* ----- Les fours à cristaux ----- quatre poches dans la pierre, une par couleur. Dehors, seulement une veine du minéral : elle court, s'écarte, puis se referme.
+   x, y : là où elle s'écarte, c'est là qu'il faut frapper ; pts : son tracé ; mx : la cavité est dessinée à l'envers une fois sur deux */
+const FOURS=[
+  {id:'blanc',x:2.72,y:1.66,mx:1,pts:[[1.98,.78],[2.24,1.16],[2.5,1.42],[2.72,1.66],[2.98,1.84],[3.3,2.14],[3.52,2.5]]},
+  {id:'violet',x:6.2,y:7.3,mx:-1,pts:[[4.66,5.25],[5.1,5.62],[5.5,6.32],[5.92,6.88],[6.2,7.3],[6.4,7.72],[6.56,8.12]]},
+  {id:'vert',x:-4.62,y:14.12,mx:1,pts:[[-4.12,12.35],[-4.42,12.95],[-4.44,13.55],[-4.62,14.12],[-4.6,14.66],[-4.36,15.12],[-4.3,15.6]]},
+  {id:'dore',x:-1.36,y:20.45,mx:-1,pts:[[-2.02,18.95],[-1.8,19.4],[-1.5,19.88],[-1.36,20.45],[-1.3,20.98],[-1.04,21.5],[-.98,22.1]]}];
+for(const f of FOURS){f.rx=.44;f.ry=.5}
 
 /* sommets des culs-de-sac : si l'on y reste bloqué, le jeu finit par le dire (sauf en hardcore) */
 const CULS=[{x0:3,x1:5.7,y:7.15,mot:'le toit barre tout, redescends'},{x0:2.3,x1:4.4,y:14.35,mot:'l\u2019écaille s\u2019arrête là, redescends'}];

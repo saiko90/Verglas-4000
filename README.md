@@ -38,7 +38,7 @@ Tout ce qui décide du trajet est dans ce fichier : le relief, le topo et les pr
 - **`Topo`** (`js/topo.js`) : la feuille dessinée à la main dans le sac, avec une croix rouge là où l'on est. Presque vide en hardcore.
 
 ## Les animaux (`js/choucas.js`, `js/faune.js`)
-- **Choucas** : quinze, sur les trois terrains, en un seul appel de dessin. L'un d'eux dort sur la Vire aux choucas. Une barre en main, bras tendu : l'un d'eux vient la manger (`Choucas.mendier`), puis va se percher près du four à cristaux (`perchoir`). Un lagopède se cache sur la Vire du soleil.
+- **Choucas** : quinze, sur les trois terrains, en un seul appel de dessin. L'un d'eux dort sur la Vire aux choucas. Une barre en main, bras tendu : l'un d'eux vient la manger (`Choucas.mendier`), puis va se percher près du four à cristaux fermé le plus proche (`perchoir`). Un lagopède se cache sur la Vire du soleil.
 - **`Rapaces`** : un aigle royal et un gypaète barbu tournent dans le vide et longent parfois la paroi (`passer`). Leur ombre est calculée dans le shader de la roche (`uAi`, `uAa`, `uAb`), elle épouse donc le relief. L'aigle revient au sommet.
 - **`Bouquetins`** : un mâle au pied du mur, une femelle et son cabri sur leurs gradins (`GRADINS`, ajoutés à l'aile droite par `falaise.gradin`), un autre au sommet. Ils broutent, regardent le joueur, et fuient de gradin en gradin.
 
@@ -51,6 +51,7 @@ Tout ce qui décide du trajet est dans ce fichier : le relief, le topo et les pr
 - **Dangers** (`js/dangers.js`) : rafales au-dessus de sept mètres, annoncées par un sifflement (s'accrocher à deux mains), et pierres qui tombent (se coller au rocher). Sans effet en facile.
 - **Avant-bras** : ils se vident sur un seul bras, une mauvaise prise ou un surplomb, et récupèrent relâchés, plus vite en les secouant.
 - **Coinceurs** : à poser dans les fissures. La chute s'arrête au dernier coinceur qui tient ; un coinceur mal orienté peut sauter. On peut s'accrocher à sa sangle, et le reprendre en tirant droit vers soi (`Va.tirerCoin`).
+- **Fours à cristaux** (`FOURS` dans `js/voies.js`, `TRESORS` dans `js/four.js`) : quatre poches, une par couleur. Dehors, seulement une veine du minéral (`Four.veiner`), qui court, s'écarte et se referme ; trois coups de piolet au milieu font sauter le bouchon. Il n'existe qu'une cavité : elle se taille par tranches de deux millisecondes pendant qu'on grimpe (`Four.tailler`), prend la place et la couleur de la poche la plus proche (`Four.poser`), et se voit de dehors par le trou (`LUCARNE`). Pour ajouter une poche : une ligne dans `FOURS`, une dans `TRESORS`.
 
 ## En solo : protections et chutes (`js/varappe.js`)
 Personne n'assure. Les broches à glace et les coinceurs posés par le grimpeur arrêtent la chute.
@@ -124,7 +125,7 @@ Les scripts de `outils/cervin/` téléchargent les données ouvertes et fabrique
 - `js/outils.js` : maths, bruit, textures
 - `js/son.js` : sons synthétisés
 - `js/paroi.js` : relief et matière de la glace, lumière commune
-- `js/four.js` : un secret de la falaise, et la collection qu'on retrouve au sommet
+- `js/four.js` : les quatre fours à cristaux (veines, cavité, cristaux à emporter), et la collection qu'on retrouve au sommet
 - `js/vide.js` : terrasse au bord de l'à-pic, vallée 200 m plus bas (forêt, lac, hameau, brume), Cervin
 - `js/decor.js` : rochers de côté, sommet, stalactites, ciel
 - `js/grimpe.js` : corps, traction, chute, sommet

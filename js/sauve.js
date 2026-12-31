@@ -8,7 +8,7 @@ const Sauve={cle:'verglas-4000-montee',choisi:false,id:0,occupe:false,
   neuve(){this.id=Math.floor(Math.random()*1e9)},
   noter(){if(this.occupe||Jeu.intro||['menu','sommet','chute'].includes(Jeu.etat)||Jeu.glacier)return false;const J=Jeu.st,T=Tente,liste=f=>prises.reduce((L,h,i)=>(f(h)&&L.push(i),L),[]),dans=Jeu.etat==='tente'&&T.mur,ro=LIEU==='roche';
     const s={v:1,id:this.id,q:Date.now(),l:lieu(),ep:LIEU,niv:Jeu.niv,camp:ro?(PLAT[Va.ou]?Va.ou:Va.camp):'pied',x:+tete.p.x.toFixed(2),y:Math.max(0,+rig.position.y.toFixed(1)),t:+(now-J.t0).toFixed(1),st:{...J,t0:0},vie:{ch:Vie.ch,en:Vie.en,sa:Vie.sa,bl:Vie.bl,dormi:Vie.dormi,av:{...Vie.av},bandes:[...Vie.bandes]},sac:{...Sac.st},biv:!!Jeu.biv,
-      met:{ph:Meteo.ph,t:Meteo.t,te:Meteo.te,nu:Meteo.nu,dp:Meteo.dp,aube:Meteo.aube,eclat:Meteo.eclat,tn:Meteo.tn,plan:Meteo.plan,hist:Meteo.hist.map(v=>+v.toFixed(2)),mer:U.uMer.value},vus:[...Va.vus],par:[...Va.par],four:{p:[...Four.pris],o:Four.ouvert,k:Four.coups,L:Four.L.map(e=>({t:e.t,s:e.s,f:e.fini?1:0}))},av:Jeu.aventure?{t:[...Av.t],s:Av.s}:null,
+      met:{ph:Meteo.ph,t:Meteo.t,te:Meteo.te,nu:Meteo.nu,dp:Meteo.dp,aube:Meteo.aube,eclat:Meteo.eclat,tn:Meteo.tn,plan:Meteo.plan,hist:Meteo.hist.map(v=>+v.toFixed(2)),mer:U.uMer.value},vus:[...Va.vus],par:[...Va.par],four:Four.noter(),av:Jeu.aventure?{t:[...Av.t],s:Av.s}:null,
       tente:dans?{x:T.c.x,y:T.o.y+1.5,av:T.av,eau:T.eau,chaud:T.chaud,suite:T.suite,base:Va.baseId==='tente'}:null,n:prises.length,o:liste(h=>h.off),f:liste(h=>h.fragile),c:liste(h=>h.cassee&&!h.off)};
     /* un objet tenu en main compte encore dans le sac */
     for(const a of P)if(a.oc?.k==='obj'&&a.oc.n in VIVRES&&!a.oc.fini)s.sac[a.oc.n]++;
@@ -23,7 +23,7 @@ const Sauve={cle:'verglas-4000-montee',choisi:false,id:0,occupe:false,
       if(s.av){Av.t=s.av.t;Av.s={...Av.s,...s.av.s}}}
     const ro=LIEU==='roche';this.id=s.id;Object.assign(Vie,s.vie);Vie.bandes=[...s.vie.bandes];Sac.st={...VIVRES,...s.sac};Jeu.biv=s.biv;const{mer,...m}=s.met;Object.assign(Meteo,m,{raf:0,bip:0});U.uMer.value=mer||0;
     if(ro&&s.n===prises.length){const O=new Set(s.o),f=new Set(s.f),c=new Set(s.c);prises.forEach((h,i)=>{h.off=O.has(i);h.fragile=f.has(i);h.cassee=h.off||c.has(i);h.usee=0;h.mien=0;falaise.peindre(h,h.cassee?'absente':h.fragile?'fendue':'')});falaise.craies()}
-    if(ro){if(s.four?.L)Four.rouvrir(s.four);Va.camp=s.camp;Va.vus=new Set(s.vus);Va.par.length=0;Va.par.push(...s.par);
+    if(ro){Four.rouvrir(s.four);Va.camp=s.camp;Va.vus=new Set(s.vus);Va.par.length=0;Va.par.push(...s.par);
       const p=PLAT[s.camp]||PLAT.pied;debout(p,clamp(s.x,p.x0+.2,p.x1-.2));Va.relais(p.id,V(p.rx,p.ry-.1,F(p.rx,p.ry)+.09));Va.ou=p.id;
       if(s.tente)Tente.refaire(s.tente)}
     Object.assign(Jeu.st,s.st,{t0:now-s.t});if(!vr)for(const a of P)a.hp.copy(tete.p).add(V(a.k*.3,-.5,-.3));this.occupe=false;await fondu(0,.7);

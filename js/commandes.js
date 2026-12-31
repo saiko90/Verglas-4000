@@ -37,7 +37,7 @@ function image(t,fr_){
   /* en passant du navigateur au casque, l'horloge peut reculer d'un rien : le temps, lui, n'avance que vers l'avant */
   const dt=t>dern?Math.min(.05,(t-dern)/1000):.004;dern=t;Jeu.tx=t;nb++;if(t-tnb>1000){Jeu.ips=Math.round(nb*1000/(t-tnb));nb=0;tnb=t;Flu.noter(Jeu.ips);
     /* casque qui peine : on allège les matières, une fois pour toutes */
-    if(Jeu.vr&&Jeu.etat!=='menu'){Jeu.lent=Jeu.ips<64?(Jeu.lent||0)+1:0;if(Jeu.lent>4&&!Jeu.leger){Jeu.leger=true;for(const m of[mur.mat,Decor.mat,falaise.mat,Vide.mat])if(m){m.defines.LEGER=1;m.needsUpdate=true}}}}
+    if(Jeu.vr&&Jeu.etat!=='menu'){Jeu.lent=Jeu.ips<64?(Jeu.lent||0)+1:0;if(Jeu.lent>4&&!Jeu.leger){Jeu.leger=true;for(const m of[mur.mat,Decor.mat,falaise.mat,Vide.mat,Four.mat])if(m){m.defines.LEGER=1;m.needsUpdate=true}}}}
   if(Jeu.pause&&!Jeu.vr)return;horloge(dt);U.uT.value=now;
   if(Jeu.vr){const vp=fr_?.getViewerPose?.(R.xr.getReferenceSpace());if(vp){const a=vp.transform.position,b=vp.transform.orientation;tete.l.set(a.x,a.y,a.z);tete.q.set(b.x,b.y,b.z,b.w);if(Jeu.caler){Jeu.caler--;if(!Jeu.caler){Pos.regler();if(Jeu.glacier){if(Jeu.intro)Glacier.debut()}else{const p=Jeu.ici||{x:0,y:0};placer(p.x,p.y,F(p.x,p.y+1.6)+.62,false)}tete.p.copy(tete.l).applyQuaternion(rig.quaternion).add(rig.position);poseConsigne()}}}Mains.voir(fr_);mains(dt)}
   else{const s=calme?0:1,mv=!('ontouchstart'in window),som=Jeu.etat==='sommet'||clos(),me=Jeu.etat==='menu';tete.l.set(0,1.62,0);
