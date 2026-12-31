@@ -91,6 +91,7 @@ Une page d'essai à part, `/cervin/` : vingt-quatre mètres de vrai rocher, just
 - **`mur.js`** : le plan (`PLATS`, `FIS`, `VOIES`) et la forme. Les vires sont là où le terrain en fait vraiment une, on les a mises à plat ; entre deux vires, la paroi est redressée d'autant. Écart maximal avec la réalité : moins d'un mètre. Sous 40 cm, le détail est inventé (les points laser sont espacés d'autant).
 - **`vue.js`** : le relief proche, la cabane (place, orientation et hauteur du relevé laser), et le panorama lointain. `loin_a.jpg` et `loin_b.jpg` ne contiennent pas de couleurs mais des informations (rocher, forêt, soleil, altitude, distance) que le jeu éclaire en direct.
 - **`essai.js`** : le topo gravé d'après le relief, les textes, et ce qui n'existe pas à quatre mille mètres.
+- **L'altitude** (`Jeu.alti`, `Vie.cout` dans `essai.js`) : une paroi couchée repose les bras, mais à quatre mille mètres l'air manque. On s'essouffle une fois et demie plus vite, et la force part plus vite. En hardcore, les deux longues voies du bas demandent de s'arrêter pour secouer les bras.
 - `Fc.pente` : sur une paroi couchée, le corps suit la pente et ni les hanches ni les genoux n'entrent dans la pierre.
 - `index.html` est fabriquée par `outils/cervin/page.py` à partir de la page du jeu : la relancer après chaque changement de `index.html`.
 

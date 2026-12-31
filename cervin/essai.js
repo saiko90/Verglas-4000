@@ -10,6 +10,8 @@ solSommet=.36;titreHaut='CABANE SOLVAY';
 /* pas de tempête surprise ici : on vient pour la vue, et la nuit de tempête a son propre choix */
 Meteo.tirer=function(){this.plan=this.battue=null};
 Fc.pente=true;
+/* une paroi couchée repose les bras, mais à quatre mille mètres l'air manque : on s'essouffle une fois et demie plus vite et la force part plus vite aussi */
+Jeu.alti=1.5;{const c0=Vie.cout;Vie.cout=function(a){return c0.call(this,a)*(hard()?1.12:1.4)}}
 /* ----- Le topo ----- gravé d'après le vrai relief : des hachures serrées dans l'ombre, comme sur les anciennes cartes suisses */
 Topo.dessiner=function(){if(this.niv===Jeu.niv&&this.c)return;this.niv=Jeu.niv;const cv=this.c||(this.c=document.createElement('canvas'));cv.width=this.L;cv.height=this.H;const g=cv.getContext('2d'),X=x=>this.x(x),Y=y=>this.y(y),W=this.L,H=this.H,EN='#2b2722',dur=hard();let k=0;const al=(a=1)=>(h2(k++,77)-.5)*2*a;
   g.fillStyle='#eadfc4';g.fillRect(0,0,W,H);for(let i=0;i<70;i++){g.fillStyle=`rgba(${120+60*h2(i,1)},${90+40*h2(i,2)},50,${.018+.03*h2(i,3)})`;g.beginPath();g.ellipse(W*h2(i,4),H*h2(i,5),20+110*h2(i,6),14+80*h2(i,7),i,0,7);g.fill()}
