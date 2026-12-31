@@ -158,9 +158,9 @@ const Oiseau={et:0,t:0,rep:0,a:null,m:null,L:{},esp:'tichodrome',p:V(),v:V(),cap
     const G=this.m,L=this.L[this.esp];G.position.copy(this.p);G.quaternion.setFromEuler(this.e.set(this.pi||0,this.cap,this.ro||0));L.a.visible=this.vol>.02;OU.oVo.value=this.vol;OU.oAa.value=this.am;OU.oAf.value=this.ph;OU.oAx.value=this.ax}};
 Object.assign(S,{
   /* le chant : des sifflements très hauts, très fins, qui montent. court : un cri d'alarme */
-  oiseau(p,esp,court){if(!this.x)return;const o=this.ou(p),t=this.x.currentTime,k=rnd(.95,1.06);if(court){for(const u of[0,.09])this.to(o,t+u,.06,.13,4900*k,3700*k,'sine',.012);return}
+  oiseau(p,esp,court){if(!this.x)return;const o=this.ou(p),t=this.x.currentTime,k=rnd(.95,1.06);o.gain.value=2.2;if(court){for(const u of[0,.09])this.to(o,t+u,.06,.13,4900*k,3700*k,'sine',.012);return}
     (esp==='niverolle'?[[0,.07,4300,3700],[.11,.07,4500,3800],[.22,.16,3300,4700],[.40,.05,5200,4300],[.46,.05,5200,4300],[.52,.05,5200,4300]]:[[0,.10,2650,3150],[.13,.10,2950,3550],[.26,.11,3350,4050],[.39,.24,3900,5200],[.62,.10,4700,3500]]).forEach(([u,d,a,b])=>{this.to(o,t+u,d,.15,a*k,b*k,'sine',.02);this.to(o,t+u,d*.8,.022,a*k*2,b*k*2,'sine',.02)})},
-  oisAiles(p,n=6){if(!this.x)return;const o=this.ou(p),t=this.x.currentTime;for(let i=0;i<n;i++)this.br(o,t+i*.043,.032,.34*(1-i/n*.7),1500+rnd(500),1.1)},
+  oisAiles(p,n=6){if(!this.x)return;const o=this.ou(p),t=this.x.currentTime;o.gain.value=3.2;for(let i=0;i<n;i++)this.br(o,t+i*.043,.032,.34*(1-i/n*.7),1500+rnd(500),1.1)},
   /* il approche : des battements par rafales, de plus en plus près */
-  oisVole(p,d){if(!this.x)return;const o=this.ou(p),t=this.x.currentTime;for(let g=0;g<4;g++)for(let i=0;i<5;i++)this.br(o,t+.25+g*d*.24+i*.043,.03,.05+.045*g,1700+rnd(500),1.2)},
-  oisPose(p){if(!this.x)return;const o=this.ou(p,0),t=this.x.currentTime;for(let i=0;i<4;i++)this.br(o,t+i*.040,.03,.30*(1-i*.2),1300+rnd(400),1);this.br(o,t+.02,.02,.18,3800,2)}});
+  oisVole(p,d){if(!this.x)return;const o=this.ou(p),t=this.x.currentTime;o.gain.value=6;for(let g=0;g<4;g++)for(let i=0;i<5;i++)this.br(o,t+.25+g*d*.24+i*.043,.03,.05+.045*g,1700+rnd(500),1.2)},
+  oisPose(p){if(!this.x)return;const o=this.ou(p,0),t=this.x.currentTime;o.gain.value=2;for(let i=0;i<4;i++)this.br(o,t+i*.040,.03,.30*(1-i*.2),1300+rnd(400),1);this.br(o,t+.02,.02,.18,3800,2)}});
