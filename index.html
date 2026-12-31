@@ -24,7 +24,7 @@ h1 span{display:block;color:var(--eau)}
 button,.choix label{font:700 21px/1 "Saira Condensed","Arial Narrow",sans-serif;color:inherit;cursor:pointer}
 .go{display:flex;flex-wrap:wrap;gap:12px}
 .go button{border:0;border-radius:6px;padding:17px 24px;background:var(--ambre);color:var(--encre)}
-.go #bplat{background:var(--clair)}
+.go #bplat{background:var(--clair)}.go #brep{background:var(--eau)}.bloc #prep{margin:12px 0 0;font-size:19px;color:var(--eau);font-weight:700;max-width:none}
 .go button:hover{filter:brightness(1.08)}.go button:active{transform:translateY(1px)}
 :focus-visible{outline:3px solid var(--eau);outline-offset:3px}
 fieldset{border:0;padding:0;margin:18px 0 0}
@@ -36,7 +36,7 @@ legend{padding:0 0 7px;font-weight:700}
 .choix label:has(:checked){background:rgba(24,96,108,.86);box-shadow:inset 0 0 0 2px var(--eau)}
 .choix label:has(:focus-visible){outline:3px solid var(--eau);outline-offset:3px}
 #novr{margin-top:16px;font-size:18px;opacity:.88}
-#charge{font-weight:700;color:var(--eau)}
+#charge{font-weight:700;color:var(--eau)}.bloc #vrai{margin:14px 0 0;font-size:18px;max-width:none}#vrai a{color:var(--ambre);font-weight:700}
 #err,#gl{margin-top:16px;color:var(--corail);font-weight:700}
 #hud{position:fixed;inset:0;pointer-events:none;padding:max(16px,env(safe-area-inset-top)) 18px 18px}
 #hud .h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
@@ -63,7 +63,8 @@ legend{padding:0 0 7px;font-weight:700}
   <div class="bloc">
     <h1>Verglas <span>4000</span></h1>
     <p>Traverse le glacier, grimpe la cascade aux piolets, cherche ta voie dans la grande falaise et passe la nuit accroché à la paroi. Ou entraîne-toi sur un seul terrain.</p>
-    <div class="go"><button id="bvr" hidden>Grimper en VR</button><button id="bplat">Grimper ici</button></div>
+    <div class="go"><button id="bvr" hidden>Grimper en VR</button><button id="bplat">Grimper ici</button><button id="brep" hidden>Reprendre ici</button></div>
+    <p id="prep" hidden></p>
     <p id="charge">Je prépare la montagne, quelques secondes…</p>
     <p id="err" role="alert" hidden></p>
     <fieldset><legend>Ton parcours</legend><div class="choix">
@@ -88,6 +89,7 @@ legend{padding:0 0 7px;font-weight:700}
       <label><input type="radio" name="pos" value="debout">Debout<small>Taille réelle.</small></label>
     </div></fieldset>
     <label class="coche"><input type="checkbox" id="ctuto">Me guider pas à pas au début de chaque épreuve</label>
+    <p id="vrai"><a href="cervin/">Essayer le vrai mur du Cervin</a>, sous la cabane Solvay, d'après le relief de swisstopo.</p>
     <p id="novr" hidden>Pour grimper en VR, ouvre cette adresse dans le navigateur de ton casque.</p>
   </div>
 </main>
@@ -108,11 +110,13 @@ if(!ok){const p=document.createElement('p');p.id='gl';p.textContent=window.THREE
 <script src="js/voies.js"></script>
 <script src="js/paroi.js"></script>
 <script src="js/roche.js"></script>
+<script src="js/cervin.js"></script>
 <script src="js/vide.js"></script>
 <script src="js/decor.js"></script>
 <script src="js/piolet.js"></script>
 <script src="js/grimpe.js"></script>
 <script src="js/varappe.js"></script>
+<script src="js/causes.js"></script>
 <script src="js/pieds.js"></script>
 <script src="js/glacier.js"></script>
 <script src="js/survie.js"></script>
@@ -125,6 +129,7 @@ if(!ok){const p=document.createElement('p');p.id='gl';p.textContent=window.THREE
 <script src="js/faune.js"></script>
 <script src="js/meteo.js"></script>
 <script src="js/tuto.js"></script>
+<script src="js/sauve.js"></script>
 <script src="js/commandes.js"></script>
 <script>document.querySelector('#charge').remove()</script>
 </body>

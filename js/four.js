@@ -111,7 +111,10 @@ const Four={ouvert:false,coups:0,pret:false,o:V(),L:[],pris:[],occupe:false,av:n
     this.garnir()},
   neuf(){this.ouvert=false;this.coups=0;this.pris=[];this.occupe=false;this.av=null;this.L=[];LF.uLi.value=0;if(this.g)this.g.visible=false;this.garnir()},
   /* trois trésors par montée, jamais au même endroit ; le gwindel est le plus rare */
-  garnir(){const al=L=>L[Math.floor(Math.random()*L.length)],T=[al(['fume','clair','chlorite']),al(['amethyste','fluorine'])];T.push(Math.random()<.34?'gwindel':al(['fume','clair','chlorite','fume'].filter(t=>t!==T[0])));const S=[0,...[1,2,3,4,5,6].sort(()=>Math.random()-.5)];T.sort(()=>Math.random()-.5);this.L=T.map((t,i)=>({t,s:S[i],u:0,la:true}));if(!this.pcs)return;gemmes();this.pcs.forEach((m,i)=>{const e=this.L.find(e=>e.s===i);m.visible=!!e;if(e){const a=this.sl[i];e.m=m;m.geometry=GEMMES[e.t];m.scale.setScalar(1.3);e.p=a.p.clone();e.d=a.d.clone();e.q=Q().setFromUnitVectors(V(0,1,0),e.d);m.position.copy(e.p);m.quaternion.copy(e.q)}})},
+  garnir(){const al=L=>L[Math.floor(Math.random()*L.length)],T=[al(['fume','clair','chlorite']),al(['amethyste','fluorine'])];T.push(Math.random()<.34?'gwindel':al(['fume','clair','chlorite','fume'].filter(t=>t!==T[0])));const S=[0,...[1,2,3,4,5,6].sort(()=>Math.random()-.5)];T.sort(()=>Math.random()-.5);this.L=T.map((t,i)=>({t,s:S[i],u:0,la:true}));this.monter()},
+  /* une montée reprise : ce qui était ouvert le reste, ce qui est dans le sac n'est plus dans le four */
+  rouvrir(f){Object.assign(this,{ouvert:!!f.o,coups:f.k||0,pris:[...f.p],L:f.L.map(e=>({t:e.t,s:e.s,u:0,la:!e.f,fini:!!e.f}))});this.monter()},
+  monter(){if(!this.pcs)return;gemmes();this.pcs.forEach((m,i)=>{const e=this.L.find(e=>e.s===i&&!e.fini);m.visible=!!e;if(e){const a=this.sl[i];e.m=m;m.geometry=GEMMES[e.t];m.scale.setScalar(1.3);e.p=a.p.clone();e.d=a.d.clone();e.q=Q().setFromUnitVectors(V(0,1,0),e.d);m.position.copy(e.p);m.quaternion.copy(e.q)}})},
 
   /* ----- Dehors : le piolet, le bouchon, l'entrée ----- */
   pres(a,r=.75){return LIEU==='roche'&&this.pret&&a.hp.distanceTo(this.cb)<r},

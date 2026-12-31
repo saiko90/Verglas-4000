@@ -54,7 +54,7 @@ const creux=(x,y,A=CARTE.AO)=>{const c=CARTE;if(!A)return 0;const i=Math.round((
 const devers=(x,y)=>(F(x,y+.55)-F(x,y-.75))/1.3;
 
 /* le replat du sommet a été modelé pour la cascade : sur la falaise, on le monte et on le recule jusqu'au bord du mur */
-const sommet=()=>LIEU==='roche'?V(-.4,HR-10,CARTE.zs??=forme(-.4,HR)+.42):V();
+let sommet=()=>LIEU==='roche'?V(-.4,HR-10,CARTE.zs??=forme(-.4,HR)+.42):V();
 /* ----- Prises ----- */
 const FORMES={
   bac:{nom:'Bac',q:1,mini:.78},reglette:{nom:'Réglette',q:.74,mini:.4},plat:{nom:'Plat',q:.6,mini:.2},
@@ -161,7 +161,7 @@ const falaise={pret:false,B:[],
   /* ----- Une montée n'est jamais tout à fait la même : selon le niveau, des prises manquent et d'autres sont fendues -----
      Chaque voie reste faisable : on vérifie qu'on peut toujours passer d'une prise à la suivante sans dépasser une longueur de bras. */
   peindre(h,e){if((h.et||'')===e||!h.vx)return;h.et=e;for(const v of h.vx){const A=v.g.attributes;v.s??={position:A.position.array.slice(v.o*3,(v.o+v.n)*3),color:A.color.array.slice(v.o*3,(v.o+v.n)*3),aE:A.aE.array.slice(v.o,v.o+v.n)};for(const k in v.s){A[k].array.set(v.s[k],v.o*(k==='aE'?1:3));A[k].needsUpdate=true}
-      if(e==='absente')for(let i=0;i<v.n;i++)A.position.array[(v.o+i)*3+2]-=.3;
+      if(e==='absente')for(let i=0;i<v.n;i++){const q=(v.o+i)*3,P=A.position.array;P[q]-=.3*h.n.x;P[q+1]-=.3*h.n.y;P[q+2]-=.3*h.n.z}
       /* fendue : le bloc est plus sombre, un peu sorti du mur, et des fractures le traversent */
       if(e==='fendue'){const fin=v.nu>8,g=h.x*31|0,x0=2+Math.floor(h2(g,5)*(v.nu-5)),y1=c=>clamp(Math.round(v.nv*.30+(n2(c*.8+g,3)-.5)*5),1,v.nv-3),x1=l=>clamp(x0+Math.round((n2(l*.9+g,8)-.5)*4),1,v.nu-2);
         for(let i=0;i<v.n;i++){const q=v.o+i,c=i%v.nu,l=(i/v.nu)|0,b=Math.min(c,v.nu-1-c,l,v.nv-1-l),w=fin?[0,.45,1][Math.min(2,b)]:.55*Math.min(1,b);for(let k=0;k<3;k++)A.color.array[q*3+k]*=lerp(1,[.56,.58,.68][k],w);A.position.array[q*3+2]+=.012*w;A.position.array[q*3+1]-=.008*w;

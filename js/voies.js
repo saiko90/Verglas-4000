@@ -27,10 +27,11 @@ const FIS=[
 /* demi-largeur du trait noir, largeur et profondeur du sillon, pour chaque sorte de fente */
 const OUVERT={m:[.017,.078,.10],d:[.0055,.055,.065],l:[.046,.125,.15],g:[.032,.085,.035]},FENTE={m:{nom:'Fissure',q:1},d:{nom:'Fissure à doigts',q:.68},l:{nom:'Fissure trop large',q:.54},g:{nom:'Glace',q:.72}};
 /* longueur, encadrement, et l'ancienne lecture « x à la hauteur y » pour les fissures qui montent */
-for(const f of FIS){f.S=[];f.l=0;f.b=[9,9,-9,-9];f.pts.forEach(([x,y],i)=>{f.b=[Math.min(f.b[0],x),Math.min(f.b[1],y),Math.max(f.b[2],x),Math.max(f.b[3],y)];if(!i)return;const[u,v]=f.pts[i-1],l=Math.hypot(x-u,y-v);f.S.push({x:u,y:v,tx:(x-u)/l,ty:(y-v)/l,l,s:f.l});f.l+=l});
+const tracer=f=>{f.S=[];f.l=0;f.b=[9,9,-9,-9];f.pts.forEach(([x,y],i)=>{f.b=[Math.min(f.b[0],x),Math.min(f.b[1],y),Math.max(f.b[2],x),Math.max(f.b[3],y)];if(!i)return;const[u,v]=f.pts[i-1],l=Math.hypot(x-u,y-v);f.S.push({x:u,y:v,tx:(x-u)/l,ty:(y-v)/l,l,s:f.l});f.l+=l});
   f.a=f.pts[0][1];f.h=f.pts[f.pts.length-1][1];f.X=y=>{const s=f.S.find(s=>y<=s.y+s.ty*s.l)||f.S[f.S.length-1];return s.x+s.tx*(y-s.y)/(s.ty||1)};
   f.en=t=>{const s=f.S.find(s=>t<=s.s+s.l)||f.S[f.S.length-1],k=t-s.s;return{x:s.x+s.tx*k,y:s.y+s.ty*k,tx:s.tx,ty:s.ty}};
-  f.z0=t=>{for(const[a,b,k]of f.z||[])if(t>=a&&t<b)return k;return'm'};f.lg=t=>{const o=[0,0,0];for(const e of[-.07,0,.07]){const q=OUVERT[f.z0(clamp(t+e,0,f.l))];for(let i=0;i<3;i++)o[i]+=q[i]/3}return o}}
+  f.z0=t=>{for(const[a,b,k]of f.z||[])if(t>=a&&t<b)return k;return'm'};f.lg=t=>{const o=[0,0,0];for(const e of[-.07,0,.07]){const q=OUVERT[f.z0(clamp(t+e,0,f.l))];for(let i=0;i<3;i++)o[i]+=q[i]/3}return o}};
+FIS.forEach(tracer);
 /* point le plus proche sur une fissure : distance, position, et direction de la fente à cet endroit */
 function fissure(x,y,r=9){let b=null,bd=r;for(const f of FIS){const B=f.b;if(x<B[0]-bd||x>B[2]+bd||y<B[1]-bd||y>B[3]+bd)continue;for(const s of f.S){const k=clamp((x-s.x)*s.tx+(y-s.y)*s.ty,0,s.l),px=s.x+s.tx*k,py=s.y+s.ty*k,d=Math.hypot(px-x,py-y);if(d<bd){bd=d;b={d,x:px,y:py,tx:s.tx,ty:s.ty,f,t:s.s+k}}}}
   if(b){b.z=b.f.z0(b.t);return b}

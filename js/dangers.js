@@ -28,7 +28,7 @@ const Dangers={vent:0,tv:30,ph:0,t:0,tp:26,pi:null,dit:false,ditP:false,
       const e=ss(q.h,tete.p.y+.3,q.p.y),b=Math.abs(Math.sin(q.t*9))*.10*(1-e);q.p.z=damp(q.p.z,F(clamp(q.p.x,-XR,XR),q.p.y)+.14+.48*e+b,14,dt);if((q.r=(q.r||0)-dt)<0&&e<.9){q.r=.24;S.caillou(q.p);Eclats.pierre(q.p,V(0,0,1),2,1.5)}}
     m.position.copy(q.p);m.rotation.x+=dt*9;m.rotation.z+=dt*6;if(Math.random()<dt*40)Eclats.poudre(q.p,1,.05,.3,.6,.35);
     if(!q.fait&&y0>=tete.p.y+.05&&q.p.y<tete.p.y+.05){q.fait=true;const d=Math.hypot(q.p.x-tete.p.x,q.p.z-tete.p.z);
-      if(g&&!facile()&&d<.22+q.s*.4){note('touche');for(const a of P)hap(a,1,260);S.impact();S.ting(tete.p,true);Vie.blesser(hard()?.22:.12);Eclats.pierre(tete.p.clone().add(V(0,.1,-.25)),V(0,0,1),9);uV.value=.8;vv=.8;q.v.z=2.2;etiquette(tete.p.clone().add(V(0,-.05,-.5)),'Touché !','ton casque a encaissé. Colle-toi au rocher',CORAIL,2.2);const T=tenus();if(T.length===1&&Math.random()<(hard()?.7:.35)){S.glisse(T[0].c);lacherMain(T[0])}}
+      if(g&&!facile()&&d<.22+q.s*.4){note('touche');for(const a of P)hap(a,1,260);S.impact();S.ting(tete.p,true);Vie.blesser(hard()?.22:.12);Eclats.pierre(tete.p.clone().add(V(0,.1,-.25)),V(0,0,1),9);uV.value=.8;vv=.8;q.v.z=2.2;etiquette(tete.p.clone().add(V(0,-.05,-.5)),'Touché !','ton casque a encaissé. Colle-toi au rocher',CORAIL,2.2);const T=tenus();if(T.length===1&&Math.random()<(hard()?.7:.35)){S.glisse(T[0].c);Cause.noter('pierre',T[0]);lacherMain(T[0])}}
       else if(g){S.siffle(q.p);if(!facile()&&!q.ab){note('esquive');etiquette(tete.p.clone().add(V(.08,.02,-.5)),'Esquivée !','',EAU,1)}}}
     if(q.p.y<tete.p.y-16||q.t>4.5){this.pi=null;m.visible=false;if(g)S.eboule(V(q.p.x,q.p.y,q.p.z+2),.4)}}};
 Object.assign(S,{
