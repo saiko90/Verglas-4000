@@ -5,21 +5,12 @@ const FOND=-205,BORD={glace:7.4,roche:2.5},FLANC=15.3,COUPE=-3.15;          /* C
 /* bord de la terrasse, à l'abscisse x : jamais plus court que les rochers des côtés */
 const bord=(x,l)=>{const a=Math.abs(x),u=BORD[l]+(l==='roche'?.4:.9)*(n2(x*.42+3,l==='roche'?7:2)*2-1),v=ss(3.6,13,a)*2.9+1.75+.5*n2(x*.8,5),h=clamp(.5+.5*(u-v)/1.4);return lerp(v,u,h)+1.4*h*(1-h)};
 const terrain=(x,z)=>(n2(x*.7,z*.7)-.5)*.16*ss(1.5,5,Math.hypot(x,z))+(n2(x*2.1,z*2.1)-.5)*.05*ss(1.2,2.4,Math.hypot(x,z));
-/* Le Cervin : quatre arêtes tracées à la main (hauteur, distance à l'axe), faces creusées entre elles, tête penchée */
+/* Le Cervin : le vrai, d'après le relief de swisstopo (cervin.js), vu comme depuis Zermatt. Ses proportions sont à peine étirées vers le haut, pour l'effet qu'il fait quand on lève la tête */
 const CERV={x:-330,z:760,h:650,y:-125,
-  A:[[0,470,.12,370,.3,250,.5,162,.7,108,.82,76,.9,54,.96,32,1,5],      /* gauche : longue, avec une épaule */
-     [0,480,.15,350,.35,225,.55,135,.72,82,.8,66,.86,44,.94,24,1,5],    /* vers nous */
-     [0,520,.12,380,.3,235,.48,150,.62,92,.74,52,.84,27,.93,17,1,4],     /* droite : presque verticale sous la tête */
-     [0,460,.3,240,.6,120,.8,62,.92,24,1,2]],
-  R(k,u){const L=this.A[k];for(let i=2;i<L.length;i+=2)if(u<=L[i])return lerp(L[i-1],L[i+1],(u-L[i-2])/(L[i]-L[i-2]));return 2},
-  faire(){const n=11,m=n*4,K=40,P=[],C=[],I=[],q=Math.atan2(-this.x,-this.z);          /* q : direction du joueur, vue de la montagne */
-    for(let j=0;j<=K;j++){const u=Math.pow(j/K,.85),pe=-15*ss(.74,1,u);for(let i=0;i<=m;i++){const k=Math.floor(i/n)%4,f=(i%n)/n,a0=q+Math.PI/2*(1-k)+.38,a1=a0-Math.PI/2,r0=this.R(k,u),r1=this.R((k+1)%4,u),
-      x0=Math.sin(a0)*r0,z0=Math.cos(a0)*r0,x1=Math.sin(a1)*r1,z1=Math.cos(a1)*r1,cr=4*f*(1-f),iu=i%m;let x=lerp(x0,x1,f),z=lerp(z0,z1,f);
-      const g=(facettes(iu*.55,u*46,3.2,2.6,31,.9)-.4)*30*(1-u*.75)*(.2+cr),am=1-cr*.14+(g+9*cr*Math.sin(iu*2.1+u*9)*(1-u))/Math.max(60,Math.hypot(x,z));const ev=j?am:am*1.4;x*=ev;z*=ev;
-      P.push(this.x+x-Math.cos(q)*pe,this.y+this.h*u-cr*6*(1-u)-(j?0:110),this.z+z+Math.sin(q)*pe);
-      const cou=n2(iu*.8,u*5),ban=.5+.5*Math.sin(u*52+n2(iu*.3,u*4)*5);C.push(clamp(.68+.2*(cou-.5)-.3*ban*cr*ss(.95,.5,u)-.45*ss(.24,0,u)),0,0)}}
-    for(let j=0;j<K;j++)for(let i=0;i<m;i++){const a=j*(m+1)+i,b=a+1,d=a+m+1,e=d+1;I.push(a,d,b,b,d,e)}
-    return maille(P,C,I)}};
+  faire(){const oc=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer},q=new Int16Array(oc(VRAI.p)),k=new Uint8Array(oc(VRAI.c)),P=[],C=[],e=VRAI.e*this.h/1560,
+      t=Math.atan2(-this.x,this.z)-VRAI.vue/DEG,c=Math.cos(t),s=Math.sin(t);          /* t : on tourne la montagne pour présenter au joueur sa face célèbre */
+    for(let i=0;i<k.length;i++){const x=q[i*3]*e,z=q[i*3+2]*e;P.push(this.x+x*c-z*s,this.y+this.h+q[i*3+1]*e*1.2,this.z+z*c+x*s);C.push(k[i]/255,0,0)}
+    return maille(P,C,[...new Uint16Array(oc(VRAI.i))])}};
 const LAC={x:46,z:168,r:44},HAMEAU={x:-34,z:178};
 const lac=(x,z)=>ss(1.12,.82,Math.hypot((x-LAC.x)*.62,z-LAC.z)/LAC.r+(n2(x*.05,z*.05)-.5)*.35);
 function vallee(x,z){
@@ -30,7 +21,7 @@ function vallee(x,z){
   const c=ss(330,700,r);if(c>0){const ri=1-Math.abs(2*fb(x*.0042+9,z*.0042+2,5)-1);y+=c*(55+ri*ri*175+fb(x*.02,z*.02,3)*42)}
   return y}
 const maille=(P,C,I,ex)=>{const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(P,3));g.setAttribute('color',new T3.Float32BufferAttribute(C,3));if(ex)g.setAttribute('aE',new T3.Float32BufferAttribute(new Float32Array(P.length/3),1));g.setIndex(I);g.computeVertexNormals();return g};
-const Vide={sol:{},
+const Vide={sol:{},menu:[-3.4,5.2,9.5],
   terrasse(l,mR){const G=new T3.Group(),c=new T3.Color(),ro=l==='roche',nx=ro?84:112,nz=20,P=[],C=[],I=[],xg=ro?COUPE:-FLANC;
     /* neige de la terrasse, qui s'arrondit au bord */
     for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=ro?lerp(xg,FLANC,Math.pow(i/nx,1.12)):(i/nx*2-1)*FLANC,e=bord(x,l)*(ro?ss(xg-.6,xg+.75,x+.3*n2(x*3,4)):1),v=j/nz,z=lerp(-.8,e,1-Math.pow(1-v,1.5)),d=Math.min(e-z,ro?(x-xg)*1.2+.02:9);P.push(x,terrain(x,z)+.13*Math.exp(-d*1.6)*(.5+n2(x*.9,1))-.2*Math.exp(-d*9),z);C.push(.80,.87,.95)}

@@ -19,7 +19,7 @@ Va.retenir=function(){if(LIEU!=='roche'||Jeu.intro||!['sol','grimpe','corde'].in
 /* plus rien à la taille */
 Va.aSec=function(){S.clic();etiquette(tete.p.clone().add(V(0,-.2,-.45)),'Plus de coinceur',this.coins.some(c=>c.m)?'récupère ceux du bas : serre la sangle, tire vers toi':'tu grimpes sans filet',AMBRE,2.6)};
 /* pendu d'une main à un mauvais coinceur, il finit par sauter */
-Va.peser=function(a,dt,seul){const c=a.h.coin;if(!seul||c.q>=.5)return;c.u=(c.u||0)+dt*(hard()?1.4:1);if((a.vb2=(a.vb2||0)-dt)<0){a.vb2=.12;hap(a,.4,40);S.frotte()}if(c.u>.6+c.q*3){S.arrache(c.p);hap(a,1,180);Eclats.pierre(c.p,V(0,0,1),8);this.enlever(c);etiquette(c.p.clone().add(V(0,.1,.1)),'Il saute !','un mauvais coinceur ne se charge pas',CORAIL,2);lacherMain(a)}};
+Va.peser=function(a,dt,seul){const c=a.h.coin;if(!seul||c.q>=.5)return;c.u=(c.u||0)+dt*(hard()?1.4:1);if((a.vb2=(a.vb2||0)-dt)<0){a.vb2=.12;hap(a,.4,40);S.frotte()}if(c.u>.6+c.q*3){S.arrache(c.p);hap(a,1,180);Eclats.pierre(c.p,V(0,0,1),8);this.enlever(c);etiquette(c.p.clone().add(V(0,.1,.1)),'Il saute !','un mauvais coinceur ne se charge pas',CORAIL,2);Cause.noter('saute',a);lacherMain(a)}};
 Va.enlever=function(c){if(c.m)sc.remove(c.m);const i=this.coins.indexOf(c);if(i>=0)this.coins.splice(i,1)};
 /* la main serrée sur la sangle, on tire droit vers soi : il sort de la fissure et reste dans la main */
 Va.tirerCoin=function(a){const d=t0.copy(a.hl).sub(a.g0).applyQuaternion(rig.quaternion),c=a.h.coin;if(d.z<.055||Math.abs(d.y)>.12||Math.abs(d.x)>.13)return;

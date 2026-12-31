@@ -13,6 +13,12 @@ Jeu d'alpinisme en VR. Ce dépôt contient une aventure d'une traite (un glacier
 - **`Pos`** : assis, l'espace du casque est remonté pour que les yeux soient à 1,66 m. En automatique, on est considéré assis si les yeux sont à moins de 1,36 m du sol. Assis, chaque bâton s'allonge selon la hauteur habituelle de la main (`Glacier.allonger`).
 - **`Flu`** : images par seconde relevées pendant le jeu dans le casque, affichées au bilan de l'aventure.
 
+## La montée enregistrée (`js/sauve.js`)
+`Sauve.noter` écrit l'état complet de la montée dans le navigateur : à chaque vire atteinte, en entrant dans la tente, au réveil, et au début de chaque étape de l'aventure. Une seule montée est gardée, la dernière. `Sauve.charger` remet tout en place : vire ou tente, sac, chaleur, météo, prises qui manquent, cristaux. Elle s'efface au sommet, et à la mort en hardcore. Dans le casque, « Reprendre ta montée » est le premier choix de l'accueil ; à la souris, c'est le bouton « Reprendre ici ».
+
+## Pourquoi je suis tombé (`js/causes.js`)
+Chaque fois qu'une main ou un piolet lâche, `Cause.noter` retient la vraie raison. Si une chute suit, elle est dite une fois la chute finie, avec un conseil (`RAISONS`). Sur le glacier, elle dépend des endroits sondés. Au bilan, la raison la plus fréquente suit le nombre de chutes.
+
 ## La glace (`js/piolet.js`)
 Chaque coup reçoit une tenue de 0 à 100 % selon la vitesse de la pointe, l'angle de la lame et la glace touchée. Sous 60 %, le piolet craque et finit par lâcher sous le poids.
 
@@ -78,6 +84,19 @@ On avance avec les bâtons (ou le joystick gauche) et on sonde la neige. À chaq
 - Neige pleine : bruit sec et vibration courte. Creux : bruit sourd et vibration molle.
 - Sur un pont creux, ça craque, puis il cède. On tombe dans une vraie paroi de glace : un coup de piolet arrête la chute, puis on remonte.
 - À la souris : Z ou flèche du haut pour avancer, clic sur la neige pour sonder.
+
+## Le vrai Cervin (`cervin/`)
+Une page d'essai à part, `/cervin/` : vingt-quatre mètres de vrai rocher, juste sous la cabane Solvay (de 3979 à 4003 m). Elle reprend tout le moteur du jeu et ne remplace que le plan, le relief, les couleurs et le paysage. Ses réglages et sa montée enregistrée sont rangés à part.
+- **`donnees.js`** : relief compacté. La paroi au pas de 12,5 cm, tirée des points laser swissSURFACE3D, et quatre anneaux de triangles autour (jusqu'à 2,7 km, swissALTI3D).
+- **`mur.js`** : le plan (`PLATS`, `FIS`, `VOIES`) et la forme. Les vires sont là où le terrain en fait vraiment une, on les a mises à plat ; entre deux vires, la paroi est redressée d'autant. Écart maximal avec la réalité : moins d'un mètre. Sous 40 cm, le détail est inventé (les points laser sont espacés d'autant).
+- **`vue.js`** : le relief proche, la cabane (place, orientation et hauteur du relevé laser), et le panorama lointain. `loin_a.jpg` et `loin_b.jpg` ne contiennent pas de couleurs mais des informations (rocher, forêt, soleil, altitude, distance) que le jeu éclaire en direct.
+- **`essai.js`** : le topo gravé d'après le relief, les textes, et ce qui n'existe pas à quatre mille mètres.
+- `Fc.pente` : sur une paroi couchée, le corps suit la pente et ni les hanches ni les genoux n'entrent dans la pierre.
+- `index.html` est fabriquée par `outils/cervin/page.py` à partir de la page du jeu : la relancer après chaque changement de `index.html`.
+
+`js/cervin.js` contient la vraie silhouette du Cervin vue de Zermatt (5 200 triangles), affichée dans le ciel de tout le jeu.
+
+Les scripts de `outils/cervin/` téléchargent les données ouvertes et fabriquent tous ces fichiers. Sources : ©swisstopo (swissSURFACE3D, swissALTI3D, SWISSIMAGE). Lointains : © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 
 ## Autres fichiers
 - `js/outils.js` : maths, bruit, textures

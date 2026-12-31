@@ -21,9 +21,9 @@ const consigne=panneau(1000,860,1.12,.963),montre=panneau(480,540,.083,.0934),bi
 function poseConsigne(){const m=consigne.m,f=Jeu.intro;m.material.depthTest=!f;m.renderOrder=f?39:12;m.scale.setScalar(f?.58:1);if(f){m.position.set(tete.p.x,tete.p.y-.04,tete.p.z-.6);m.rotation.set(0,0,0)}else if(Jeu.glacier){m.position.set(-1.5,Glacier.sol(-1.5,4.4)+1.45,4.4).add(Glacier.o);m.rotation.set(0,.75,0)}else{m.position.set(-1.22,1.5,1.05);m.rotation.set(0,1.2,0)}dessineConsigne()}
 bilan.m.visible=false;
 const PARCOURS={aventure:['Aventure complète','Glacier, cascade, grande falaise, nuit dans la tempête'],glacier:['Glacier seul','Bâtons, neige et crevasses'],glace:['Cascade seule','Piolets et broches'],roche:['Grande falaise','Huit voies, trois vires, à mains nues'],bivouac:['Tempête et bivouac','La nuit sur la Grande Vire, puis le sommet']};
-function dessineAccueil(){const M=MODES[Jeu.mode],N=NIVEAUX[Jeu.niv],[pn,pd]=PARCOURS[lieu()];consigne.d((g,w,h)=>{fond(g,w,h,'rgba(12,28,39,.95)',34);tx(g,'VERGLAS 4000',60,84,92,CLAIR,900);
-  [[pn,pd,'A ou X'],[M.nom,M.auto?'Petits mouvements, rien à serrer':'Tu serres la poignée pour tenir','B ou Y'],[`Niveau ${N.nom.toLowerCase()}`,N.dit,'clic joystick droit'],[`Position : ${Pos.nom().toLowerCase()}`,Pos.assis?'Le personnage est debout, toi tu restes assis':'Tu joues debout','clic joystick gauche']].forEach(([a,b,c],i)=>{const y=152+i*140;g.fillStyle='rgba(127,227,230,.13)';g.beginPath();g.roundRect(40,y,w-80,126,18);g.fill();tx(g,a,70,y+42,54,i?CLAIR:AMBRE,800,'left',590);tx(g,b,70,y+92,38,CLAIR,500,'left',620);tx(g,c,w-70,y+44,38,EAU,700,'right',330)});
-  g.fillStyle=AMBRE;g.beginPath();g.roundRect(40,h-136,w-80,96,18);g.fill();tx(g,'Gâchette pour commencer',w/2,h-86,60,ENCRE,800,'center')})}
+function dessineAccueil(){const sv=Sauve.choisi?Sauve.lire():null,M=MODES[Jeu.mode],N=NIVEAUX[sv?.niv||Jeu.niv],[pn,pd]=sv?['Reprendre ta montée',`${Sauve.ou(sv)}, ${Sauve.quand(sv)}`]:PARCOURS[lieu()];consigne.d((g,w,h)=>{fond(g,w,h,'rgba(12,28,39,.95)',34);tx(g,'VERGLAS 4000',60,84,92,CLAIR,900);
+  [[pn,pd,'A ou X'],[M.nom,M.auto?'Petits mouvements, rien à serrer':'Tu serres la poignée pour tenir','B ou Y'],[`Niveau ${N.nom.toLowerCase()}`,sv?'celui de cette montée':N.dit,sv?'':'clic joystick droit'],[`Position : ${Pos.nom().toLowerCase()}`,Pos.assis?'Le personnage est debout, toi tu restes assis':'Tu joues debout','clic joystick gauche']].forEach(([a,b,c],i)=>{const y=152+i*140;g.fillStyle='rgba(127,227,230,.13)';g.beginPath();g.roundRect(40,y,w-80,126,18);g.fill();tx(g,a,70,y+42,54,i?CLAIR:AMBRE,800,'left',590);tx(g,b,70,y+92,38,CLAIR,500,'left',620);tx(g,c,w-70,y+44,38,EAU,700,'right',330)});
+  g.fillStyle=AMBRE;g.beginPath();g.roundRect(40,h-136,w-80,96,18);g.fill();tx(g,sv?'Gâchette pour reprendre':'Gâchette pour commencer',w/2,h-86,60,ENCRE,800,'center')})}
 function dessineConsigne(){if(Jeu.intro&&Jeu.vr)return dessineAccueil();const M=MODES[Jeu.mode],ro=LIEU==='roche';consigne.d((g,w,h)=>{fond(g,w,h,'rgba(12,28,39,.94)',34);g.fillStyle=EAU;g.fillRect(60,146,w-120,4);tx(g,'VERGLAS 4000',60,88,92,CLAIR,900);if(!Jeu.aventure)tx(g,'A ou X : autre lieu',w-60,96,46,EAU,500,'right');
   const pi=facile()?['Pieds','ils se placent tout seuls.']:['Pieds',hard()?'regarde-les, un joystick chacun, lâche.':'regarde-les, joystick, lâche pour poser.'];
   const L=Jeu.glacier?[['Bâtons','plante-les et pousse vers l\u2019arrière.'],['Joysticks','gauche pour marcher, droit pour tourner.'],['Sonde','tape la neige devant toi avant de passer.'],['Creux','bruit sourd, vibration molle : contourne.'],['Chute','frappe la glace tout de suite !']]:ro?[['Prends',facile()?M.auto?'une prise d\u2019un appui, lâche-la d\u2019un autre.':'une prise en serrant la poignée.':M.auto?'appuie sur la poignée, attends le déclic.':'serre la poignée, attends le déclic.'],['Tire','la main vers le bas pour monter.'],['Secoue','un bras relâché : il récupère.'],['Coinceur','à ta taille, puis dans la fissure noire.'],pi]:[['Frappe','du poignet, lame droite, dans le bleu foncé.'],['Tire','la main vers le bas pour monter.'],['Décoince','lève le manche et tire vers toi.'],['Broche',M.auto?'gâchette à ta taille, puis appuie sur la glace.':'main libre, à ta taille, puis appuie sur la glace.'],pi,...(M.auto?[]:[['Poignée','serrée : tu tiens le piolet.']])];
@@ -60,7 +60,7 @@ const hap=(a,f,ms)=>{try{const h=a.src?.gamepad?.hapticActuators?.[0];h?.pulse?.
 /* la vire dont on dépasse le bord : la tête est déjà au-dessus, les pieds encore dessous */
 const bordVire=(x,py,ty)=>LIEU==='roche'?PLATS.find(q=>q.y&&py<q.y-.002&&ty>q.y-.35&&ty<q.y+2&&x>q.x0-.05&&x<q.x1+.05):null;
 /* la paroi telle que le corps la sent. La niche aux cristaux n'attire pas la tête à l'intérieur ; au bord d'une vire, on reste dehors tant que les jambes ne sont pas passées */
-const Fc=(x,y,py)=>{let z=F(x,y);if(LIEU!=='roche')return z;if(Math.hypot((x-NICHE.x)/NICHE.rx,(y-NICHE.y)/NICHE.ry)<1.45)z=Math.max(z,(Four.zr??-9)-.08);const q=py===undefined?null:bordVire(x,py,y);if(q)z=Math.max(z,lerp(F(clamp(x,q.x0,q.x1),q.y-.14),z,ss(q.y-.95,q.y-.1,py)));return z};
+const Fc=(x,y,py)=>{let z=F(x,y);if(LIEU!=='roche')return z;if(Math.hypot((x-NICHE.x)/NICHE.rx,(y-NICHE.y)/NICHE.ry)<1.45)z=Math.max(z,(Four.zr??-9)-.08);/* paroi couchée : ni les hanches, ni les genoux, ni les tempes ne rentrent dans la pierre */if(Fc.pente)z=Math.max(z,F(x,y-.65)-.30,F(x,y-1.5)-.76,F(x-.16,y)-.24,F(x+.16,y)-.24);const q=py===undefined?null:bordVire(x,py,y);if(q)z=Math.max(z,lerp(F(clamp(x,q.x0,q.x1),q.y-.14),z,ss(q.y-.95,q.y-.1,py)));return z};
 const clos=()=>Jeu.etat==='tente'||Jeu.etat==='four';
 const M=()=>MODES[Jeu.mode],tenus=()=>P.filter(a=>a.etat==='plante'&&a.tenu),auSol=()=>Jeu.etat==='marche'||rig.position.y<=solSous(tete.p.x,rig.position.y)+.002;
 /* « cap » : direction du corps. Libre au sol, sur le glacier et au sommet ; face au mur dès qu'on grimpe */
@@ -84,18 +84,18 @@ function impact(a,c,n,v,lat,att){
     if(Jeu.etat!=='sol')Jeu.etat='grimpe';rebase();Jeu.lib=0;if(enChute)Glacier.arret(a);if(st.ok===2)$('#aide').hidden=true;
   }else{
     if(r.type==='casse'){const rr=rnd(.12,.19);cratere(c.x,c.y,rr,.035+.02*Math.random());S.casse(pt);hap(a,1,170);Eclats.plaque(pt,n,rr);Eclats.poudre(pt,16,.09,.8,.9,.6);
-      for(const b of P)if(b!==a&&b.etat==='plante'&&Math.hypot(b.c.x-c.x,b.c.y-c.y)<rr*.9)arrache(b)}
+      for(const b of P)if(b!==a&&b.etat==='plante'&&Math.hypot(b.c.x-c.x,b.c.y-c.y)<rr*.9)arrache(b,'glace')}
     else if(r.type==='roche'){S.ting(pt,true);hap(a,1,60);Eclats.feu(pt,n);Eclats.glace(pt,n,7);Traces.une(pt,n,.06)}
     else if(r.type==='glisse'){S.glisse(pt);hap(a,.5,90);Eclats.glace(pt,n,5,.7);Traces.une(pt,n,.045)}
     else{S.ting(pt);hap(a,.35,30);Eclats.glace(pt,n,2,.6)}
     etiquette(eq,r.msg,petit,r.type==='mou'?AMBRE:CORAIL)}
   return r}
 function libere(a){a.etat='main';a.tenu=false;a.dg=0;a.tr=.16;a.tp.copy(a.p);a.tq.copy(a.q);a.arme=false;a.tl.length=0;rebase()}
-function degager(a){note('degage');S.degage(a.c);hap(a,.4,40);Eclats.glace(a.c,V(0,0,1),4,.8);libere(a)}
-function arrache(a){S.casse(a.c,.45);hap(a,1,140);Eclats.glace(a.c,V(0,0,1),10);etiquette(a.c.clone().add(V(0,.1,.12)),'Ça lâche !','ce piolet tenait mal',CORAIL);libere(a)}
+function degager(a){note('degage');Cause.noter('retire',a);S.degage(a.c);hap(a,.4,40);Eclats.glace(a.c,V(0,0,1),4,.8);libere(a)}
+function arrache(a,k='plan'){Cause.noter(k,a);S.casse(a.c,.45);hap(a,1,140);Eclats.glace(a.c,V(0,0,1),10);etiquette(a.c.clone().add(V(0,.1,.12)),'Ça lâche !','ce piolet tenait mal',CORAIL);libere(a)}
 
 /* ----- Le corps ----- */
-function chuter(){if(Jeu.etat==='chute')return;for(const a of P){a.h=null;a.vise=null;a.br=null;a.coin=false;if(a.etat==='plante')libere(a)}lancerChute()}
+function chuter(){if(Jeu.etat==='chute')return;Cause.chute();for(const a of P){a.h=null;a.vise=null;a.br=null;a.coin=false;if(a.etat==='plante')libere(a)}lancerChute()}
 function corps(dt){
   const p=rig.position;
   if(Jeu.etat==='chute'){voler(dt);return}if(Jeu.etat==='crev'){Glacier.tombe(dt);return}
@@ -117,14 +117,17 @@ function corps(dt){
   if(!T.length&&p.y>f+.002&&Jeu.etat==='grimpe'&&!Jeu.retab){Jeu.lib+=dt;if(Jeu.lib>.35)chuter()}else Jeu.lib=0;
   if(Jeu.etat==='grimpe'&&p.y<=f+.002){p.y=f;Jeu.etat='sol'}if(Jeu.etat==='sol'&&LIEU==='roche')Va.arrive(platSous(tete.p.x,p.y));
   /* distance au mur : jamais la tête dans la glace, et assez de place pour frapper */
-  if(Jeu.vr&&Jeu.etat!=='sommet'){tete.p.copy(tete.l).applyQuaternion(rig.quaternion).add(p);const e=tete.p.z-Fc(tete.p.x,tete.p.y,p.y);let d=0;if(e<.3)d=(.3-e)*Math.min(1,dt*14);else if(p.y>f+.05){if(e<.46)d=Dangers.pi&&!Dangers.pi.fait?0:Math.min(.46-e,dt*.22);else if(e>(LIEU==='roche'?.6:.68))d=Math.max((LIEU==='roche'?.6:.68)-e,-dt*(e>1?.75:.3))}
+  if(Jeu.vr&&Jeu.etat!=='sommet'){tete.p.copy(tete.l).applyQuaternion(rig.quaternion).add(p);let e=tete.p.z-Fc(tete.p.x,tete.p.y,p.y),d=0,d0=0;
+    /* paroi couchée : le corps suit la pente en même temps qu'il monte, sans retard */
+    if(Fc.pente){let s=0;for(let i=-2;i<3;i++)s+=Fc(tete.p.x,tete.p.y+i*.25,p.y)/5;if(Jeu.fs!==undefined&&T.length&&p.y>f+.05){d0=clamp(s-Jeu.fs,-dt*1.4,dt*1.4);e+=d0}Jeu.fs=s}
+    if(e<.3)d=(.3-e)*Math.min(1,dt*14);else if(p.y>f+.05){if(e<.46)d=Dangers.pi&&!Dangers.pi.fait?0:Math.min(.46-e,dt*.22);else if(e>(Fc.pente?.52:LIEU==='roche'?.6:.68))d=Math.max((Fc.pente?.52:LIEU==='roche'?.6:.68)-e,-dt*(e>1?.75:Fc.pente?.4:.3))}
     else if(LIEU==='roche'&&p.y>-1){const q=platSous(tete.p.x,p.y),zl=F(clamp(tete.p.x,-XR,XR),p.y)+(q&&q.y?.4:1e3);if(q&&q.y&&tete.p.z>zl)d=Math.max(zl-tete.p.z,-dt*2)}   /* debout sur une vire : on peut se pencher, pas marcher dans le vide */
-    if(d){p.z+=d;for(const a of P)a.r0.z+=d}const pl=LIEU==='roche'&&Jeu.etat==='sol'&&!T.length?platSous(tete.p.x,p.y):null,bx=bordX(),dx=(pl?clamp(tete.p.x,pl.x0,pl.x1):clamp(tete.p.x,-bx,bx))-tete.p.x;if(dx){p.x+=dx;for(const a of P)a.r0.x+=dx}}
+    d+=d0;if(d){p.z+=d;for(const a of P)a.r0.z+=d}const pl=LIEU==='roche'&&Jeu.etat==='sol'&&!T.length?platSous(tete.p.x,p.y):null,bx=bordX(),dx=(pl?clamp(tete.p.x,pl.x0,pl.x1):clamp(tete.p.x,-bx,bx))-tete.p.x;if(dx){p.x+=dx;for(const a of P)a.r0.x+=dx}}
   Va.retenir();fatigue(dt,T);
   /* tenue : un mauvais coup glisse sous la charge */
   if(p.y>f+.05&&LIEU==='glace'&&!facile())for(const a of T){if(a.etat!=='plante')continue;const ch=T.length>1?.45:1;if(a.tenue<.6){a.tenue-=dt*ch*(.68-a.tenue)*.3;a.cr-=dt*ch;if(a.cr<0){a.cr=.35+a.tenue*1.9*Math.random()+.1;S.craque(a.c,clamp(.75-a.tenue));hap(a,.55-a.tenue*.5,70);Eclats.glace(a.c,V(0,0,1),2,.6);a.p.y-=.004}}
-    if(Jeu.vr&&Jeu.mode==='amples'&&a.s0){const s=V(0,1,0).applyQuaternion(a.hq),lv=Math.acos(clamp(s.dot(a.s0),-1,1))*DEG;if(lv>58){a.tenue-=dt*.45;a.lv=(a.lv||0)-dt;if(a.lv<0){a.lv=1;S.craque(a.c,.7);hap(a,.6,80);etiquette(a.c.clone().add(V(0,.1,.12)),'Tu fais levier','garde le manche contre la glace',AMBRE,1.1)}}}
-    if(a.tenue<.14)arrache(a)}
+    if(Jeu.vr&&Jeu.mode==='amples'&&a.s0){const s=V(0,1,0).applyQuaternion(a.hq),lv=Math.acos(clamp(s.dot(a.s0),-1,1))*DEG;if(lv>58){a.leve=now;a.tenue-=dt*.45;a.lv=(a.lv||0)-dt;if(a.lv<0){a.lv=1;S.craque(a.c,.7);hap(a,.6,80);etiquette(a.c.clone().add(V(0,.1,.12)),'Tu fais levier','garde le manche contre la glace',AMBRE,1.1)}}}
+    if(a.tenue<.14)arrache(a,now-(a.leve||-9)<1?'levier':'plan')}
 }
 
 /* ----- Mains du casque ----- */
@@ -136,18 +139,18 @@ function mains(dt){
     a.hl.copy(a.grip.position);a.hq.copy(rig.quaternion).multiply(a.grip.quaternion).multiply(mapQ);
     tv.copy(POINTE).applyQuaternion(tmpQ.copy(a.grip.quaternion).multiply(mapQ)).add(a.hl);a.tl.push({p:tv.clone(),t:Jeu.tx});if(a.tl.length>7)a.tl.shift();
     if(a.b.haut&&!a.pb.haut&&auSol()&&!clos()){Jeu.mode=Jeu.mode==='doux'?'amples':'doux';memo.ecrire({mode:Jeu.mode});dessineConsigne();S.clic();hap(a,.4,40)}
-    if(Jeu.intro&&a.b.gach&&!a.pb.gach){Pos.regler();Jeu.intro=false;poseConsigne();Tuto.lancer(epreuve());S.clic();hap(a,.4,40);Jeu.st.t0=now;a.pb=a.b}
+    if(Jeu.intro&&a.b.gach&&!a.pb.gach){Pos.regler();Jeu.intro=false;poseConsigne();if(Sauve.choisi)Sauve.charger();else Tuto.lancer(epreuve());S.clic();hap(a,.4,40);Jeu.st.t0=now;a.pb=a.b}
     /* A ou X : changer de parcours avant de partir, passer une étape du tuto ensuite (maintenu : tout passer) */
-    {const A=!!B[4]?.pressed,autre=()=>{const l={aventure:'glacier',glacier:'glace',glace:'roche',roche:'bivouac',bivouac:'aventure'}[lieu()],i=Jeu.intro;S.clic();fondu(1,.2).then(async()=>{await changerMur(l);depart();if(!i)Tuto.lancer(epreuve());return fondu(0,.5)})};
+    {const A=!!B[4]?.pressed,autre=()=>{let l={aventure:'glacier',glacier:'glace',glace:'roche',roche:'bivouac',bivouac:'aventure'}[lieu()];const i=Jeu.intro;/* une montée enregistrée est un choix de plus, entre le dernier parcours et le premier */if(i&&Sauve.choisi){Sauve.choisi=false;l='aventure';if(lieu()===l){S.clic();dessineConsigne();return}}else if(i&&l==='aventure'&&Sauve.lire()){Sauve.choisi=true;S.clic();dessineConsigne();return}S.clic();fondu(1,.2).then(async()=>{await changerMur(l);depart();if(!i)Tuto.lancer(epreuve());return fondu(0,.5)})};
       if(Jeu.intro){if(A&&!a.pa)autre()}else if(Tuto.actif||a.ta){if(A){a.ta=(a.ta||0)+dt;if(a.ta>.9&&!a.tf){a.tf=true;Tuto.passer(true)}}else{if(a.pa&&!a.tf)Tuto.passer();a.ta=0;a.tf=false}}else if(A&&!a.pa&&auSol()&&!Jeu.aventure&&!clos()&&(LIEU!=='roche'||rig.position.y<.1))autre()}
     a.pa=!!B[4]?.pressed;
-    if(B[3]?.pressed&&!a.pc&&auSol()&&['sol','marche'].includes(Jeu.etat)){if(a.i){const L=Object.keys(NIVEAUX);changerNiveau(L[(L.indexOf(Jeu.niv)+1)%3])}else Pos.suivant();S.clic();hap(a,.4,40)}a.pc=!!B[3]?.pressed;
+    if(B[3]?.pressed&&!a.pc&&auSol()&&['sol','marche'].includes(Jeu.etat)){if(a.i){const L=Object.keys(NIVEAUX);if(!Jeu.intro||!Sauve.choisi)changerNiveau(L[(L.indexOf(Jeu.niv)+1)%3])}else Pos.suivant();S.clic();hap(a,.4,40)}a.pc=!!B[3]?.pressed;
     /* joystick droit : on tourne par crans de 30°, et ça répète si on le garde poussé */
     if(a.i&&!Jeu.intro&&!Jeu.regarde&&libreCap()&&Jeu.etat!=='corde'){const x=a.b.sx;if(Math.abs(x)>.6&&Math.abs(x)>Math.abs(a.b.sy)){if((a.cran=(a.cran||0)-dt)<=0){pivoter(-Math.sign(x)*Math.PI/6);a.cran=a.cran<-9?0:.42;S.clic();hap(a,.15,15)}}else if(Math.abs(x)<.35)a.cran=0}
     if(Jeu.etat==='corde'&&!a.i&&a.b.sy>.35)Va.descendre(a.b.sy*dt);
     if(Jeu.etat==='four'&&!a.i&&!Four.occupe&&Math.hypot(a.b.sx,a.b.sy)>.3)Four.bouger(a.b.sx,a.b.sy,dt);
     if(auSol()&&Jeu.etat==='sol'&&!Jeu.regarde){if(LIEU==='glace'&&a.i&&Math.abs(a.b.sy)>.35&&Math.abs(a.b.sy)>Math.abs(a.b.sx)*1.6){Jeu.tilt=clamp(Jeu.tilt-a.b.sy*dt*30,-40,50);if((Jeu.dt0=(Jeu.dt0||0)-dt)<0){Jeu.dt0=.12;dessineConsigne();memo.ecrire({tilt:Jeu.tilt})}}
-      if(!a.i&&!tenus().length&&(Math.abs(a.b.sy)>.3||Math.abs(a.b.sx)>.3)){const pl=platSous(tete.p.x,rig.position.y)||PIED0,w=tv.set(a.b.sx,0,a.b.sy).applyAxisAngle(HAUTY,Math.atan2(-tete.f.x,-tete.f.z)).multiplyScalar(dt*(LIEU==='roche'&&!pl.y?1.3:.9)),m=LIEU==='roche'?pl.y?F(tete.p.x,pl.y)+.05:2.1:5.2;w.z=clamp(tete.p.z+w.z,-4,m)-tete.p.z;w.x=clamp(tete.p.x+w.x,pl.x0,pl.x1)-tete.p.x;rig.position.x+=w.x;rig.position.z+=w.z;note('pas',Math.hypot(w.x,w.z))}}
+      if(!a.i&&!tenus().length&&(Math.abs(a.b.sy)>.3||Math.abs(a.b.sx)>.3)){const pl=platSous(tete.p.x,rig.position.y)||PIED0,w=tv.set(a.b.sx,0,a.b.sy).applyAxisAngle(HAUTY,Math.atan2(-tete.f.x,-tete.f.z)).multiplyScalar(dt*(LIEU==='roche'&&!pl.y?1.3:.9)),m=LIEU==='roche'?pl.y?F(tete.p.x,pl.y)+.05:PLAT.pied.d:5.2;w.z=clamp(tete.p.z+w.z,-4,m)-tete.p.z;w.x=clamp(tete.p.x+w.x,pl.x0,pl.x1)-tete.p.x;rig.position.x+=w.x;rig.position.z+=w.z;note('pas',Math.hypot(w.x,w.z))}}
   }}
 /* coude estimé entre la main et l'épaule, un peu plus bas */
 function brasDe(a){const po=t0.set(.008*a.k,-.006,.09).applyQuaternion(a.gant.quaternion).add(a.gant.position),ep=t1.set(a.k*.2,-.3,.03).applyQuaternion(rig.quaternion).add(tete.p);ep.lerp(po,.45);ep.y-=.17;ep.x+=a.k*.07;if(a.br&&!Jeu.vr)ep.copy(po).add(tv.set(a.k*.2,-.5,.16));a.bras.position.copy(po);a.bras.lookAt(ep)}
@@ -164,7 +167,7 @@ function piolets(dt){
     if(Jeu.vr)a.hp.copy(a.hl).applyQuaternion(rig.quaternion).add(rig.position);
     const occ=Jeu.vr&&Sac.main(a,dt);if(occ){a.br=null;a.arme=false;a.dg=0}else if(Jeu.vr&&a.etat==='main'&&Tente.phase==='clous'&&Tente.frapper(a,dt))a.arme=false;
     if(a.etat==='plante'&&Jeu.vr&&!occ){
-      if(!M().auto){if(a.tenu&&!a.b.serre){a.grace-=dt;if(a.grace<=0||a.pris){a.tenu=false;a.pris=false;a.grace=0;rebase()}}else if(a.tenu)a.pris=true;
+      if(!M().auto){if(a.tenu&&!a.b.serre){a.grace-=dt;if(a.grace<=0||a.pris){Cause.noter('poignee',a);a.tenu=false;a.pris=false;a.grace=0;rebase()}}else if(a.tenu)a.pris=true;
         else if(a.b.serre&&!a.pb.serre&&a.hp.distanceTo(a.p)<.2){a.tenu=true;a.pris=true;a.br=null;a.hh.length=0;rebase();hap(a,.3,30);S.clic()}
         else if(!a.br&&a.grace>0&&(a.grace-=dt)>0&&a.b.serre){a.tenu=a.pris=true;rebase()}
         else if(joue()&&!Jeu.intro&&(a.br||a.b.gach||a.b.serre))broches(a,dt)}
@@ -197,18 +200,20 @@ function majCoulee(dt){if(Jeu.rafale<.05)return;const n=Math.ceil(Jeu.rafale*150
 const fondu=(a,d=.45)=>{const u=uA.value;return tween(d,k=>{uA.value=lerp(u,a,k)})};
 function placer(x,y,z,versVallee){ /* pose la tête en (x, ·, z), tournée vers le mur ou vers la vallée */
   const e=new T3.Euler().setFromQuaternion(tete.q,'YXZ');rig.rotation.set(0,(versVallee?Math.PI:0)-(Jeu.vr?e.y:0),0);rig.updateMatrixWorld();const o=tete.l.clone().applyQuaternion(rig.quaternion);rig.position.set(x-o.x,y,z-o.z);tete.p.copy(o).add(rig.position);rebase();for(const a of P)a.tl.length=0}
+/* le sol du sommet, au-dessus du bord du mur */
+let solSommet=.66,titreHaut='EN HAUT !';
 async function arrivee(){
-  if(Jeu.aventure&&LIEU==='glace')return Av.falaise();if(Jeu.aventure)Av.noter();
+  if(Jeu.aventure&&LIEU==='glace')return Av.falaise();if(Jeu.aventure)Av.noter();Sauve.effacer();
   $('#aide').hidden=true;  Jeu.etat='sommet';Jeu.st.t=now-Jeu.st.t0;const s=Jeu.st,rec=memo.lire(),k=(LIEU==='roche'?Jeu.tempete?'B2':'R2':'')+Jeu.mode+Jeu.niv+'T',old=rec[k];const neuf=!old||s.t<old;if(neuf)memo.ecrire({[k]:s.t});S.neige(tete.p);
-  await fondu(1,.5);for(const a of P){a.etat='main';a.tenu=false;a.tr=0;a.h=null;a.vise=null;a.coin=false;a.br=null}const so=sommet();placer(so.x,HAUT+.66,-1.75+so.z,true);for(const b of bottes)b.p.set(so.x,HAUT+.66,-1.75+so.z);
-  bilan.d((g,w,h)=>{if(Jeu.aventure)return Av.bilan(g,w,h);fond(g,w,h,'rgba(12,28,39,.9)',34);tx(g,'EN HAUT !',60,100,120,CLAIR,900);tx(g,NIVEAUX[Jeu.niv].nom,w-60,108,58,AMBRE,800,'right');g.fillStyle=EAU;g.fillRect(60,176,w-120,4);
-    [[`${HAUT} m en`,chrono(s.t)+(neuf&&old?'  (record)':'')],...(LIEU==='roche'?[['Voie',Va.trajet()],['Prises',`${s.prises||0}, et ${s.coins||0} coinceurs`],['Cristaux',Four.ligne()]]:[['Coups',`${s.coups}, dont ${s.ok} accrochés`],['Broches',`${s.coins} vissées`]]),['Chutes',s.chutes?`${s.chutes}, la plus longue ${fr(s.vol)} m`:'aucune']].forEach(([a,b],i,L)=>{const p=L.length>4?75:84;tx(g,a,60,236+i*p,p*.64,AMBRE,700);tx(g,b,400,236+i*p,p*.69,CLAIR,700,'left',w-440)});
+  await fondu(1,.5);for(const a of P){a.etat='main';a.tenu=false;a.tr=0;a.h=null;a.vise=null;a.coin=false;a.br=null}const so=sommet();placer(so.x,HAUT+solSommet,-1.75+so.z,true);for(const b of bottes)b.p.set(so.x,HAUT+solSommet,-1.75+so.z);
+  bilan.d((g,w,h)=>{if(Jeu.aventure)return Av.bilan(g,w,h);fond(g,w,h,'rgba(12,28,39,.9)',34);tx(g,titreHaut,60,100,120,CLAIR,900,'left',w-330);tx(g,NIVEAUX[Jeu.niv].nom,w-60,108,58,AMBRE,800,'right');g.fillStyle=EAU;g.fillRect(60,176,w-120,4);
+    [[`${HAUT} m en`,chrono(s.t)+(neuf&&old?'  (record)':'')],...(LIEU==='roche'?[['Voie',Va.trajet()],['Prises',`${s.prises||0}, et ${s.coins||0} coinceurs`],['Cristaux',Four.ligne()]]:[['Coups',`${s.coups}, dont ${s.ok} accrochés`],['Broches',`${s.coins} vissées`]]),['Chutes',s.chutes?`${s.chutes}, jusqu\u2019à ${fr(s.vol)} m${Cause.resume()?' : '+Cause.resume():''}`:'aucune']].filter(r=>r[1]).forEach(([a,b],i,L)=>{const p=L.length>4?75:84;tx(g,a,60,236+i*p,p*.64,AMBRE,700);tx(g,b,400,236+i*p,p*.69,CLAIR,700,'left',w-440)});
     tx(g,Jeu.vr?'Gâchette pour recommencer':'Clique pour recommencer',60,h-66,50,EAU,500)});
   bilan.m.position.set(.92+so.x,HAUT+1.98,-.55+so.z);bilan.m.lookAt(so.x,HAUT+2.2,-1.75+so.z);bilan.m.visible=true;Four.vitrine(LIEU==='roche',so);hudFin?.();
   if(LIEU==='roche')Faune.sommet();Vide.gv?.setDrawRange(0,Infinity);await wait(.3);S.cor();await fondu(0,1.4);await wait(.5);Jeu.fin=true}
 /* la tempête arrive : on a faim, un peu froid, et une bonne minute pour s'abriter */
 function bivouac(){Jeu.biv=true;Vie.en=Math.min(Vie.en,.58);Vie.ch=Math.min(Vie.ch,.8);Meteo.lancer()}
 async function recommencer(){Jeu.fin=false;await fondu(1,.4);depart();Tuto.lancer(epreuve());await fondu(0,.6)}
-function depart(suite){if(Jeu.aventure&&!suite)Av.debut();if(!suite){Vie.neuf();Sac.neuf();Meteo.neuf();Four.neuf();Jeu.biv=false;Va.camp=Jeu.tempete?'grande':'pied';Va.vus.clear();Va.par.length=0;for(const c of CULS)c.dit=false;Choucas.neuf();Faune.neuf();if(LIEU==='roche'){falaise.tirer();if(!Jeu.aventure&&!Jeu.tempete)Meteo.tirer()}Dangers.neuf()}Four.vitrine(false);Tente.annuler();Sac.lacher();if(!Jeu.glacier)Vide.gv?.setDrawRange(0,Vide.devant);if(Jeu.tempete)bivouac();if(Jeu.glacier){Jeu.fin=false;bilan.m.visible=false;reparer();Traces.vide();viderCoins();Jeu.neuf();Jeu.rafale=0;Jeu.el=null;for(const a of P){a.etat='main';a.tenu=false;a.tr=0;a.vise=null;a.br=null;a.force=1}resetPieds();Glacier.depart();poseConsigne();return}Jeu.fin=false;bilan.m.visible=false;if(LIEU==='glace')reparer();Traces.vide();viderCoins();Jeu.neuf();Jeu.rafale=0;const G=Decor.glacon;G.visible=LIEU==='glace';G.chute=false;G.v=0;G.rotation.set(0,0,0);G.position.copy(G.home);for(const a of P){a.etat='main';a.tenu=false;a.tr=0;a.vise=null;a.br=null;a.force=1}Jeu.el=null;Jeu.etat='sol';const pl=LIEU==='roche'&&(Jeu.tempete?PLAT.grande:PLAT[Va.camp]);debout(pl||PIED0,pl?pl===PLAT.pied?.35:pl.x0*.35+pl.x1*.65:0);poseConsigne()}
+function depart(suite){if(!suite)Sauve.neuve();if(Jeu.aventure&&!suite)Av.debut();if(!suite){Vie.neuf();Sac.neuf();Meteo.neuf();Four.neuf();Jeu.biv=false;Va.camp=Jeu.tempete?'grande':'pied';Va.vus.clear();Va.par.length=0;for(const c of CULS)c.dit=false;Choucas.neuf();Faune.neuf();if(LIEU==='roche'){falaise.tirer();if(!Jeu.aventure&&!Jeu.tempete)Meteo.tirer()}Dangers.neuf()}Four.vitrine(false);Tente.annuler();Sac.lacher();if(!Jeu.glacier)Vide.gv?.setDrawRange(0,Vide.devant);if(Jeu.tempete)bivouac();if(Jeu.glacier){Jeu.fin=false;bilan.m.visible=false;reparer();Traces.vide();viderCoins();Jeu.neuf();Jeu.rafale=0;Jeu.el=null;for(const a of P){a.etat='main';a.tenu=false;a.tr=0;a.vise=null;a.br=null;a.force=1}resetPieds();Glacier.depart();poseConsigne();return}Jeu.fin=false;bilan.m.visible=false;if(LIEU==='glace')reparer();Traces.vide();viderCoins();Jeu.neuf();Jeu.rafale=0;const G=Decor.glacon;G.visible=LIEU==='glace';G.chute=false;G.v=0;G.rotation.set(0,0,0);G.position.copy(G.home);for(const a of P){a.etat='main';a.tenu=false;a.tr=0;a.vise=null;a.br=null;a.force=1}Jeu.el=null;Jeu.etat='sol';const pl=LIEU==='roche'&&(Jeu.tempete?PLAT.grande:PLAT[Va.camp]);debout(pl||PIED0,pl?pl===PLAT.pied?.35:pl.x0*.35+pl.x1*.65:0);poseConsigne()}
 /* debout au pied du mur ou sur une vire, face à la paroi */
 function debout(pl,x){Jeu.ici={x,y:pl.y};Jeu.etat='sol';Jeu.el=null;placer(x,pl.y,F(x,pl.y+1.6)+(Jeu.vr?.62:.86),false);for(const b of bottes)b.p.set(x+b.k*.14,pl.y,F(x,pl.y+.4)+.6);resetPieds();if(LIEU==='roche')Va.arrive(pl,true)}

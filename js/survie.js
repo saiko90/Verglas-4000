@@ -14,7 +14,7 @@ const Vie={ch:1,en:1,sa:1,bl:-1,page:0,dormi:false,ko:false,gi:0,so:0,bu:0,bande
   soigner(i){this.sa=Math.min(1,this.sa+.45);if(this.bl===i||this.bl<0)this.bl=-1;this.bandes[i]=1;note('soin');etiquette(P[i].hp.clone().add(V(0,.16,0)),'Main bandée','tu peux serrer de nouveau',EAU,1.8)},
   chauffer(q){this.ch=Math.min(1,this.ch+q)},nourrir(q){this.en=Math.min(1,this.en+q)},
   async evanouir(){if(this.ko)return;this.ko=true;for(const a of P)hap(a,1,400);Nuit.dire('Tu perds connaissance',this.ch<.1?'le froid a gagné':this.en<.1?'plus rien dans le ventre':'trop de blessures');await noir(1,1.1);await wait(1.9);
-    if(hard()){depart();Tuto.lancer(epreuve())}else{Sac.lacher();const base=LIEU==='roche'&&Va.baseId==='tente'&&Tente.enParoi();if(!base)Tente.annuler();Object.assign(this,{ch:.6,en:Math.max(.45,this.en),sa:.5});if(base)Va.reveil();else if(Jeu.etat==='marche')rebase();else if(Jeu.glacier)await Glacier.sortie();else{depart(true);if(Jeu.biv){if(!Jeu.tempete)bivouac();Tuto.lancer('bivouac')}}}
+    if(hard()){Sauve.effacer();depart();Tuto.lancer(epreuve())}else{Sac.lacher();const base=LIEU==='roche'&&Va.baseId==='tente'&&Tente.enParoi();if(!base)Tente.annuler();Object.assign(this,{ch:.6,en:Math.max(.45,this.en),sa:.5});if(base)Va.reveil();else if(Jeu.etat==='marche')rebase();else if(Jeu.glacier)await Glacier.sortie();else{depart(true);if(Jeu.biv){if(!Jeu.tempete)bivouac();Tuto.lancer('bivouac')}}}
     Nuit.dire('');this.ko=false;await noir(0,1.2)},
   maj(dt){const E=Jeu.etat,vit=['sol','grimpe','corde','marche','tente','crev','four'].includes(E)&&!Jeu.intro;
     if(vit&&!this.ko){const k=facile()?.5:hard()?1.3:1,te=E==='tente',eff=E==='grimpe'?.0016:E==='marche'?.0009:0,guide=Tuto.actif?.65:1;this.en-=dt*k*(te?.0005:.0010+eff);
