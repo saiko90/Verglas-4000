@@ -41,7 +41,7 @@ Vide.poser=function(D){for(const m of this.anneau.children)m.geometry.dispose();
   for(let i=0;i<n;i+=3){L[i/3]=D.C[i+1];teinte0(P[i],P[i+1],co);A[i]=co.r;A[i+1]=co.g;A[i+2]=co.b}
   const at={position:new T3.BufferAttribute(P,3),normal:new T3.BufferAttribute(D.N,3,true),aL:new T3.BufferAttribute(L,1,true),aT:new T3.BufferAttribute(A,3)},I=D.I,p=4,S=[...Array(p)].map(()=>[]);
   for(let i=0;i<I.length;i+=3){let x=0,z=0;for(let j=0;j<3;j++){x+=P[I[i+j]*3];z+=P[I[i+j]*3+2]}S[Math.floor((Math.atan2(x,z)/Math.PI/2+.5)*p*.9999)].push(I[i],I[i+1],I[i+2])}
-  for(const l of S){if(!l.length)continue;const g=new T3.BufferGeometry();for(const n in at)g.setAttribute(n,at[n]);g.setIndex(l);const b=new T3.Box3(),v=V();for(const i of l)b.expandByPoint(v.fromArray(P,i*3));g.boundingBox=b;g.boundingSphere=b.getBoundingSphere(new T3.Sphere());this.anneau.add(new T3.Mesh(g,this.mA))}};
+  for(const l of S){if(!l.length)continue;const g=new T3.BufferGeometry();for(const n in at)g.setAttribute(n,at[n]);g.setIndex(l);const b=new T3.Box3(),v=V();for(const i of l)b.expandByPoint(v.fromArray(P,i*3));g.boundingBox=b;g.boundingSphere=b.getBoundingSphere(new T3.Sphere());const m=new T3.Mesh(g,this.mA);m.renderOrder=-8;this.anneau.add(m)}};
 /* tout tourner pour une longueur (ou pour un point de vue sans mur : fermer = false) */
 Vide.placer=function(L,mur=true){Repere.mettre(L);Mont.tourner();this.lieux.matrix.copy(Repere.G);this.lieux.matrixWorldNeedsUpdate=true;UM.uTr.value=mur?1:0;UM.uOu.value.set(Math.cos(L.az/DEG),-Math.sin(L.az/DEG));this.anneau.visible=mur;
   if(L.k>0){const t=TONS[L.k];UM.uTo.value.set(t[3]??1,t[4]??1,t[5]??1,L.k*.31);UM.uTq.value.set(t[1],t[2]);UM.uZt.value=L.zt}const h=HEURES[L.k]||L.h;Soleil.mettre(h.as,h.hs,L.az,h.tr)};

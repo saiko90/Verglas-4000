@@ -134,7 +134,7 @@ const falaise={pret:false,B:[],
     const G=this.g=new T3.Group(),mat=this.mat=matRoche();mat.defines.HAUTE=1;sc.add(G);const nx=60,ny=72;
     /* où ranger chaque prise */
     const D={},cle=(a,b)=>a+'_'+b;prises.forEach((p,k)=>{if(p.ty==='fissure')return;p.vx=[];const a=clamp(Math.floor((p.x-CARTE.x0)/CEL/nx),0,3),b=Math.floor((p.y+.5)/CEL/ny);(D[cle(a,b)]??=[]).push([p,k])});
-    for(let a=0;a<4;a++)for(let b=-3;b<6;b++){if(b<0&&a>1)continue;const i0=a*nx,j0=Math.round((-.5-CARTE.y0)/CEL)+b*ny,M=[1,2].map(pas=>{const l=[this.morceau(i0,j0,nx,ny,pas),...this.rubans(CARTE.x0+i0*CEL,CARTE.y0+j0*CEL,nx*CEL,ny*CEL,pas)];for(const[p,k]of D[cle(a,b)]||[]){const o=this.sculpter(p,k,pas>1);o.prise=p;l.push(o)}const m=new T3.Mesh(this.coudre(l),mat);
+    for(let a=0;a<4;a++)for(let b=-3;b<6;b++){if(b<0&&a>1)continue;const i0=a*nx,j0=Math.round((-.5-CARTE.y0)/CEL)+b*ny,M=[1,2].map(pas=>{const l=[this.morceau(i0,j0,nx,ny,pas),...this.rubans(CARTE.x0+i0*CEL,CARTE.y0+j0*CEL,nx*CEL,ny*CEL,pas)];for(const[p,k]of D[cle(a,b)]||[]){const o=this.sculpter(p,k,pas>1);o.prise=p;l.push(o)}const m=new T3.Mesh(this.coudre(l),mat);m.renderOrder=-9;/* la paroi d'abord : ce qu'elle cache n'est jamais dessiné */
         /* où commence chaque prise dans le morceau : on pourra la cacher, la fendre ou la casser sans rien reconstruire */
         {let v=0;for(const o of l){const n=o.P.length/3;if(o.prise)o.prise.vx.push({g:m.geometry,o:v,n,nu:o.nu,nv:o.nv,K:o.K});v+=n}}m.geometry.computeBoundingSphere();G.add(m);return m});
       const x0=CARTE.x0+i0*CEL,y0=CARTE.y0+j0*CEL;this.B.push({x0,x1:x0+nx*CEL,y0,y1:y0+ny*CEL,M,fin:false});M[0].visible=false}
@@ -142,7 +142,7 @@ const falaise={pret:false,B:[],
     for(const s of[-1,1]){const n=30,m=92,o={P:[],N:[],C:[],E:[],A:[],I:[]},c=new T3.Color(),X=i=>s*(7.3+Math.pow(i/n,1.15)*8),Y=j=>lerp(s<0?-9:-.6,HR+3.2,j/m),n3=V();
       for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){const x=X(i),y=Y(j),h=HR-1.5*ss(9,14,Math.abs(x))+1.6*(n2(x*.5,3)-.5),z=forme(x,Math.min(y,HR))-(y>h?(y-h)*2.1:0)-(i?0:.12),e=.14,f=(a,b)=>forme(a,Math.min(b,HR))-(b>h?(b-h)*2.1:0);n3.set(f(x-e,y)-f(x+e,y),f(x,y-e)-f(x,y+e),2*e).normalize();o.P.push(x,y,z);o.N.push(n3.x,n3.y,n3.z);this.teinte(x,y,c);if(y>h+.2)c.setRGB(.8,.87,.95);o.C.push(c.r,c.g,c.b);o.E.push(0);o.A.push(0)}
       for(let j=0;j<m;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i,b=a+1,d=a+n+1,e=d+1;s>0?((i+j)%2?o.I.push(a,b,d,b,e,d):o.I.push(a,b,e,a,e,d)):((i+j)%2?o.I.push(a,d,b,b,d,e):o.I.push(a,e,b,a,d,e))}
-      const g=new T3.Mesh(this.coudre(s>0?[o,...GRADINS.map(q=>this.gradin(q))]:[o]),mat);g.geometry.computeBoundingSphere();G.add(g)}
+      const g=new T3.Mesh(this.coudre(s>0?[o,...GRADINS.map(q=>this.gradin(q))]:[o]),mat);g.renderOrder=-9;g.geometry.computeBoundingSphere();G.add(g)}
     mettreLieu(L);HAUT=H0;G.visible=LIEU==='roche'},
   /* un ressaut de l'aile droite, là où se tiennent les bouquetins : une petite grille serrée posée sur la paroi */
   gradin([gx,h,l,b]){const o={P:[],N:[],C:[],E:[],A:[],I:[]},c=new T3.Color(),n=V(),nx=22,Y=[-.70,-.56,-.42,-.30,-.20,-.11,-.05,-.012,.012,.03,.05,.075,.12,.22],Z=(x,y)=>forme(x,y)+l*dansX(x,gx-b,gx+b,.28)*(1+.25*(n2(x*2.3,h)-.5))*ss(h-.62,h-.05,y)*ss(h+.080,h+.008,y);
