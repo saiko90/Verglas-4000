@@ -14,7 +14,7 @@ rp('<meta charset="utf-8">','<meta charset="utf-8">\n<base href="/sommet/">')
 s=re.sub(r'<p id="vrai">.*?</p>\n\s*','',s)
 s=s.replace('src="js/','src="../js/')
 def apres(f,*L): rp(f'<script src="../js/{f}.js"></script>',f'<script src="../js/{f}.js"></script>'+''.join(f'\n<script src="{x}.js"></script>' for x in L))
-apres('outils','debut'); apres('vide','../survol/arete','../cervin/vue','plans','montagne','mur','vue'); apres('sauve','cordes','ascension')
+apres('outils','debut'); apres('vide','../survol/arete','../cervin/vue','plans','montagne','mur','vue'); apres('sauve','cordes','horizon','ascension')
 # les commandes sont chargées par ascension.js, quand le premier mur est prêt
 rp('<script src="../js/commandes.js"></script>\n<script>document.querySelector(\'#charge\').remove()</script>\n','')
 open(b+'sommet/index.html','w').write(s); print(len(s))

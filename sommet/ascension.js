@@ -22,7 +22,7 @@ const Asc={d0:1,mis:0,et:[],inter:null,hors:true,voile:false,charge:false,jeton:
   /* ----- Changer de mur ----- */
   async batir(k,avance){while(this.cours)await this.cours;let fin;this.cours=new Promise(r=>fin=r);try{for(const a of P){a.etat='main';a.tenu=false;a.h=null}viderCoins();Tente.annuler();Traces.vide();return await falaise.monter(k,avance)}finally{this.cours=null;fin()}},
   /* la montagne tourne pour que le mur soit droit devant */
-  installer(D){this.mis=D.L.k;Vide.poser(D);Vide.placer(D.L);this.hors=false;this.net=true;if(Va.reliefs){sc.remove(Va.reliefs);Va.reliefs=null}Object.assign(Va,{camp:'pied',baseId:'pied',ou:'',tir:0});Va.vus.clear();Va.par.length=0;Topo.c=null;Topo.niv='';this.titre();CordesFixes.faire(D.L);if(LIEU==='roche')appliquerMur();falaise.tirer()},
+  installer(D){this.la=false;this.mis=D.L.k;Vide.poser(D);Vide.placer(D.L);this.hors=false;this.net=true;if(Va.reliefs){sc.remove(Va.reliefs);Va.reliefs=null}Object.assign(Va,{camp:'pied',baseId:'pied',ou:'',tir:0});Va.vus.clear();Va.par.length=0;Topo.c=null;Topo.niv='';this.titre();CordesFixes.faire(D.L);if(LIEU==='roche')appliquerMur();falaise.tirer()},
   titre(){const L=LONGUEURS[Long.k-1];PARCOURS.roche=[L.nom,`${metres(L.alt)} : longueur ${L.k} sur ${NBL}${L.k<NBL?', puis la suite jusqu\u2019au sommet':''}`]},
   /* les morceaux de montagne qu'il faut d'ici, avant d'ouvrir les yeux */
   async remplir(){for(let n=0;n<600&&Mont.choisir(tete.p,Jeu.vr?7:14)>0;n++)await wait(.0001)},
@@ -30,13 +30,13 @@ const Asc={d0:1,mis:0,et:[],inter:null,hors:true,voile:false,charge:false,jeton:
   /* choisi au menu */
   async choisir(k){this.d0=k;memo.ecrire({long:k});if(await this.preparer(k)&&Jeu.etat==='menu')dessineConsigne()},
   /* une montée neuve repart du mur choisi, même si l'on est tombé trois longueurs plus haut */
-  async revenir(k){const j=this.jr=(this.jr||0)+1;await null;if(this.charge||j!==this.jr)return;this.voile=true;const ok=await this.preparer(k);if(!ok||j!==this.jr)return;partir0();await this.remplir();this.voile=false;uA.value=1;fondu(0,.7)},
+  async revenir(k){const j=this.jr=(this.jr||0)+1;await null;if(this.charge||j!==this.jr)return;this.voile=true;const ok=await this.preparer(k);if(!ok||j!==this.jr)return;partir0();await this.remplir();this.voile=false;uA.value=1;fondu(0,.7);if(!Tuto.cour&&!Jeu.intro)Tuto.lancer('longueur')},
   neuf(){this.et=[]},
   /* ----- Le jour avance avec l'altitude ----- */
   jour(){const k=Long.k,a=Math.max(0,rig.position.y);if(this.inter){const i=this.inter.k,f=ss(0,1,this.inter.u);return[lerp(...[[.80,.86],[.88,.90],[.92,.93],[.95,1]][i-1],f),-400]}if(Jeu.etat==='sommet')return[1,-400];return k===1?[Jeu.etat==='menu'?.40:.36+.44*clamp(a/19),Jeu.etat==='menu'?6:lerp(9,-14,ss(0,1,a/11))]:[[,,.86,.90,.93,1][k]+.02*clamp(a/20),-400]},
   midi(){const m=[0,0,.16,.34,.42,.86,1],k=this.inter?this.inter.k:Long.k;return this.inter?lerp(m[k],m[k+1],ss(0,1,this.inter.u)):Jeu.etat==='sommet'?1:m[k]},
   image(){const dt=Math.min(.05,Math.max(0,now-(this.tn??now)));this.tn=now;const[j,l]=this.jour();this.J=damp(this.J,j,this.net?99:.8,dt);this.L=damp(this.L,l,this.net?99:1.2,dt);this.M=damp(this.M,this.midi(),this.net?99:.8,dt);this.net=false;U.uJ.value=this.J;U.uL.value=this.L;U.uMer.value=this.M;
-    if(Jeu.leger&&Mont.KA>11)Mont.regler(11);Mont.choisir(tete.p,Jeu.vr?1.6:3);CordesFixes.sentir();if(this.inter)this.animer(dt);if(this.voile){uA.value=1;voile.visible=true}},
+    {const m=Jeu.etat==='sommet'?20:11;if(Jeu.leger&&Mont.KA>m)Mont.regler(m)}Mont.choisir(tete.p,Jeu.vr?1.6:3);CordesFixes.sentir();Horizon.maj(dt);if(this.inter)this.animer(dt);if(this.voile){uA.value=1;voile.visible=true}},
 
   /* ----- Entre deux longueurs ----- un caillou posé dans le vide, face à l'arête : la ligne orange est faite, la bleue reste à faire */
   scene(){if(this.g)return;const G=this.g=new T3.Group();sc.add(G);G.visible=false;
@@ -85,12 +85,12 @@ const Asc={d0:1,mis:0,et:[],inter:null,hors:true,voile:false,charge:false,jeton:
     bilan.d((g,w,h)=>{fond(g,w,h,'rgba(12,28,39,.90)',34);tx(g,'CERVIN',60,96,118,CLAIR,900);tx(g,'4\u202f478 m',w-60,100,92,AMBRE,900,'right');g.fillStyle=EAU;g.fillRect(60,170,w-120,4);
       [[tout?'Du refuge':'Depuis',tout?chrono(s.t)+(neuf&&rec?'  (record)':''):`la longueur ${this.et[0].k}, en ${chrono(s.t)}`],...(this.et.length>1?[['Longueurs',this.et.map(e=>chrono(e.t)).join(' · ')]]:[]),['Prises',`${s.prises||0}, et ${s.coins||0} coinceurs`],['Chutes',s.chutes?`${s.chutes}, jusqu\u2019à ${fr(s.vol)} m${Cause.resume()?' : '+Cause.resume():''}`:'aucune'],['Niveau',NIVEAUX[Jeu.niv].nom.toLowerCase()]].forEach(([a,b],i)=>{tx(g,a,60,228+i*74,48,AMBRE,700);tx(g,b,340,228+i*74,50,CLAIR,700,'left',w-400)});
       if(an)tx(g,an,w-60,h-70,64,CORAIL,900,'right');tx(g,Jeu.vr?'Gâchette pour recommencer':'Clique pour recommencer',60,h-64,44,EAU,500)});
-    {const[a,b,c]=Jeu.vr?[-.98,1.42,-1]:ETROIT()?[0,1.12,-2.35]:[-.66,1.40,-1.5];bilan.m.position.set(so.x+a,y+b,z+c);bilan.m.lookAt(so.x,y+1.62,z)}bilan.m.visible=true;Faune.sommet();await this.remplir();await wait(.3);S.cor();await fondu(0,1.4);await wait(.5);Jeu.fin=true}};
+    {const[a,b,c]=Jeu.vr?[-.98,1.42,-1]:ETROIT()?[0,1.12,-2.35]:[-.66,1.40,-1.5];bilan.m.position.set(so.x+a,y+b,z+c);bilan.m.lookAt(so.x,y+1.62,z)}bilan.m.visible=true;Faune.sommet();this.la=true;/* là-haut, on ne grimpe plus : tout l'effort va au paysage */Mont.regler(Jeu.vr?32:60);await this.remplir();await wait(.3);S.cor();await fondu(0,1.4);await wait(.5);Jeu.fin=true;await wait(1.2);if(Jeu.etat==='sommet')etiquette(tete.p.clone().add(cote(.12,.16,-.62)),'Regarde autour de toi','les montagnes disent leur nom',EAU,4.5)}};
 const ETROIT=()=>innerWidth<innerHeight*.9,NBL=LONGUEURS.length,finesseM=()=>Jeu.vr?17:innerWidth>1100?34:24;
 
 /* ----- On se branche sur le jeu ----- */
 const partir0=()=>depart0();const depart0=depart;
-depart=function(suite){if(suite||Asc.charge){depart0(suite);return}Asc.neuf();Asc.finInter();const b=Jeu.intro&&Sauve.choisi?Sauve.lire()?.k||Asc.d0:Asc.d0;Mont.regler(finesseM());depart0();if(Long.k!==b||Asc.hors)Asc.revenir(b)};
+depart=function(suite){if(suite||Asc.charge){depart0(suite);return}Tuto.retirer('longueur');Asc.la=false;Asc.neuf();Asc.finInter();const b=Jeu.intro&&Sauve.choisi?Sauve.lire()?.k||Asc.d0:Asc.d0;Mont.regler(finesseM());depart0();if(Long.k!==b||Asc.hors)Asc.revenir(b)};
 arrivee=function(){return Long.k<NBL?Asc.relais():Asc.sommet()};
 {const r0=recommencer;recommencer=function(){return Asc.inter?Asc.suite():r0()}}
 /* A ou X à l'accueil : longueur suivante, et la montée enregistrée après la dernière */
